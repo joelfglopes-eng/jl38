@@ -4,1289 +4,1926 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#080c0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>1904 RADAR · JL³⁸</title>
   <style>
     :root {
       --bg: #080c0b;
-      --card: #101715;
-      --card-2: #151e1b;
-      --border: #22302b;
-      --red: #e62e2d;
+      --surface: #0f1614;
+      --surface-2: #141e1b;
+      --surface-3: #1a2622;
+      --border: #1f2e29;
+      --border-hi: #2d443c;
+      --text: #eef5f2;
+      --muted: #8ea39b;
+      --dim: #5d726a;
       --green: #16c784;
+      --green-bg: rgba(22, 199, 132, 0.12);
+      --red: #e62e2d;
+      --red-bg: rgba(230, 46, 45, 0.13);
       --gold: #f5b942;
-      --text: #f2f5f4;
-      --muted: #8fa19b;
+      --gold-bg: rgba(245, 185, 66, 0.13);
+      --blue: #3b82f6;
+      --betano: #ff5900;
+      --betclic: #d91c24;
+      --radius: 14px;
+      --radius-sm: 10px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
 
-    /* SPLASH SCREEN (3.5s) COM RADAR ANIMADO */
-    #splash {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    svg.ico {
+      width: 18px; height: 18px;
+      stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    svg.ico-sm { width: 14px; height: 14px; }
+    svg.ico-lg { width: 22px; height: 22px; }
+
+    /* SPLASH SCREEN */
+    #splashScreen {
       position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #13201b 0%, #060908 85%);
+      background: radial-gradient(circle at center, #0e1a16 0%, #060908 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      padding: 24px; transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .radar-wrap {
-      position: relative; width: 240px; height: 240px; border-radius: 50%;
+    #splashScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .radar-ring {
+      position: relative; width: 230px; height: 230px; border-radius: 50%;
+      border: 1px solid rgba(22, 199, 132, 0.28);
       display: flex; align-items: center; justify-content: center;
-      border: 1px solid rgba(22, 199, 132, 0.25);
-      box-shadow: 0 0 45px rgba(230, 46, 45, 0.18), inset 0 0 30px rgba(22, 199, 132, 0.12);
-      overflow: hidden;
+      box-shadow: 0 0 40px rgba(22, 199, 132, 0.12), inset 0 0 30px rgba(22, 199, 132, 0.08);
     }
-    .radar-wrap::before, .radar-wrap::after {
-      content: ""; position: absolute; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.08);
+    .radar-ring::before, .radar-ring::after {
+      content: ""; position: absolute; border-radius: 50%;
+      border: 1px dashed rgba(22, 199, 132, 0.22);
     }
-    .radar-wrap::before { width: 170px; height: 170px; }
-    .radar-wrap::after { width: 100px; height: 100px; }
+    .radar-ring::before { width: 165px; height: 165px; }
+    .radar-ring::after { width: 105px; height: 105px; }
     .radar-sweep {
-      position: absolute; inset: -10%;
-      background: conic-gradient(from 0deg, rgba(230, 46, 45, 0.45) 0deg, rgba(22, 199, 132, 0.15) 55deg, transparent 110deg);
-      animation: spinRadar 2.2s linear infinite;
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(22, 199, 132, 0.32) 0deg, rgba(22, 199, 132, 0) 75deg);
+      animation: spinRadar 2.4s linear infinite;
     }
     @keyframes spinRadar { to { transform: rotate(360deg); } }
-    .splash-logo {
-      position: relative; z-index: 2; width: 156px; height: 156px; object-fit: cover;
-      border-radius: 50%; border: 2px solid rgba(230, 46, 45, 0.65);
-      box-shadow: 0 0 25px rgba(0,0,0,0.85);
-    }
-    .splash-text { margin-top: 20px; text-align: center; }
-    .splash-text h2 { font-size: 14px; letter-spacing: 3px; color: var(--text); font-weight: 700; }
-    .splash-text p { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); margin-top: 4px; }
-    .splash-bar { width: 180px; height: 3px; background: #1a2420; border-radius: 3px; margin: 14px auto 0; overflow: hidden; }
-    .splash-bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--green)); animation: loadBar 3.4s ease forwards; }
-    @keyframes loadBar { to { width: 100%; } }
 
-    /* PIN LOCK SCREEN */
-    #pinLockScreen {
-      position: fixed; inset: 0; z-index: 9950;
-      background: radial-gradient(circle at top, #131d19 0%, #080c0b 80%);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+    .splash-bar {
+      width: 220px; height: 4px; background: #14201c; border-radius: 99px;
+      overflow: hidden; margin-top: 28px;
     }
-    .pin-card {
-      width: 100%; max-width: 350px; background: var(--card);
-      border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px; text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    .splash-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      animation: fillLoad 2.2s ease forwards;
     }
-    .pin-card img {
-      width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--red); margin: 0 auto 12px; display: block;
-    }
-    .pin-input {
-      width: 100%; margin-top: 14px; padding: 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--bg); color: #fff;
-      font-size: 20px; text-align: center; letter-spacing: 10px; font-weight: 800;
-    }
-    .pin-err { color: #ff5c5b; font-size: 11px; min-height: 16px; margin-top: 8px; }
+    @keyframes fillLoad { to { width: 100%; } }
 
-    /* HEADER */
-    header {
+    /* PIN LOCK */
+    #pinScreen {
+      position: fixed; inset: 0; z-index: 9000;
+      background: var(--bg);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    #pinScreen.active { display: flex; }
+    .pin-dots { display: flex; gap: 14px; margin: 18px 0 24px; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--border-hi); background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--green); border-color: var(--green); box-shadow: 0 0 10px rgba(22,199,132,0.5); }
+    .pin-pad {
+      display: grid; grid-template-columns: repeat(3, 72px); gap: 12px;
+    }
+    .pin-btn {
+      height: 58px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 20px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .pin-btn:active { background: var(--surface-3); border-color: var(--green); }
+
+    /* APP SHELL */
+    .app-wrap { max-width: 560px; margin: 0 auto; padding-bottom: 84px; }
+
+    /* TOP HEADER */
+    .topbar {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(8, 12, 11, 0.94); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 11px 14px;
+      background: rgba(8, 12, 11, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; }
-    .brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--red); }
-    .brand-title h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.6px; color: #fff; }
-    .brand-title span { font-size: 10px; color: var(--muted); display: block; letter-spacing: 0.8px; }
-    .header-right { display: flex; align-items: center; gap: 6px; }
-    .user-chip {
-      display: flex; align-items: center; gap: 7px; background: var(--card);
-      border: 1px solid var(--border); padding: 4px 9px 4px 5px; border-radius: 999px; cursor: pointer;
+    .brand-box { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; white-space: nowrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--muted);
     }
-    .user-avatar {
-      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
-      background: linear-gradient(135deg, var(--red), #7a1414);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; color: #fff;
-    }
-    .user-meta { text-align: left; }
-    .user-meta strong { display: block; font-size: 11px; color: #fff; line-height: 1.1; }
-    .user-meta small { font-size: 10px; color: var(--green); font-weight: 700; }
-    .lock-mini-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--muted);
-      width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 14px; cursor: pointer;
-    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+    .sync-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
 
-    /* GRELHA 3X3 DE ATALHOS */
-    .grid-3x3 {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      padding: 12px 14px 4px;
+    .user-actions { display: flex; align-items: center; gap: 8px; }
+    .avatar-btn {
+      position: relative; width: 34px; height: 34px; border-radius: 50%;
+      border: 1.5px solid var(--border-hi); background: var(--surface-2);
+      overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text); font-weight: 700; font-size: 12px; padding: 0;
     }
-    .grid-tile {
-      background: linear-gradient(180deg, var(--card) 0%, #0d1311 100%);
-      border: 1px solid var(--border); border-radius: 13px; padding: 11px 6px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 5px; cursor: pointer; text-align: center; transition: border-color 0.2s, transform 0.1s;
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .bank-chip {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 5px 9px; text-align: right; cursor: pointer;
     }
-    .grid-tile:active { transform: scale(0.97); }
-    .grid-tile.active { border-color: var(--green); background: rgba(22, 199, 132, 0.08); }
-    .grid-tile .tile-ico { font-size: 20px; line-height: 1; }
-    .grid-tile .tile-lbl { font-size: 10px; font-weight: 800; color: var(--text); letter-spacing: 0.2px; }
-    .grid-tile .tile-sub { font-size: 9px; color: var(--muted); }
-
-    .container { padding: 10px 14px 0; }
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 13px; margin-bottom: 12px;
+    .bank-chip .name { font-size: 10px; color: var(--muted); display: block; }
+    .bank-chip .val { font-size: 13px; font-weight: 800; color: var(--green); }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; padding: 0;
     }
-    .panel-title {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: var(--muted);
-      text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    }
-
-    /* RADAR CONFIG */
-    .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .time-btn {
-      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
-      padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
-    }
-    .time-btn.active { border-color: var(--green); color: var(--green); background: rgba(22, 199, 132, 0.1); }
-    .slider-row { margin-bottom: 10px; }
-    .slider-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
-    .slider-label span:last-child { color: var(--green); font-weight: 700; }
-    input[type="range"] { width: 100%; accent-color: var(--green); }
-
-    /* LEAGUES */
-    .leagues-wrap { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow-y: auto; padding-top: 4px; }
-    .league-chip {
-      font-size: 11px; padding: 5px 9px; border-radius: 8px; background: var(--card-2);
-      border: 1px solid var(--border); color: var(--text); cursor: pointer;
-    }
-    .league-chip.active { border-color: var(--gold); background: rgba(245, 185, 66, 0.14); color: var(--gold); font-weight: 700; }
-
-    /* MATCH CARDS */
-    .match-card {
-      background: linear-gradient(180deg, var(--card) 0%, #0d1311 100%);
-      border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px;
-      position: relative;
-    }
-    .match-card.hot { border-color: rgba(230, 46, 45, 0.55); box-shadow: 0 0 18px rgba(230, 46, 45, 0.08); }
-    .match-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; gap: 6px; }
-    .badge-live { background: rgba(230, 46, 45, 0.2); color: #ff5c5b; padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 10px; white-space: nowrap; }
-    .badge-win { background: rgba(245, 185, 66, 0.15); color: var(--gold); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 10px; white-space: nowrap; }
-    .match-teams { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .pressure-bar-wrap { margin-bottom: 8px; }
-    .pressure-info { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
-    .pressure-track { height: 6px; background: #1b2522; border-radius: 99px; overflow: hidden; }
-    .pressure-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); }
-
-    .safe-odd-box {
-      background: rgba(22, 199, 132, 0.09); border: 1px solid rgba(22, 199, 132, 0.3);
-      border-radius: 10px; padding: 8px 10px; margin-bottom: 9px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .safe-odd-box div { font-size: 12px; }
-    .safe-odd-box strong { color: var(--green); }
-    .prob-tag { background: var(--green); color: #05140e; font-weight: 800; font-size: 11px; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
-
-    .scorers-line { font-size: 11px; color: #cbd5d1; margin-bottom: 9px; }
-    .actions-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; }
-    .btn-act {
-      border: none; border-radius: 8px; padding: 8px 6px; font-size: 11px; font-weight: 800;
-      cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    }
-    .btn-betano { background: #ff5a00; color: #fff; }
-    .btn-betclic { background: #d91e2a; color: #fff; }
-    .btn-flash { background: #1e2926; color: #e2ece9; border: 1px solid #30423d; }
-    .btn-slip { background: rgba(22, 199, 132, 0.16); color: var(--green); border: 1px solid var(--green); padding: 8px 10px; }
+    .icon-btn:active { color: var(--text); border-color: var(--border-hi); }
 
     /* VIEWS */
-    .view { display: none; }
+    .view { display: none; padding: 14px; animation: fadeIn 0.2s ease; }
     .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* FORM / INPUTS */
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    .field input, .field select {
-      width: 100%; background: var(--card-2); border: 1px solid var(--border); color: #fff;
-      padding: 9px 10px; border-radius: 9px; font-size: 13px;
+    /* CARDS & GRIDS */
+    .summary-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;
     }
-    .btn-primary {
-      width: 100%; background: linear-gradient(90deg, var(--red), #b81d1c); color: #fff;
-      border: none; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 800; cursor: pointer;
+    .sum-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 11px 10px; cursor: pointer;
+      transition: border-color 0.15s;
     }
-    .btn-green {
-      width: 100%; background: var(--green); color: #06110c;
-      border: none; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 800; cursor: pointer;
+    .sum-card:active { border-color: var(--green); }
+    .sum-card .lbl {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      color: var(--muted); letter-spacing: 0.3px; margin-bottom: 6px;
     }
+    .sum-card .big { font-size: 15px; font-weight: 800; color: var(--text); }
+    .sum-card .sub { font-size: 11px; color: var(--green); margin-top: 2px; }
+
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 14px 0 8px;
+    }
+    .sec-title {
+      font-size: 11px; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; margin-bottom: 10px;
+    }
+    .card.critical { border-color: rgba(230, 46, 45, 0.55); background: linear-gradient(180deg, rgba(230,46,45,0.08), var(--surface)); }
+    .card.value { border-color: rgba(22, 199, 132, 0.45); }
+    .card.warn { border-color: rgba(245, 185, 66, 0.45); }
+
+    /* SHORTCUT GRID */
+    .shortcuts-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px;
+    }
+    .sc-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--text); cursor: pointer; text-align: center;
+    }
+    .sc-btn:active { border-color: var(--green); background: var(--surface-2); }
+    .sc-btn span { font-size: 11px; font-weight: 700; }
+    .sc-btn small { font-size: 9px; color: var(--muted); }
+
+    /* PILLS & TOGGLES */
+    .pill-row {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); border-radius: 99px; padding: 6px 12px;
+      font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill.active {
+      background: var(--green-bg); border-color: var(--green); color: var(--green);
+    }
+    .pill.red.active {
+      background: var(--red-bg); border-color: var(--red); color: #ff7a79;
+    }
+
+    /* INPUTS */
+    .search-box {
+      position: relative; margin-bottom: 10px;
+    }
+    .search-box input, .inp {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; color: var(--text);
+      font-size: 13px; outline: none;
+    }
+    .search-box input { padding-left: 36px; }
+    .search-box svg {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      color: var(--muted);
+    }
+    .inp:focus, .search-box input:focus { border-color: var(--green); }
+
+    /* MATCH CARD */
+    .match-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--muted); margin-bottom: 8px; gap: 6px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .badge-live { background: var(--red-bg); color: #ff6b6a; border: 1px solid rgba(230,46,45,0.4); }
+    .badge-sufoco { background: var(--gold-bg); color: var(--gold); border: 1px solid rgba(245,185,66,0.35); }
+    .badge-crit { background: var(--red-bg); color: #ff7b7a; border: 1px solid rgba(230,46,45,0.5); }
+    .badge-prob { background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,199,132,0.4); }
+    .badge-trap { background: rgba(245, 185, 66, 0.16); color: #ffd166; border: 1px solid rgba(245, 185, 66, 0.45); }
+
+    .score-line {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 16px; font-weight: 800; margin: 4px 0;
+    }
+    .stats-strip {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      font-size: 11px; color: var(--muted); margin: 6px 0 8px;
+    }
+    .pressure-bar {
+      height: 7px; border-radius: 99px; background: var(--surface-3);
+      overflow: hidden; margin-bottom: 10px;
+    }
+    .pressure-fill {
+      height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--green) 0%, var(--gold) 65%, var(--red) 100%);
+    }
+    .odd-highlight {
+      background: var(--green-bg); border: 1px solid rgba(22, 199, 132, 0.35);
+      border-radius: 10px; padding: 9px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 8px;
+    }
+    .scorers-line { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .note-tag {
+      font-size: 11px; color: #d8e6e0; background: var(--surface-2);
+      border-left: 2px solid var(--gold); padding: 5px 8px; border-radius: 6px;
+      margin-bottom: 9px;
+    }
+
+    /* ACTION BUTTONS */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn {
+      border: 1px solid var(--border-hi); background: var(--surface-2);
+      color: var(--text); border-radius: 9px; padding: 7px 10px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-green { background: var(--green); border-color: var(--green); color: #04130d; }
+    .btn-red { background: var(--red-bg); border-color: rgba(230,46,45,0.5); color: #ff8584; }
+    .btn-betano { background: var(--betano); border-color: var(--betano); color: #fff; }
+    .btn-betclic { background: var(--betclic); border-color: var(--betclic); color: #fff; }
+    .btn-full { width: 100%; padding: 11px; font-size: 13px; }
 
     /* BOTTOM NAV */
-    nav.bottom-nav {
+    .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-      background: rgba(10, 15, 13, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 7px 4px 10px;
+      background: rgba(10, 15, 14, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      max-width: 560px; margin: 0 auto;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     .nav-item {
-      background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; font-weight: 700; cursor: pointer; padding: 4px 2px;
+      white-space: nowrap;
     }
     .nav-item.active { color: var(--green); }
-    .nav-icon { font-size: 17px; }
 
-    /* MODAL */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.82);
+    /* MODAL / DRAWER */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px);
       display: none; align-items: flex-end; justify-content: center;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
     .modal-sheet {
-      background: #0f1614; border-top: 1px solid var(--border); border-radius: 18px 18px 0 0;
-      width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto; padding: 16px;
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); border-top: 1px solid var(--border-hi);
+      border-radius: 20px 20px 0 0; padding: 16px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .close-btn { background: var(--card-2); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+
+    /* RADAR VISUAL */
+    .attack-radar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center;
+      background: var(--surface-2); border-radius: 12px; padding: 12px; margin: 10px 0;
+    }
+    .flank-box { font-size: 11px; display: flex; flex-direction: column; gap: 6px; }
+    .mini-bar { height: 5px; background: var(--surface-3); border-radius: 99px; overflow: hidden; margin-top: 2px; }
+    .mini-bar > div { height: 100%; background: var(--green); }
 
     /* TOAST */
     #toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 200;
-      background: #132921; border: 1px solid var(--green); color: #fff;
-      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; text-align: center; max-width: 90%;
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      z-index: 500; background: var(--surface-3); border: 1px solid var(--green);
+      color: var(--text); padding: 8px 14px; border-radius: 99px;
+      font-size: 12px; font-weight: 700; display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
     }
-    #toast.show { opacity: 1; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: block; font-weight: 600; }
+    .muted { color: var(--muted); }
+    .green { color: var(--green); }
+    .red { color: #ff6b6a; }
+    .gold { color: var(--gold); }
   </style>
 </head>
 <body>
 
-  <!-- SPLASH SCREEN 3.5s -->
-  <div id="splash">
-    <div class="radar-wrap">
+  <!-- SPLASH SCREEN COM LOGÓTIPO JL 3/8 -->
+  <div id="splashScreen">
+    <div class="radar-ring">
       <div class="radar-sweep"></div>
-      <img src="logo.jpg" alt="JL38" class="splash-logo" onerror="this.style.display='none'" />
+      <!-- Emblema Vetorial JL 3/8 Fibra de Carbono + Águia + 3 Estrelas -->
+      <svg width="150" height="120" viewBox="0 0 220 175" style="position:relative;z-index:2;">
+        <defs>
+          <pattern id="carbonPattern" width="6" height="6" patternUnits="userSpaceOnUse">
+            <rect width="6" height="6" fill="#141817"/>
+            <path d="M0 3L3 0L6 3L3 6Z" fill="#232a28"/>
+          </pattern>
+          <filter id="redGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#e62e2d" flood-opacity="0.9"/>
+          </filter>
+        </defs>
+        <g filter="url(#redGlow)" stroke="#e62e2d" stroke-width="2">
+          <!-- J -->
+          <path d="M46 28 H66 V84 C66 104 52 114 34 114 C22 114 14 108 12 98 L26 91 C28 96 31 99 36 99 C43 99 46 94 46 84 Z" fill="url(#carbonPattern)"/>
+          <!-- L -->
+          <path d="M74 28 H94 V96 H124 V113 H74 Z" fill="url(#carbonPattern)"/>
+          <!-- 3/8 -->
+          <text x="128" y="68" fill="url(#carbonPattern)" font-family="Arial Black, sans-serif" font-weight="900" font-size="38">3</text>
+          <line x1="140" y1="106" x2="174" y2="38" stroke="#e62e2d" stroke-width="5"/>
+          <text x="164" y="110" fill="url(#carbonPattern)" font-family="Arial Black, sans-serif" font-weight="900" font-size="40">8</text>
+          <!-- Cabeça de Águia estilizada -->
+          <path d="M36 68 C48 56 72 56 84 68 C78 72 72 72 66 71 C74 76 77 82 72 86 C65 82 58 81 50 84 C56 88 57 94 51 98 C45 92 38 86 36 68 Z" fill="#181d1c" stroke="#f5b942" stroke-width="1.5"/>
+          <circle cx="64" cy="66" r="2.2" fill="#f5b942" stroke="none"/>
+        </g>
+        <!-- 3 Estrelas Douradas -->
+        <g fill="#f5b942">
+          <polygon points="82,134 85,142 93,142 87,147 89,155 82,150 75,155 77,147 71,142 79,142"/>
+          <polygon points="110,134 113,142 121,142 115,147 117,155 110,150 103,155 105,147 99,142 107,142"/>
+          <polygon points="138,134 141,142 149,142 143,147 145,155 138,150 131,155 133,147 127,142 135,142"/>
+        </g>
+      </svg>
     </div>
-    <div class="splash-text">
-      <h2>1904 RADAR · JL³⁸</h2>
-      <p>CARREGANDO SISTEMA AO VIVO...</p>
-      <div class="splash-bar"><span></span></div>
-    </div>
+    <div style="margin-top:20px;font-weight:800;letter-spacing:1.2px;font-size:13px;">CARREGANDO SISTEMA AO VIVO...</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px;">1904 RADAR · JL³⁸ · VERSÃO 3.0</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
 
   <!-- ECRÃ DE BLOQUEIO PIN -->
-  <div id="pinLockScreen">
-    <div class="pin-card">
-      <img src="logo.jpg" alt="1904 RADAR" onerror="this.style.display='none'" />
-      <h3 style="font-size:16px;letter-spacing:1px;">1904 RADAR · JL³⁸</h3>
-      <p style="font-size:12px;color:var(--muted);margin-top:4px;">Introduz o PIN de acesso (4 dígitos)</p>
-      <input type="password" id="pinInput" class="pin-input" inputmode="numeric" maxlength="4" placeholder="••••" />
-      <label style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:11px;font-size:12px;color:var(--muted);">
-        <input type="checkbox" id="pinRemember" checked /> Lembrar neste dispositivo
-      </label>
-      <button type="button" class="btn-green" style="margin-top:12px;" onclick="tryUnlockPin()">DESBLOQUEAR</button>
-      <div id="pinError" class="pin-err"></div>
+  <div id="pinScreen">
+    <div style="text-align:center;margin-bottom:8px;">
+      <div style="font-weight:800;font-size:16px;letter-spacing:0.6px;">1904 RADAR · JL³⁸</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">Introduz o PIN de acesso</div>
+    </div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="pressPin('1')">1</button>
+      <button class="pin-btn" onclick="pressPin('2')">2</button>
+      <button class="pin-btn" onclick="pressPin('3')">3</button>
+      <button class="pin-btn" onclick="pressPin('4')">4</button>
+      <button class="pin-btn" onclick="pressPin('5')">5</button>
+      <button class="pin-btn" onclick="pressPin('6')">6</button>
+      <button class="pin-btn" onclick="pressPin('7')">7</button>
+      <button class="pin-btn" onclick="pressPin('8')">8</button>
+      <button class="pin-btn" onclick="pressPin('9')">9</button>
+      <button class="pin-btn" style="font-size:12px;color:var(--muted);" onclick="clearPin()">Limpar</button>
+      <button class="pin-btn" onclick="pressPin('0')">0</button>
+      <button class="pin-btn" style="font-size:12px;color:var(--gold);" onclick="unlockBypass()">Entrar</button>
     </div>
   </div>
 
   <div id="toast"></div>
 
-  <!-- HEADER -->
-  <header>
-    <div class="brand" onclick="switchView('radar')">
-      <img src="logo.jpg" alt="JL38" onerror="this.style.display='none'" />
-      <div class="brand-title">
-        <h1>1904 RADAR</h1>
-        <span id="workerBadge">JL³⁸ · VERSÃO 2.1</span>
-      </div>
-    </div>
-    <div class="header-right">
-      <div class="user-chip" onclick="openSettings()">
-        <img id="headerAvatarImg" class="user-avatar" style="display:none" alt="Perfil" />
-        <div id="headerAvatarFallback" class="user-avatar">JL</div>
-        <div class="user-meta">
-          <strong id="headerUserName">Joel Lopes</strong>
-          <small id="headerBankroll">Banca: 1.240,00€</small>
-        </div>
-      </div>
-      <button type="button" class="lock-mini-btn" title="Bloquear app" onclick="lockAppNow()">🔒</button>
-    </div>
-  </header>
-
-  <!-- GRELHA 3X3 DE ATALHOS -->
-  <section class="grid-3x3" id="shortcutGrid">
-    <button type="button" class="grid-tile active" data-tile="radar" onclick="activateShortcut('radar', 'all')">
-      <span class="tile-ico">📡</span>
-      <span class="tile-lbl">Ao Vivo</span>
-      <span class="tile-sub">Sufoco & Radar</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="upcoming" onclick="activateShortcut('upcoming')">
-      <span class="tile-ico">🗓️</span>
-      <span class="tile-lbl">Próximos</span>
-      <span class="tile-sub">Futebol & Outros</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="odds" onclick="activateShortcut('odds')">
-      <span class="tile-ico">🎯</span>
-      <span class="tile-lbl">Motor Odds</span>
-      <span class="tile-sub">Odd Alvo</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="cascata" onclick="activateShortcut('cascata')">
-      <span class="tile-ico">🪜</span>
-      <span class="tile-lbl">Cascata</span>
-      <span class="tile-sub" id="tileCascataSub">Passo 1/5</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="slip" onclick="activateShortcut('slip')">
-      <span class="tile-ico">🧾</span>
-      <span class="tile-lbl">Boletim</span>
-      <span class="tile-sub" id="tileSlipSub">0 seleções</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="highprob" onclick="activateShortcut('radar', 'highprob')">
-      <span class="tile-ico">⛳</span>
-      <span class="tile-lbl">Prob ≥ 80%</span>
-      <span class="tile-sub">Golos & Cantos</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="teams" onclick="activateShortcut('teams')">
-      <span class="tile-ico">🔥</span>
-      <span class="tile-lbl">Em Alta</span>
-      <span class="tile-sub">Forma 24h</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="alerts" onclick="activateShortcut('alerts')">
-      <span class="tile-ico">🔔</span>
-      <span class="tile-lbl">Alertas</span>
-      <span class="tile-sub">Baixas & Odds</span>
-    </button>
-    <button type="button" class="grid-tile" data-tile="settings" onclick="openSettings()">
-      <span class="tile-ico">⚙️</span>
-      <span class="tile-lbl">Banca & PIN</span>
-      <span class="tile-sub">Configurar</span>
-    </button>
-  </section>
-
-  <main class="container">
-    <!-- VIEW 1: RADAR AO VIVO -->
-    <section id="view-radar" class="view active">
-      <div class="panel">
-        <div class="panel-title">
-          <span>⚙️ Configuração do Radar & Sufoco</span>
-          <span id="windowLabel" style="color:var(--green)">Últimos 10 min</span>
-        </div>
-        <div class="time-grid">
-          <button type="button" class="time-btn" onclick="setSufocoWindow(5, this)">Últimos 5m</button>
-          <button type="button" class="time-btn active" onclick="setSufocoWindow(10, this)">Últimos 10m</button>
-          <button type="button" class="time-btn" onclick="setSufocoWindow(15, this)">Últimos 15m</button>
-          <button type="button" class="time-btn" onclick="setSufocoWindow(20, this)">Últimos 20m</button>
-        </div>
-        <div class="slider-row">
-          <div class="slider-label"><span>Pressão Mínima (Sufoco)</span><span id="pressureVal">75%</span></div>
-          <input type="range" id="pressureSlider" min="50" max="95" value="75" oninput="updateSliders()" />
-        </div>
-        <div class="slider-row" style="margin-bottom:0">
-          <div class="slider-label"><span>Probabilidade Mínima de Golo</span><span id="goalProbVal">80%</span></div>
-          <input type="range" id="goalProbSlider" min="60" max="95" value="80" oninput="updateSliders()" />
+  <div class="app-wrap">
+    <!-- CABEÇALHO SUPERIOR -->
+    <header class="topbar">
+      <div class="brand-box" onclick="switchView('home')">
+        <svg width="34" height="28" viewBox="0 0 220 175">
+          <path d="M46 28 H66 V84 C66 104 52 114 34 114 C22 114 14 108 12 98 L26 91 C28 96 31 99 36 99 C43 99 46 94 46 84 Z" fill="#181f1d" stroke="#e62e2d" stroke-width="5"/>
+          <path d="M74 28 H94 V96 H124 V113 H74 Z" fill="#181f1d" stroke="#e62e2d" stroke-width="5"/>
+          <text x="128" y="68" fill="#eef5f2" font-family="Arial Black,sans-serif" font-weight="900" font-size="40">3</text>
+          <line x1="140" y1="106" x2="174" y2="38" stroke="#e62e2d" stroke-width="6"/>
+          <text x="164" y="110" fill="#eef5f2" font-family="Arial Black,sans-serif" font-weight="900" font-size="42">8</text>
+        </svg>
+        <div>
+          <div class="brand-title">1904 RADAR</div>
+          <div class="sync-pill"><span class="sync-dot" id="syncDot"></span><span id="syncText">A sincronizar...</span></div>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title">
-          <span>🌍 Filtro de Ligas</span>
-          <span style="color:var(--gold); cursor:pointer" onclick="selectAllLeagues()">Todas</span>
+      <div class="user-actions">
+        <button class="avatar-btn" onclick="document.getElementById('photoInput').click()" title="Alterar foto de perfil" id="avatarBtn">JL</button>
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)" />
+
+        <div class="bank-chip" onclick="switchView('caixa')">
+          <span class="name" id="headerUserName">Joel Lopes</span>
+          <span class="val" id="headerBankVal">0,00€</span>
         </div>
-        <div class="leagues-wrap" id="leaguesContainer"></div>
+
+        <button class="icon-btn" onclick="togglePrivacy()" title="Ocultar / Mostrar valores" id="eyeBtn">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="icon-btn" onclick="lockApp()" title="Bloquear com PIN">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= VIEW 1: INÍCIO / DASHBOARD ================= -->
+    <section id="view-home" class="view active">
+      <div id="cooldownBanner" class="card critical" style="display:none;padding:10px 12px;">
+        <div style="font-weight:800;font-size:12px;color:#ff8584;">⚠ Aviso de Pausa (2 perdas seguidas hoje)</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">Sugestão: faz uma pausa curta ou reduz a stake para metade na próxima entrada.</div>
       </div>
 
-      <div class="panel-title" style="margin: 6px 2px 10px;">
-        <span>📡 Jogos em Monitorização</span>
-        <span style="display:flex;align-items:center;gap:8px;">
-          <span id="matchesCount" style="color:var(--green)">0 jogos</span>
-          <button type="button" class="close-btn" style="font-size:10px;padding:3px 8px;" onclick="syncWorkerData(true)">🔄</button>
-        </span>
+      <div id="stopAlertBanner" class="card warn" style="display:none;padding:10px 12px;"></div>
+
+      <!-- 3 CARTÕES DE RESUMO -->
+      <div class="summary-3">
+        <div class="sum-card" onclick="switchView('caixa')">
+          <div class="lbl">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h2"/><path d="M2 10h20"/></svg>
+            A Minha Caixa
+          </div>
+          <div class="big" id="dashBank">0,00€</div>
+          <div class="sub" id="dashStake">Stake: 0,00€</div>
+        </div>
+
+        <div class="sum-card" onclick="switchView('cascata')">
+          <div class="lbl">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>
+            Cascata
+          </div>
+          <div class="big" id="dashCascataStep">Por Iniciar</div>
+          <div class="sub" id="dashCascataSub">Escolher plano</div>
+        </div>
+
+        <div class="sum-card" onclick="switchView('alertas')">
+          <div class="lbl">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            Alertas ≥81%
+          </div>
+          <div class="big" id="dashAlertCount">0 Ativos</div>
+          <div class="sub">Todas modalidades</div>
+        </div>
       </div>
-      <div id="matchesList"></div>
+
+      <!-- ATALHOS RÁPIDOS SVG -->
+      <div class="shortcuts-grid">
+        <button class="sc-btn" onclick="switchView('radar')">
+          <svg class="ico green" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>
+          <span>Ao Vivo</span>
+          <small>Sufoco & Radar</small>
+        </button>
+        <button class="sc-btn" onclick="switchView('proximos')">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+          <span>Próximos</span>
+          <small>Agenda 7 Dias</small>
+        </button>
+        <button class="sc-btn" onclick="switchView('cascata')">
+          <svg class="ico gold" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>
+          <span>Cascata</span>
+          <small>Projetos</small>
+        </button>
+        <button class="sc-btn" onclick="switchView('alertas')">
+          <svg class="ico red" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <span>Avisos</span>
+          <small>Prob ≥ 81%</small>
+        </button>
+        <button class="sc-btn" onclick="openBoletimModal()">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 2h16v20l-4-2-4 2-4-2-4 2V2Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+          <span>Boletim</span>
+          <small id="scBoletimCount">0 seleções</small>
+        </button>
+        <button class="sc-btn" onclick="switchView('radar'); toggleQuickFilter('prob81', true)">
+          <svg class="ico green" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Prob ≥81%</span>
+          <small>Alta confiança</small>
+        </button>
+        <button class="sc-btn" onclick="switchView('proximos'); setSportFilter('MotoGP')">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 15h11l4-5h2"/><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/></svg>
+          <span>Modalidades</span>
+          <small>MotoGP · Ténis</small>
+        </button>
+        <button class="sc-btn" onclick="switchView('caixa')">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9c0 .7.4 1.3 1 1.5H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>
+          <span>Banca & PIN</span>
+          <small>Definições</small>
+        </button>
+      </div>
+
+      <!-- AVISOS & ODDS EM ATENÇÃO (EXPLÍCITOS) -->
+      <div class="sec-head">
+        <div class="sec-title">
+          <svg class="ico ico-sm gold" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Avisos & Odds em Atenção (Explicação Direta)
+        </div>
+        <button class="btn" style="padding:4px 8px;font-size:10px;" onclick="syncData(true)">Atualizar</button>
+      </div>
+      <div id="homeAlertsFeed"></div>
     </section>
 
-    <!-- VIEW 2: PRÓXIMOS JOGOS & OUTRAS MODALIDADES -->
-    <section id="view-upcoming" class="view">
-      <div class="panel">
-        <div class="panel-title">
-          <span>🗓️ Próximos Jogos & Modalidades</span>
-          <span id="upcomingSyncBadge" style="color:var(--green);font-size:10px;">Sincronizado</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <select id="sportFilterSelect" onchange="renderUpcomingEvents()" style="flex:1;background:var(--card-2);border:1px solid var(--border);color:#fff;padding:9px 10px;border-radius:9px;font-size:12px;">
-            <option value="ALL">Todas as modalidades</option>
-            <option value="Futebol">⚽ Futebol</option>
-            <option value="MotoGP">🏍️ MotoGP</option>
-            <option value="Ténis">🎾 Ténis</option>
-            <option value="Basquetebol">🏀 Basquetebol</option>
-          </select>
-          <button type="button" class="btn-act" style="background:var(--green);color:#06110c;padding:0 14px;" onclick="syncWorkerData(true)">🔄 Atualizar</button>
-        </div>
-        <div id="upcomingEventsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <!-- ================= VIEW 2: RADAR AO VIVO & SUFOCO ================= -->
+    <section id="view-radar" class="view">
+      <div class="search-box">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="radarSearch" placeholder="Procurar equipa ou liga..." oninput="renderRadar()" />
       </div>
+
+      <div class="pill-row">
+        <button class="pill" id="togOnlyLive" onclick="toggleQuickFilter('onlyLive')">● Só Ao Vivo</button>
+        <button class="pill" id="togFav" onclick="toggleQuickFilter('favOnly')">★ Favoritos</button>
+        <button class="pill active" id="togProb81" onclick="toggleQuickFilter('prob81')">🎯 Prob ≥ 81%</button>
+        <button class="pill" onclick="toggleFilterDrawer()">⚙ Filtros Finos</button>
+      </div>
+
+      <div id="fineFiltersBox" class="card" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <label class="field-lbl">Pressão Mínima: <strong id="lblMinPress">75%</strong></label>
+            <input type="range" min="50" max="95" value="75" style="width:100%" oninput="state.minPressure=+this.value;document.getElementById('lblMinPress').textContent=this.value+'%';renderRadar()" />
+          </div>
+          <div>
+            <label class="field-lbl">Prob. Mínima: <strong id="lblMinProb">81%</strong></label>
+            <input type="range" min="60" max="95" value="81" style="width:100%" oninput="state.minProb=+this.value;document.getElementById('lblMinProb').textContent=this.value+'%';renderRadar()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-row" id="windowPills">
+        <button class="pill" onclick="setWindow('5m', this)">5m</button>
+        <button class="pill active" onclick="setWindow('10m', this)">10m</button>
+        <button class="pill" onclick="setWindow('15m', this)">15m</button>
+        <button class="pill" onclick="setWindow('20m', this)">20m</button>
+        <span style="font-size:11px;color:var(--muted);align-self:center;margin-left:4px;">Janela de Sufoco</span>
+      </div>
+
+      <div id="radarMatchesList"></div>
     </section>
 
-    <!-- VIEW 3: MOTOR DE ODDS -->
-    <section id="view-odds" class="view">
-      <div class="panel">
-        <div class="panel-title"><span>🎯 Motor de Busca por Odd Alvo</span></div>
-        <div class="field">
-          <label>Odd Alvo Pretendida (ex: 1.85)</label>
-          <input type="number" step="0.05" id="targetOddInput" value="1.85" />
-        </div>
-        <div class="field">
-          <label>Mercado Preferencial</label>
-          <select id="targetMarketSelect">
-            <option value="all">Todos os Mercados Seguros</option>
-            <option value="goals">+0.5 / +1.5 Golos</option>
-            <option value="corners">Cantos Limite</option>
-            <option value="winner">Vencedor / Dupla Hipótese</option>
-          </select>
-        </div>
-        <button type="button" class="btn-primary" onclick="filterByTargetOdd()">PROCURAR COMBINAÇÕES ALVO</button>
+    <!-- ================= VIEW 3: PRÓXIMOS 7 DIAS & MODALIDADES ================= -->
+    <section id="view-proximos" class="view">
+      <div class="sec-head" style="margin-top:0;">
+        <div class="sec-title">Próximos 7 Dias · Ligas Profissionais & Modalidades</div>
+        <span style="font-size:11px;color:var(--green);" id="agendaCountBadge">0 eventos</span>
       </div>
-      <div id="targetOddResults"></div>
+
+      <div class="pill-row" id="daysBar"></div>
+
+      <div class="pill-row" id="sportsBar">
+        <button class="pill active" onclick="setSportFilter('Todos', this)">Todos</button>
+        <button class="pill" onclick="setSportFilter('Futebol', this)">⚽ Futebol</button>
+        <button class="pill" onclick="setSportFilter('MotoGP', this)">🏍 MotoGP</button>
+        <button class="pill" onclick="setSportFilter('Ténis', this)">🎾 Ténis</button>
+        <button class="pill" onclick="setSportFilter('Basquetebol', this)">🏀 Basquetebol</button>
+      </div>
+
+      <div class="search-box">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="agendaSearch" placeholder="Pesquisar equipa, jogador, piloto ou liga..." oninput="renderAgenda()" />
+      </div>
+
+      <div id="agendaList"></div>
     </section>
 
-    <!-- VIEW 4: PROJETO CASCATA -->
+    <!-- ================= VIEW 4: PROJETO CASCATA ================= -->
     <section id="view-cascata" class="view">
-      <div class="panel">
-        <div class="panel-title">
-          <span>🪜 Projeto Cascata</span>
-          <span id="cascataStepBadge" style="color:var(--green)">Passo 1 / 5</span>
-        </div>
+      <div class="sec-head" style="margin-top:0;">
+        <div class="sec-title">Projeto Cascata · Gestão por Degraus</div>
+        <span class="badge badge-prob" id="cascataStatusBadge">Por Iniciar</span>
+      </div>
 
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="field">
-            <label>Valor Inicial (€)</label>
-            <input type="number" step="0.50" min="1" id="cascataStartInput" value="10.00" onchange="updateCascataConfig()" />
-          </div>
-          <div class="field">
-            <label>Odd Média por Passo</label>
-            <input type="number" step="0.05" min="1.05" id="cascataOddInput" value="1.45" onchange="updateCascataConfig()" />
-          </div>
-          <div class="field">
-            <label>Total de Passos</label>
-            <input type="number" step="1" min="2" max="15" id="cascataStepsInput" value="5" onchange="updateCascataConfig()" />
-          </div>
-          <div class="field">
-            <label>Proteger Lucro (%)</label>
-            <input type="number" step="5" min="0" max="80" id="cascataLockPctInput" value="0" onchange="updateCascataConfig()" />
-          </div>
-        </div>
-
-        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:11px;margin:4px 0 12px;font-size:12px;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <span style="color:var(--muted)">Stake deste passo:</span>
-            <strong id="cascataCurrentStake" style="color:var(--green)">10.00€</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <span style="color:var(--muted)">Retorno estimado do passo:</span>
-            <strong id="cascataStepReturn" style="color:#fff">14.50€</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-            <span style="color:var(--muted)">Lucro travado (cofre):</span>
-            <strong id="cascataLockedEur" style="color:var(--gold)">0.00€</strong>
-          </div>
-          <div style="display:flex;justify-content:space-between;">
-            <span style="color:var(--muted)">Alvo final (fim da cascata):</span>
-            <strong id="cascataTargetEur" style="color:var(--green)">64.60€</strong>
-          </div>
-        </div>
-
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" class="btn-act" style="background:var(--green);color:#06110c;padding:10px;" onclick="winCascataStep()">
-            ✅ Acertei Passo
+      <!-- ESCOLHA DO TIPO DE PROJETO -->
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">1. Escolhe o Tipo de Projeto</div>
+        <div class="grid-2" id="cascataPresets">
+          <button class="btn" style="flex-direction:column;align-items:flex-start;padding:9px;" onclick="selectCascataPreset('conservadora')">
+            <span class="green">● Conservadora (Segura)</span>
+            <small class="muted">Odd @1.25 · 6 passos · ≥81%</small>
           </button>
-          <button type="button" class="btn-act" style="background:rgba(230,46,45,0.16);color:#ff6b6b;border:1px solid rgba(230,46,45,0.45);padding:10px;" onclick="resetCascata()">
-            ↺ Reiniciar
+          <button class="btn" style="flex-direction:column;align-items:flex-start;padding:9px;" onclick="selectCascataPreset('equilibrada')">
+            <span style="color:#60a5fa;">● Equilibrada (Padrão)</span>
+            <small class="muted">Odd @1.45 · 5 passos</small>
+          </button>
+          <button class="btn" style="flex-direction:column;align-items:flex-start;padding:9px;" onclick="selectCascataPreset('cofre')">
+            <span class="gold">● Cofre Protegido</span>
+            <small class="muted">Guarda 25% lucro/passo</small>
+          </button>
+          <button class="btn" style="flex-direction:column;align-items:flex-start;padding:9px;" onclick="selectCascataPreset('agressiva')">
+            <span class="red">● Agressiva (Curta)</span>
+            <small class="muted">Odd @1.80 · 3 passos</small>
           </button>
         </div>
 
-        <div id="cascataRoadmap" style="margin-top:12px;display:flex;flex-direction:column;gap:6px;"></div>
-      </div>
-    </section>
-
-    <!-- VIEW 5: BOLETIM -->
-    <section id="view-slip" class="view">
-      <div class="panel">
-        <div class="panel-title">
-          <span>🧾 Boletim JL³⁸ & Gestão de Banca</span>
-          <span style="color:var(--red); cursor:pointer" onclick="clearSlip()">Limpar</span>
-        </div>
-        <div id="slipItems"></div>
-        <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:10px; font-size:13px;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-            <span>Odd Total Combinada:</span><strong id="slipTotalOdd" style="color:var(--gold)">1.00</strong>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label class="field-lbl">Valor Inicial (€)</label>
+            <input type="number" step="0.5" min="0" class="inp" id="cascStart" value="0" oninput="recalcCascataPreview()" />
           </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
-            <span>Stake Sugerida (<span id="stakePctLabel">2.5</span>%):</span><strong id="slipStakeEur" style="color:var(--green)">0.00€</strong>
+          <div>
+            <label class="field-lbl">Odd Alvo Média</label>
+            <input type="number" step="0.05" min="1.05" class="inp" id="cascOdd" value="1.35" oninput="recalcCascataPreview()" />
           </div>
-          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-            <span>Retorno Potencial:</span><strong id="slipReturnEur" style="color:#fff">0.00€</strong>
+          <div>
+            <label class="field-lbl">Número de Passos</label>
+            <input type="number" min="2" max="12" class="inp" id="cascSteps" value="5" oninput="recalcCascataPreview()" />
           </div>
-          <div class="actions-row" style="grid-template-columns: 1fr 1fr;">
-            <button type="button" class="btn-act btn-betano" onclick="copySlipAndOpen('betano')">Copiar + Betano ↗</button>
-            <button type="button" class="btn-act btn-betclic" onclick="copySlipAndOpen('betclic')">Copiar + Betclic ↗</button>
+          <div>
+            <label class="field-lbl">Guardar no Cofre (%)</label>
+            <input type="number" min="0" max="50" class="inp" id="cascSafePct" value="20" oninput="recalcCascataPreview()" />
           </div>
         </div>
+
+        <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:12px;background:var(--surface-2);padding:8px 10px;border-radius:9px;">
+          <span>Meta Final Estimada: <strong class="green" id="cascMetaPreview">0,00€</strong></span>
+          <span>Cofre Travado: <strong class="gold" id="cascSafePreview">0,00€</strong></span>
+        </div>
+
+        <button class="btn btn-green btn-full" style="margin-top:10px;" onclick="startCascata()">Iniciar / Atualizar Projeto Cascata</button>
+      </div>
+
+      <!-- EXECUÇÃO DO PASSO ATUAL -->
+      <div class="card" id="cascataActiveCard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);">PASSO ATUAL</div>
+            <div style="font-size:18px;font-weight:800;" id="cascCurrStepLabel">Passo 1 de 5</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:11px;color:var(--muted);">Cofre Protegido</div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold);" id="cascVaultVal">0,00€</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="background:var(--surface-2);padding:10px;border-radius:10px;margin-bottom:10px;">
+          <div>
+            <span class="muted" style="font-size:11px;">Stake deste passo</span>
+            <div style="font-size:16px;font-weight:800;" id="cascCurrStake">0,00€</div>
+          </div>
+          <div>
+            <span class="muted" style="font-size:11px;">Retorno esperado</span>
+            <div style="font-size:16px;font-weight:800;color:var(--green);" id="cascCurrReturn">0,00€</div>
+          </div>
+        </div>
+
+        <div id="cascLinkedPick" style="display:none;" class="note-tag"></div>
+
+        <div class="grid-2">
+          <button class="btn btn-green" style="padding:10px;" onclick="advanceCascata(true)">✓ Acertei Passo</button>
+          <button class="btn btn-red" style="padding:10px;" onclick="advanceCascata(false)">✕ Falhou (Reiniciar)</button>
+        </div>
+
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;">MAPA DE DEGRAUS</div>
+          <div id="cascStepsRoadmap"></div>
+        </div>
+
+        <!-- CALCULADORA DE COBERTURA (HEDGE) -->
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:11px;font-weight:700;color:var(--gold);margin-bottom:6px;">🛡 Calculadora de Cobertura (Hedge ao Vivo)</div>
+          <div class="grid-2">
+            <input type="number" step="0.05" min="1.05" class="inp" id="hedgeOddInp" placeholder="Odd contrária (ex: 2.60)" oninput="calcHedge()" />
+            <div style="background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:11px;" id="hedgeResult">Insere odd contrária</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- VIEW 6: EQUIPAS EM CRESCIMENTO -->
-    <section id="view-teams" class="view">
-      <div class="panel">
-        <div class="panel-title"><span>🔥 Equipas em Crescimento & Forma (24h)</span></div>
-        <div id="growingTeamsList"></div>
+    <!-- ================= VIEW 5: CENTRAL DE ALERTAS (≥ 81%) ================= -->
+    <section id="view-alertas" class="view">
+      <div class="sec-head" style="margin-top:0;">
+        <div class="sec-title">Central de Alertas · Probabilidade ≥ 81%</div>
+        <button class="pill" id="vibeToggleBtn" onclick="toggleVibration()">📳 Vibração: ON</button>
       </div>
+
+      <div class="pill-row" id="alertTypePills">
+        <button class="pill active" onclick="setAlertFilter('all', this)">Todos (≥81%)</button>
+        <button class="pill" onclick="setAlertFilter('banca_forte', this)">🛡 Banca Forte</button>
+        <button class="pill" onclick="setAlertFilter('odd_drop', this)">↓ Odd a Descer</button>
+        <button class="pill" onclick="setAlertFilter('odd_rise', this)">↑ Odd a Subir</button>
+        <button class="pill" onclick="setAlertFilter('next_goal', this)">⚡ Próximo Golo</button>
+        <button class="pill" onclick="setAlertFilter('sufoco', this)">🔥 Sufoco & Pressão</button>
+        <button class="pill" onclick="setAlertFilter('other_sports', this)">🏁 Outras Modalidades</button>
+      </div>
+
+      <div id="fullAlertsList"></div>
     </section>
 
-    <!-- VIEW 7: ALERTAS & BAIXAS -->
-    <section id="view-alerts" class="view">
-      <div class="panel">
-        <div class="panel-title"><span>🏥 Alertas Médicos, Baixas & Notícias (24h)</span></div>
-        <div id="alertsFeedList"></div>
-      </div>
-    </section>
-  </main>
+    <!-- ================= VIEW 6: A MINHA CAIXA & DEFINIÇÕES ================= -->
+    <section id="view-caixa" class="view">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700;">A MINHA CAIXA (BANCA ATUAL)</div>
+            <div style="font-size:26px;font-weight:900;color:var(--green);margin:2px 0;" id="caixaMainVal">0,00€</div>
+            <div style="font-size:11px;color:var(--muted);" id="caixaStakeInfo">Stake base (2%): 0,00€</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button class="btn btn-green" onclick="quickAdjustBank(1)">+ Ganho</button>
+            <button class="btn btn-red" onclick="quickAdjustBank(-1)">- Perda</button>
+          </div>
+        </div>
 
-  <!-- MODAL FICHA DO JOGO -->
-  <div id="matchModal" class="modal-backdrop" onclick="if(event.target===this) closeMatchModal()">
-    <div class="modal-sheet" id="matchModalContent"></div>
+        <div class="grid-2" style="margin-top:12px;background:var(--surface-2);padding:9px;border-radius:10px;font-size:11px;">
+          <div>Entradas hoje: <strong id="statTodayCount">0</strong></div>
+          <div>Saldo hoje: <strong id="statTodayPnL">0,00€</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:10px;">Definições de Banca, Perfil & Segurança</div>
+        <div class="grid-2">
+          <div>
+            <label class="field-lbl">O teu Nome</label>
+            <input type="text" class="inp" id="cfgName" value="Joel Lopes" />
+          </div>
+          <div>
+            <label class="field-lbl">Banca Inicial / Atual (€)</label>
+            <input type="number" step="0.01" min="0" class="inp" id="cfgBank" value="0" />
+          </div>
+          <div>
+            <label class="field-lbl">Stake Base (%)</label>
+            <input type="number" step="0.5" min="0.5" max="25" class="inp" id="cfgStakePct" value="2" />
+          </div>
+          <div>
+            <label class="field-lbl">PIN (4 dígitos · vazio = off)</label>
+            <input type="password" maxlength="4" inputmode="numeric" class="inp" id="cfgPin" placeholder="Ex: 1904" />
+          </div>
+          <div>
+            <label class="field-lbl">Stop-Loss Diário (€)</label>
+            <input type="number" step="1" min="0" class="inp" id="cfgStopLoss" value="0" />
+          </div>
+          <div>
+            <label class="field-lbl">Stop-Win Diário (€)</label>
+            <input type="number" step="1" min="0" class="inp" id="cfgStopWin" value="0" />
+          </div>
+        </div>
+
+        <button class="btn btn-green btn-full" style="margin-top:12px;" onclick="saveSettings()">Guardar Definições</button>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <button class="btn" onclick="exportBackup()">📤 Copiar Backup</button>
+          <button class="btn" onclick="importBackup()">📥 Restaurar Backup</button>
+        </div>
+        <button class="btn btn-red btn-full" style="margin-top:8px;" onclick="resetAllToZero()">Repor Tudo a Zero (0,00€)</button>
+      </div>
+
+      <!-- DIÁRIO / HISTÓRICO -->
+      <div class="sec-head">
+        <div class="sec-title">Registo de Entradas & Acerto</div>
+      </div>
+      <div id="historyList"></div>
+    </section>
   </div>
 
-  <!-- MODAL DEFINIÇÕES DE PERFIL & PIN -->
-  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <strong style="font-size:15px;">⚙️ Definições, Banca & PIN JL³⁸</strong>
-        <button type="button" class="close-btn" onclick="closeSettings()">Fechar</button>
-      </div>
-      <div class="field">
-        <label>Nome de Utilizador</label>
-        <input type="text" id="setUserName" placeholder="Joel Lopes" />
-      </div>
-      <div class="field">
-        <label>Foto de Perfil (escolher da galeria)</label>
-        <input type="file" id="setAvatarFile" accept="image/*" onchange="handleAvatarUpload(event)" />
-      </div>
-      <div class="field">
-        <label>Banca Atual (€)</label>
-        <input type="number" step="10" id="setBankroll" />
-      </div>
-      <div class="field">
-        <label>Stake Padrão por Entrada (%)</label>
-        <input type="number" step="0.5" id="setStakePct" />
-      </div>
-      <div class="field">
-        <label>Alterar PIN de Acesso (4 dígitos — deixar vazio para manter)</label>
-        <input type="password" id="setNewPin" inputmode="numeric" maxlength="4" placeholder="Novo PIN (ex: 1904)" />
-      </div>
-      <button type="button" class="btn-primary" onclick="saveSettings()">GUARDAR ALTERAÇÕES</button>
-    </div>
-  </div>
-
-  <!-- BOTTOM NAVIGATION -->
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-item active" data-nav="radar" onclick="switchView('radar', this)"><span class="nav-icon">📡</span>Radar</button>
-    <button type="button" class="nav-item" data-nav="upcoming" onclick="switchView('upcoming', this)"><span class="nav-icon">🗓️</span>Próximos</button>
-    <button type="button" class="nav-item" data-nav="cascata" onclick="switchView('cascata', this)"><span class="nav-icon">🪜</span>Cascata</button>
-    <button type="button" class="nav-item" data-nav="slip" onclick="switchView('slip', this)"><span class="nav-icon">🧾</span>Boletim (<span id="navSlipCount">0</span>)</button>
-    <button type="button" class="nav-item" data-nav="odds" onclick="switchView('odds', this)"><span class="nav-icon">🎯</span>Odds</button>
+    <button class="nav-item active" id="nav-home" onclick="switchView('home')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="nav-item" id="nav-radar" onclick="switchView('radar')">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>
+      <span>Radar</span>
+    </button>
+    <button class="nav-item" id="nav-proximos" onclick="switchView('proximos')">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+      <span>Próximos</span>
+    </button>
+    <button class="nav-item" id="nav-cascata" onclick="switchView('cascata')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>
+      <span>Cascata</span>
+    </button>
+    <button class="nav-item" id="nav-alertas" onclick="switchView('alertas')">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span>Alertas</span>
+    </button>
   </nav>
 
+  <!-- MODAL FICHA DO EVENTO & BOLETIM -->
+  <div class="modal-bg" id="eventModal" onclick="if(event.target===this)closeModal('eventModal')">
+    <div class="modal-sheet" id="eventModalContent"></div>
+  </div>
+
+  <div class="modal-bg" id="boletimModal" onclick="if(event.target===this)closeModal('boletimModal')">
+    <div class="modal-sheet" id="boletimModalContent"></div>
+  </div>
+
   <script>
-    const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev";
-    const DEFAULT_PIN = "1904";
-    const PIN_STORAGE_KEY = "jl38_custom_pin_v1";
-    const PIN_UNLOCKED_KEY = "jl38_pin_unlocked_v1";
-    const CASCATA_KEY = "jl38_cascata_state_v1";
+    // URL DO TEU CLOUDFLARE WORKER (SUBSTITUI PELO TEU ENDEREÇO REAL)
+    const WORKER_URL = 'https://jl38-api-proxy.joelfglopes-eng.workers.dev';
 
-    const LEAGUES = [
-      "Todas", "🇵🇹 Primeira Liga", "🇵🇹 Segunda Liga", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship",
-      "🇪🇸 La Liga", "🇪🇸 La Liga 2", "🇮🇹 Serie A", "🇮🇹 Serie B", "🇩🇪 Bundesliga", "🇩🇪 2. Bundesliga",
-      "🇫🇷 Ligue 1", "🇫🇷 Ligue 2", "🇳🇱 Eredivisie", "🇧🇪 Pro League", "🇹🇷 Süper Lig", "🇬🇷 Super League",
-      "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership", "🇦🇹 Bundesliga AT", "🇨🇭 Super League", "🇩🇰 Superliga", "🇳🇴 Eliteserien",
-      "🇸🇪 Allsvenskan", "🇵🇱 Ekstraklasa", "🇨🇿 Chance Liga", "🇭🇷 HNL", "🇺🇦 Premier League",
-      "🇪🇺 Champions League", "🇪🇺 Europa League", "🇪🇺 Conference League",
-      "🇧🇷 Brasileirão A", "🇧🇷 Brasileirão B", "🇦🇷 Liga Argentina", "🇦🇷 Primera Nacional B",
-      "🇵🇾 Primera Paraguay", "🇺🇸 MLS (EUA)", "🇲🇦 Botola Pro (Marrocos)", "🇸🇦 Saudi Pro League",
-      "🇨🇴 Liga BetPlay", "🇨🇱 Primera Chile", "🇲🇽 Liga MX", "🇯🇵 J1 League", "🇰🇷 K League 1", "🇦🇺 A-League"
-    ];
-
-    const FALLBACK_MATCHES = [
-      {
-        id: 1, league: "🇵🇹 Primeira Liga", status: "20:15 · Pré-Live", isLive: false,
-        home: "Benfica", away: "SC Braga", score: "0 - 0", pressure: 84, goalProb: 86,
-        windowTag: "Janela Golo: 35'-45' / 75'-90+'",
-        safeMarket: "Benfica ou Empate + +0.5 Golos", safeOdd: 1.32, safeProb: 89,
-        scorers: [{ name: "Vangelis Pavlidis (Benfica)", prob: 64 }, { name: "Ricardo Horta (Braga)", prob: 38 }],
-        flanks: { left: 42, center: 24, right: 34 },
-        stats: { shots: "12 - 4", corners: "7 - 2", poss: "61% - 39%" },
-        flashscoreUrl: "https://www.flashscore.pt/futebol/portugal/liga-portugal/"
-      },
-      {
-        id: 2, league: "🇮🇹 Serie A", status: "64' · AO VIVO", isLive: true,
-        home: "Atalanta", away: "Genoa", score: "1 - 0", pressure: 92, goalProb: 88,
-        windowTag: "Sufoco Extremo · Reta Final",
-        safeMarket: "+1.5 Golos no Jogo", safeOdd: 1.34, safeProb: 88,
-        scorers: [{ name: "Mateo Retegui (Atalanta)", prob: 71 }, { name: "Andrea Pinamonti (Genoa)", prob: 31 }],
-        flanks: { left: 36, center: 39, right: 25 },
-        stats: { shots: "16 - 5", corners: "9 - 3", poss: "64% - 36%" },
-        flashscoreUrl: "https://www.flashscore.pt/futebol/italia/serie-a/"
-      },
-      {
-        id: 3, league: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", status: "20:00 · Pré-Live", isLive: false,
-        home: "Hull City", away: "Tottenham", score: "0 - 0", pressure: 78, goalProb: 82,
-        windowTag: "Alta Tendência +1.5 Golos",
-        safeMarket: "Tottenham DNB (Empate Anula)", safeOdd: 1.32, safeProb: 84,
-        scorers: [{ name: "Dominic Solanke (Tottenham)", prob: 58 }, { name: "Son Heung-min (Tottenham)", prob: 54 }],
-        flanks: { left: 45, center: 22, right: 33 },
-        stats: { shots: "6 - 11", corners: "3 - 6", poss: "43% - 57%" },
-        flashscoreUrl: "https://www.flashscore.pt/futebol/inglaterra/premier-league/"
-      },
-      {
-        id: 4, league: "🇮🇹 Serie A", status: "19:45 · Pré-Live", isLive: false,
-        home: "Juventus", away: "Monza", score: "0 - 0", pressure: 81, goalProb: 83,
-        windowTag: "Domínio Casa · Cantos & Golo",
-        safeMarket: "Juventus Vence ou +1.5 Golos", safeOdd: 1.29, safeProb: 87,
-        scorers: [{ name: "Dušan Vlahović (Juventus)", prob: 62 }, { name: "Kenan Yıldız (Juventus)", prob: 41 }],
-        flanks: { left: 31, center: 35, right: 34 },
-        stats: { shots: "10 - 3", corners: "6 - 2", poss: "59% - 41%" },
-        flashscoreUrl: "https://www.flashscore.pt/futebol/italia/serie-a/"
-      },
-      {
-        id: 5, league: "🇪🇸 La Liga", status: "20:00 · Pré-Live", isLive: false,
-        home: "Espanyol", away: "Celta de Vigo", score: "0 - 0", pressure: 76, goalProb: 80,
-        windowTag: "Equilíbrio · Cantos Limite",
-        safeMarket: "+7.5 Cantos no Jogo", safeOdd: 1.38, safeProb: 82,
-        scorers: [{ name: "Iago Aspas (Celta)", prob: 46 }, { name: "Javi Puado (Espanyol)", prob: 44 }],
-        flanks: { left: 40, center: 20, right: 40 },
-        stats: { shots: "8 - 9", corners: "5 - 5", poss: "48% - 52%" },
-        flashscoreUrl: "https://www.flashscore.pt/futebol/espanha/laliga/"
-      }
-    ];
-
-    const FALLBACK_UPCOMING = [
-      { sport: "Futebol", league: "🇵🇹 Primeira Liga", event: "Benfica vs SC Braga", time: "Hoje · 20:15", tag: "Próximo" },
-      { sport: "Futebol", league: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", event: "Hull City vs Tottenham", time: "Hoje · 20:00", tag: "Próximo" },
-      { sport: "MotoGP", league: "🏍️ Campeonato FIM", event: "Sessão Oficial / Corrida GP", time: "Agenda MotoGP", tag: "Modalidade" },
-      { sport: "Basquetebol", league: "🏀 EuroLeague / NBA", event: "Cartaz Principal da Noite", time: "Hoje · 21:00", tag: "Modalidade" },
-      { sport: "Ténis", league: "🎾 ATP / WTA Tour", event: "Encontros em Destaque", time: "Hoje · Diário", tag: "Modalidade" }
-    ];
-
-    const GROWING_TEAMS = [
-      { flag: "🇵🇹", name: "Benfica", note: "Líder na Luz · Forte pressão inicial e bolas paradas", momentum: 94 },
-      { flag: "🇪🇸", name: "Real Madrid", note: "Goleada 5-0 vs Osasuna (Mbappé, Bernardo, Güler, Vini)", momentum: 92 },
-      { flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", name: "Aston Villa", note: "Vitória sólida fora vs Coventry · Ritmo ofensivo alto", momentum: 86 },
-      { flag: "🇮🇹", name: "Atalanta", note: "Volume alto de remates e cantos em casa", momentum: 85 }
-    ];
-
-    const ALERTS_24H = [
-      { tag: "LESÃO", color: "#e62e2d", title: "Aston Villa: Leon Goretzka & Lindelöf", desc: "Goretzka saiu aos 7' com lesão na coxa; Lindelöf com queixas musculares." },
-      { tag: "DÚVIDA", color: "#f5b942", title: "Liverpool: Virgil van Dijk em dúvida", desc: "Problema ligeiro no joelho antes da Taça da Liga; Ekitike e Bradley fora." },
-      { tag: "REGRESSO", color: "#16c784", title: "Real Madrid: Ferland Mendy regressa", desc: "Mendy de volta após lesão; Tchouaméni cumpriu castigo." },
-      { tag: "CLÁSSICO", color: "#16c784", title: "20:15 · Benfica vs SC Braga na Luz", desc: "Benfica defende liderança; alta tendência de pressão nos flancos." }
-    ];
-
-    let MATCHES_DATA = [...FALLBACK_MATCHES];
-    let upcomingCache = [...FALLBACK_UPCOMING];
-
-    let state = {
-      userName: localStorage.getItem("jl38_name") || "Joel Lopes",
-      avatar: localStorage.getItem("jl38_avatar") || "",
-      bankroll: parseFloat(localStorage.getItem("jl38_bankroll")) || 1240,
-      stakePct: parseFloat(localStorage.getItem("jl38_stakePct")) || 2.5,
-      sufocoWindow: 10,
+    const DEFAULT_STATE = {
+      userName: 'Joel Lopes',
+      photoData: '',
+      bank: 0,
+      stakePct: 2,
+      stopLoss: 0,
+      stopWin: 0,
+      pin: '',
+      privacyMode: false,
+      vibration: true,
+      window: '10m',
+      onlyLive: false,
+      favOnly: false,
+      prob81: true,
       minPressure: 75,
-      minGoalProb: 80,
-      selectedLeague: "Todas",
-      quickFilter: "all",
-      slip: JSON.parse(localStorage.getItem("jl38_slip") || "[]")
+      minProb: 81,
+      selectedDayOffset: 0,
+      sportFilter: 'Todos',
+      alertFilter: 'all',
+      favorites: ['Primeira Liga', 'Premier League', 'SL Benfica', 'MotoGP'],
+      teamNotes: {
+        'SL Benfica': 'Carrega forte pelos flancos após os 60 minutos.',
+        'Atalanta': 'Pressão alta constante em casa; forte em +1.5 golos.'
+      },
+      boletim: [],
+      history: [],
+      consecutiveLosses: 0,
+      cascata: {
+        active: false,
+        preset: 'equilibrada',
+        startVal: 0,
+        odd: 1.35,
+        totalSteps: 5,
+        safePct: 20,
+        currentStep: 1,
+        currentStake: 0,
+        vault: 0,
+        linkedPick: ''
+      }
     };
 
-    let cascataState = JSON.parse(localStorage.getItem(CASCATA_KEY) || "null") || {
-      startAmount: 10,
-      odd: 1.45,
-      totalSteps: 5,
-      lockPct: 0,
-      currentStep: 1,
-      bankrollStep: 10,
-      lockedProfit: 0
-    };
+    let state = Object.assign({}, DEFAULT_STATE, JSON.parse(localStorage.getItem('jl38_radar_v3') || '{}'));
+    state.cascata = Object.assign({}, DEFAULT_STATE.cascata, state.cascata || {});
 
-    /* PIN SECURITY */
-    function getActivePin() {
-      const saved = localStorage.getItem(PIN_STORAGE_KEY);
-      return /^\d{4}$/.test(saved || "") ? saved : DEFAULT_PIN;
+    function saveState() {
+      localStorage.setItem('jl38_radar_v3', JSON.stringify(state));
     }
 
-    function initPinGate() {
-      const screen = document.getElementById("pinLockScreen");
-      if (localStorage.getItem(PIN_UNLOCKED_KEY) === "1" && screen) {
-        screen.style.display = "none";
-      }
-      const inp = document.getElementById("pinInput");
-      if (inp) {
-        inp.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") tryUnlockPin();
-        });
-      }
+    // DADOS ESTRUTURADOS (ATUALIZADOS PELO WORKER + BASE MULTI-MODALIDADE 7 DIAS)
+    let liveEvents = [];
+    let agendaEvents = [];
+    let alertsFeed = [];
+    let selectedModalMarketIdx = 0;
+
+    function buildDateOffset(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
     }
 
-    function tryUnlockPin() {
-      const inp = document.getElementById("pinInput");
-      const err = document.getElementById("pinError");
-      const rem = document.getElementById("pinRemember");
-      const typed = (inp?.value || "").trim();
-      if (typed === getActivePin()) {
-        if (rem && rem.checked) localStorage.setItem(PIN_UNLOCKED_KEY, "1");
-        document.getElementById("pinLockScreen").style.display = "none";
-        if (err) err.textContent = "";
-        showToast("Acesso desbloqueado");
-      } else if (err) {
-        err.textContent = "PIN incorreto. Tenta novamente.";
-      }
+    function getSeedData() {
+      const d0 = buildDateOffset(0);
+      const d1 = buildDateOffset(1);
+      const d2 = buildDateOffset(2);
+      const d3 = buildDateOffset(3);
+      const d4 = buildDateOffset(4);
+      const d5 = buildDateOffset(5);
+      const d6 = buildDateOffset(6);
+
+      const matches = [
+        {
+          id: 'm1', sport: 'Futebol', league: 'Primeira Liga', reliable: true,
+          home: 'SL Benfica', away: 'SC Braga', score: '1 - 0', minute: "68'", status: 'LIVE', date: d0, time: '20:15',
+          sufoco: 84, trend: '↑', shots: '12 (5) - 4 (1)', corners: '7 - 2', posse: '61% - 39%', xg: '1.62 - 0.38',
+          flanks: [42, 24, 34], trapWarning: '',
+          scorers: ['Vangelis Pavlidis (64%)', 'Ricardo Horta (38%)'],
+          markets: [
+            { name: '+0.5 Golos no Jogo', odd: 1.32, oldOdd: 1.45, prob: 89, betano: 1.32, betclic: 1.29, tag: 'Banca Forte' },
+            { name: 'Benfica ou Empate + +0.5 Golos', odd: 1.26, oldOdd: 1.33, prob: 91, betano: 1.26, betclic: 1.24, tag: 'Alta Segurança' },
+            { name: '+8.5 Cantos', odd: 1.40, oldOdd: 1.48, prob: 84, betano: 1.38, betclic: 1.40, tag: 'Sufoco Alto' }
+          ]
+        },
+        {
+          id: 'm2', sport: 'Futebol', league: 'Serie A', reliable: true,
+          home: 'Atalanta', away: 'Genoa', score: '1 - 0', minute: "64'", status: 'LIVE', date: d0, time: '19:45',
+          sufoco: 92, trend: '↑', shots: '16 (7) - 3 (1)', corners: '9 - 3', posse: '64% - 36%', xg: '1.95 - 0.42',
+          flanks: [38, 31, 31], trapWarning: '',
+          scorers: ['Mateo Retegui (71%)', 'Andrea Pinamonti (31%)'],
+          markets: [
+            { name: '+1.5 Golos no Jogo', odd: 1.34, oldOdd: 1.50, prob: 88, betano: 1.34, betclic: 1.31, tag: 'Sufoco Crítico 92%' },
+            { name: 'Atalanta Próximo Golo', odd: 1.44, oldOdd: 1.60, prob: 82, betano: 1.44, betclic: 1.40, tag: 'Próximo Golo' }
+          ]
+        },
+        {
+          id: 'm3', sport: 'Futebol', league: 'Premier League', reliable: true,
+          home: 'Hull City', away: 'Tottenham', score: '0 - 1', minute: "78'", status: 'LIVE', date: d0, time: '20:00',
+          sufoco: 81, trend: '↑', shots: '9 (3) - 14 (6)', corners: '5 - 8', posse: '43% - 57%', xg: '0.88 - 1.74',
+          flanks: [29, 28, 43], trapWarning: '',
+          scorers: ['Son Heung-min (52%)', 'Dominic Solanke (49%)'],
+          markets: [
+            { name: '+1.5 Golos no Jogo', odd: 1.28, oldOdd: 1.38, prob: 85, betano: 1.27, betclic: 1.28, tag: 'Janela 75-90m' }
+          ]
+        },
+        {
+          id: 'm4', sport: 'Futebol', league: 'Premier League', reliable: true,
+          home: 'Arsenal', away: 'Newcastle', score: '0 - 0', minute: 'Pré-Live', status: 'UPCOMING', date: d0, time: '21:00',
+          sufoco: 83, trend: '↑', shots: 'Média 15.2', corners: 'Média 6.8', posse: '62%', xg: '1.88',
+          flanks: [40, 25, 35], trapWarning: '',
+          scorers: ['Bukayo Saka (54%)', 'Alexander Isak (48%)'],
+          markets: [
+            { name: '+1.5 Golos no Jogo', odd: 1.25, oldOdd: 1.31, prob: 86, betano: 1.25, betclic: 1.23, tag: 'Banca Forte' }
+          ]
+        },
+        {
+          id: 'm5', sport: 'MotoGP', league: 'MotoGP · Grande Prémio', reliable: true,
+          home: 'Qualificação & Sprint', away: 'Pista Seca', score: 'Agenda', minute: 'Amanhã', status: 'UPCOMING', date: d1, time: '14:00',
+          sufoco: 85, trend: '↑', shots: 'Ritmo Q2', corners: 'Setor 3 Forte', posse: 'Aderência Alta', xg: '85%',
+          flanks: [33, 34, 33], trapWarning: '',
+          scorers: ['Marc Márquez (Top 3 · 84%)', 'Jorge Martín (82%)'],
+          markets: [
+            { name: 'Marc Márquez Top 6 Corrida', odd: 1.24, oldOdd: 1.32, prob: 84, betano: 1.24, betclic: 1.21, tag: 'Odd a Descer' }
+          ]
+        },
+        {
+          id: 'm6', sport: 'Ténis', league: 'ATP Tour', reliable: true,
+          home: 'Carlos Alcaraz', away: 'Jannik Sinner', score: 'Pré-Live', minute: 'Amanhã', status: 'UPCOMING', date: d1, time: '18:30',
+          sufoco: 82, trend: '↑', shots: '1º Serviço 71%', corners: 'Breaks 34%', posse: 'Piso Rápido', xg: '82%',
+          flanks: [35, 30, 35], trapWarning: '',
+          scorers: ['Over 20.5 Jogos (82%)'],
+          markets: [
+            { name: 'Mais de 20.5 Jogos no Encontro', odd: 1.28, oldOdd: 1.35, prob: 82, betano: 1.28, betclic: 1.26, tag: 'Prob ≥ 81%' }
+          ]
+        },
+        {
+          id: 'm7', sport: 'Basquetebol', league: 'EuroLeague', reliable: true,
+          home: 'Real Madrid', away: 'Olympiacos', score: 'Pré-Live', minute: 'Dia 3', status: 'UPCOMING', date: d2, time: '20:30',
+          sufoco: 84, trend: '↑', shots: 'Média 86 pts', corners: 'Ritmo Alto', posse: 'Casa 84%', xg: '84%',
+          flanks: [34, 33, 33], trapWarning: '',
+          scorers: ['Facundo Campazzo (12+ pts)'],
+          markets: [
+            { name: 'Mais de 154.5 Pontos Total', odd: 1.27, oldOdd: 1.33, prob: 84, betano: 1.26, betclic: 1.27, tag: 'Prob ≥ 81%' }
+          ]
+        },
+        {
+          id: 'm8', sport: 'Futebol', league: 'Primeira Liga', reliable: true,
+          home: 'FC Porto', away: 'Boavista', score: 'Pré-Live', minute: 'Dia 4', status: 'UPCOMING', date: d3, time: '20:30',
+          sufoco: 86, trend: '↑', shots: 'Média 16.4', corners: 'Média 7.4', posse: '65%', xg: '2.05',
+          flanks: [39, 27, 34], trapWarning: '',
+          scorers: ['Samu Omorodion (62%)', 'Galeno (44%)'],
+          markets: [
+            { name: 'FC Porto Vence & +1.5 Golos', odd: 1.35, oldOdd: 1.42, prob: 85, betano: 1.35, betclic: 1.33, tag: 'Banca Forte' }
+          ]
+        },
+        {
+          id: 'm9', sport: 'Futebol', league: 'La Liga', reliable: true,
+          home: 'Real Madrid', away: 'Real Sociedad', score: 'Pré-Live', minute: 'Dia 5', status: 'UPCOMING', date: d4, time: '20:00',
+          sufoco: 85, trend: '↑', shots: 'Média 17.1', corners: 'Média 6.9', posse: '63%', xg: '2.10',
+          flanks: [44, 24, 32], trapWarning: '',
+          scorers: ['Kylian Mbappé (61%)', 'Vinícius Júnior (56%)'],
+          markets: [
+            { name: 'Real Madrid +1.5 Golos Equipa', odd: 1.36, oldOdd: 1.44, prob: 83, betano: 1.36, betclic: 1.34, tag: 'Odd a Descer' }
+          ]
+        },
+        {
+          id: 'm10', sport: 'Futebol', league: 'Bundesliga', reliable: true,
+          home: 'Bayern Munique', away: 'RB Leipzig', score: 'Pré-Live', minute: 'Dia 6', status: 'UPCOMING', date: d5, time: '17:30',
+          sufoco: 88, trend: '↑', shots: 'Média 19.0', corners: 'Média 8.1', posse: '67%', xg: '2.45',
+          flanks: [37, 29, 34], trapWarning: '',
+          scorers: ['Harry Kane (68%)', 'Jamal Musiala (45%)'],
+          markets: [
+            { name: 'Mais de 2.5 Golos no Jogo', odd: 1.38, oldOdd: 1.46, prob: 84, betano: 1.38, betclic: 1.35, tag: 'Alta Tendência' }
+          ]
+        },
+        {
+          id: 'm11', sport: 'Futebol', league: 'Serie A', reliable: true,
+          home: 'Inter Milão', away: 'Lazio', score: 'Pré-Live', minute: 'Dia 7', status: 'UPCOMING', date: d6, time: '19:45',
+          sufoco: 83, trend: '↑', shots: 'Média 15.8', corners: 'Média 6.5', posse: '60%', xg: '1.92',
+          flanks: [36, 28, 36], trapWarning: '',
+          scorers: ['Lautaro Martínez (57%)', 'Marcus Thuram (49%)'],
+          markets: [
+            { name: 'Inter ou Empate + +1.5 Golos', odd: 1.34, oldOdd: 1.40, prob: 84, betano: 1.34, betclic: 1.32, tag: 'Prob ≥ 81%' }
+          ]
+        }
+      ];
+
+      const alerts = [
+        {
+          id: 'a1', type: 'banca_forte', sport: 'Futebol', title: '🛡 BANCA FORTE · SL Benfica vs SC Braga (68\')',
+          detail: 'Confluência máxima: Sufoco 84% ↑ nos últimos 10m + Odd caiu @1.45 → @1.32 + 12 remates.',
+          tip: 'Entrar em +0.5 Golos @1.32 (89% prob.) — Ideal para Passo da Cascata.',
+          odd: 1.32, prob: 89, age: 'Há 2 min', matchId: 'm1', severity: 'value'
+        },
+        {
+          id: 'a2', type: 'sufoco', sport: 'Futebol', title: '🔥 SUFOCO CRÍTICO 92% · Atalanta vs Genoa (64\')',
+          detail: '16 remates (7 à baliza) e 9 cantos. Pressão sufocante nos últimos 10 minutos.',
+          tip: 'Atenção a +1.5 Golos @1.34 (88% prob.) antes do golo sair.',
+          odd: 1.34, prob: 88, age: 'Há 1 min', matchId: 'm2', severity: 'critical'
+        },
+        {
+          id: 'a3', type: 'odd_drop', sport: 'Futebol', title: '↓ ODD A DESCER · Arsenal vs Newcastle (21:00)',
+          detail: 'Odd de +1.5 Golos caiu de @1.31 para @1.25 com forte volume pré-live.',
+          tip: 'Ainda com valor acima da odd justa (@1.16) · Probabilidade 86%.',
+          odd: 1.25, prob: 86, age: 'Há 5 min', matchId: 'm4', severity: 'warn'
+        },
+        {
+          id: 'a4', type: 'next_goal', sport: 'Futebol', title: '⚡ PRÓXIMO GOLO IMINENTE · Hull City vs Tottenham (78\')',
+          detail: 'Janela quente 75\'-90\' ativa · Sufoco 81% ↑ e 14 remates do Tottenham.',
+          tip: '+1.5 Golos no Jogo @1.28 (85% prob.) — Ritmo elevado.',
+          odd: 1.28, prob: 85, age: 'Há 3 min', matchId: 'm3', severity: 'value'
+        },
+        {
+          id: 'a5', type: 'odd_rise', sport: 'Futebol', title: '↑ ODD A SUBIR · FC Porto vs Boavista (Dia 4)',
+          detail: 'Odd subiu ligeiramente @1.30 → @1.35 sem baixas confirmadas — janela de valor.',
+          tip: 'Confirmar onze inicial 1h antes; probabilidade mantém-se em 85%.',
+          odd: 1.35, prob: 85, age: 'Há 8 min', matchId: 'm8', severity: 'warn'
+        },
+        {
+          id: 'a6', type: 'other_sports', sport: 'MotoGP', title: '🏍 MOTOGP · Marc Márquez Top 6 (Prob. 84%)',
+          detail: 'Ritmo consistente em pista seca; odd desceu @1.32 → @1.24.',
+          tip: 'Boa opção estável ≥ 81% para diversificar fora do futebol.',
+          odd: 1.24, prob: 84, age: 'Há 11 min', matchId: 'm5', severity: 'value'
+        },
+        {
+          id: 'a7', type: 'other_sports', sport: 'Ténis', title: '🎾 TÉNIS ATP · Alcaraz vs Sinner Over 20.5 Jogos',
+          detail: 'Dois jogadores com >70% de pontos ganhos no 1º serviço · Prob. 82%.',
+          tip: 'Odd @1.28 na Betano (★ melhor odd frente a @1.26 Betclic).',
+          odd: 1.28, prob: 82, age: 'Há 14 min', matchId: 'm6', severity: 'value'
+        }
+      ];
+
+      return { matches, alerts };
     }
 
-    function lockAppNow() {
-      localStorage.removeItem(PIN_UNLOCKED_KEY);
-      const screen = document.getElementById("pinLockScreen");
-      const inp = document.getElementById("pinInput");
-      if (screen) screen.style.display = "flex";
-      if (inp) { inp.value = ""; inp.focus(); }
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      initPinGate();
-      setTimeout(() => {
-        const splash = document.getElementById("splash");
-        if (splash) splash.classList.add("hidden");
-      }, 3500);
-      initApp();
-    });
-
-    function initApp() {
-      applyProfileUI();
-      renderLeagues();
-      renderMatches();
-      renderUpcomingEvents();
-      renderCascata();
-      renderSlip();
-      renderGrowingTeams();
-      renderAlerts();
-      syncWorkerData(false);
-    }
-
-    /* WORKER SYNC (LIVE + UPCOMING) */
-    async function syncWorkerData(manual) {
-      const badge = document.getElementById("workerBadge");
-      const upBadge = document.getElementById("upcomingSyncBadge");
-      if (badge) badge.textContent = "JL³⁸ · A SINCRONIZAR...";
-      if (upBadge) upBadge.textContent = "A sincronizar...";
+    async function syncData(manual = false) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      const seed = getSeedData();
 
       try {
-        const res = await fetch(`${WORKER_URL}/fixtures`, { cache: "no-store" });
-        const fallbackRes = res.ok ? res : await fetch(WORKER_URL, { cache: "no-store" });
-        if (!fallbackRes.ok) throw new Error("HTTP " + fallbackRes.status);
-        const payload = await fallbackRes.json();
-
-        const rawList = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.fixtures)
-            ? payload.fixtures
-            : Array.isArray(payload?.data)
-              ? payload.data
-              : Array.isArray(payload?.response)
-                ? payload.response
-                : [];
-
-        if (rawList.length > 0) {
-          MATCHES_DATA = rawList.map((item, idx) => {
-            const home = item.home || item.homeTeam || item.teams?.home?.name || "Equipa Casa";
-            const away = item.away || item.awayTeam || item.teams?.away?.name || "Equipa Fora";
-            const league = item.league || item.competition || item.league?.name || "Campeonato";
-            const minute = Number(item.minute ?? item.elapsed ?? item.fixture?.status?.elapsed ?? 0) || 0;
-            const isLive = typeof item.isLive === "boolean" ? item.isLive : minute > 0 && minute < 95;
-            const score = item.score || (item.goals ? `${item.goals.home ?? 0} - ${item.goals.away ?? 0}` : "0 - 0");
-            const pressure = Number(item.pressure ?? item.sufoco ?? 78) || 78;
-            const goalProb = Number(item.prob ?? item.goalProb ?? 82) || 82;
-            return {
-              id: item.id || idx + 100,
-              league,
-              status: isLive ? `${minute}' · AO VIVO` : (item.time || "Hoje · Próximo"),
-              isLive,
-              home,
-              away,
-              score,
-              pressure,
-              goalProb,
-              windowTag: isLive ? "Monitorização Worker" : "Pré-Live Worker",
-              safeMarket: item.safeMarket || "+0.5 / +1.5 Golos",
-              safeOdd: Number(item.safeOdd) || 1.35,
-              safeProb: goalProb,
-              scorers: Array.isArray(item.scorers) && item.scorers.length ? item.scorers : [{ name: `${home} · Ataque`, prob: 55 }],
-              flanks: item.flanks || { left: 35, center: 30, right: 35 },
-              stats: item.stats || { shots: "-", corners: "-", poss: "-" },
-              flashscoreUrl: "https://www.flashscore.pt/"
-            };
-          });
-
-          upcomingCache = rawList.map(item => ({
-            sport: item.sport || item.modalidade || "Futebol",
-            league: item.league || item.competition || item.league?.name || "Competição",
-            event: item.event || `${item.home || item.homeTeam || item.teams?.home?.name || "Casa"} vs ${item.away || item.awayTeam || item.teams?.away?.name || "Fora"}`,
-            time: item.time || (item.minute ? `${item.minute}' AO VIVO` : "Hoje"),
-            tag: item.isLive ? "AO VIVO" : "PRÓXIMO"
-          }));
-
-          if (badge) badge.textContent = "JL³⁸ · WORKER AO VIVO";
-          if (upBadge) upBadge.textContent = "Worker atualizado";
-          if (manual) showToast("Dados sincronizados com o Worker!");
-        } else {
-          MATCHES_DATA = [...FALLBACK_MATCHES];
-          upcomingCache = [...FALLBACK_UPCOMING];
-          if (badge) badge.textContent = "JL³⁸ · VERSÃO 2.1";
-          if (upBadge) upBadge.textContent = "Agenda ativa";
-          if (manual) showToast("Sem jogos extra no Worker — agenda local ativa.");
-        }
-      } catch (_) {
-        MATCHES_DATA = [...FALLBACK_MATCHES];
-        upcomingCache = [...FALLBACK_UPCOMING];
-        if (badge) badge.textContent = "JL³⁸ · MODO RESERVA";
-        if (upBadge) upBadge.textContent = "Reserva ativa";
-        if (manual) showToast("Sem ligação ao Worker — modo reserva ativo.");
+        const res = await fetch(`${WORKER_URL}/radar?days=7`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('Worker offline');
+        const data = await res.json();
+        liveEvents = Array.isArray(data.matches) && data.matches.length ? data.matches : seed.matches;
+        alertsFeed = Array.isArray(data.alerts) && data.alerts.length ? data.alerts : seed.alerts;
+        dot.classList.add('online');
+        const now = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        txt.textContent = `Worker · ${now}`;
+        if (manual) showToast('Dados atualizados do Worker');
+      } catch (e) {
+        liveEvents = seed.matches;
+        alertsFeed = seed.alerts;
+        dot.classList.remove('online');
+        const now = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+        txt.textContent = `Agenda 7D · ${now}`;
+        if (manual) showToast('Sincronizado (Agenda 7 Dias)');
       }
 
-      renderMatches();
-      renderUpcomingEvents();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2500);
-    }
-
-    function applyProfileUI() {
-      document.getElementById("headerUserName").textContent = state.userName;
-      document.getElementById("headerBankroll").textContent = `Banca: ${state.bankroll.toFixed(2)}€`;
-      const img = document.getElementById("headerAvatarImg");
-      const fb = document.getElementById("headerAvatarFallback");
-      if (state.avatar) {
-        img.src = state.avatar;
-        img.style.display = "block";
-        fb.style.display = "none";
-      } else {
-        img.style.display = "none";
-        fb.style.display = "flex";
-        fb.textContent = state.userName.slice(0, 2).toUpperCase();
+      agendaEvents = liveEvents;
+      if (state.vibration && navigator.vibrate && alertsFeed.some(a => a.prob >= 88)) {
+        navigator.vibrate([80, 40, 80]);
       }
+      renderAll();
     }
 
-    function openSettings() {
-      document.getElementById("setUserName").value = state.userName;
-      document.getElementById("setBankroll").value = state.bankroll;
-      document.getElementById("setStakePct").value = state.stakePct;
-      document.getElementById("setNewPin").value = "";
-      document.getElementById("settingsModal").classList.add("open");
+    // FORMATAÇÃO DE MOEDA & PRIVACIDADE
+    function fmtMoney(v) {
+      if (state.privacyMode) return '••••€';
+      const n = Number(v) || 0;
+      return n.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '€';
     }
-    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
-    function handleAvatarUpload(e) {
+    function togglePrivacy() {
+      state.privacyMode = !state.privacyMode;
+      saveState();
+      renderAll();
+    }
+
+    // NAVEGAÇÃO ENTRE ECRÃS
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      const nav = document.getElementById('nav-' + name);
+      if (nav) nav.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // FOTO DE PERFIL EDITÁVEL
+    function handlePhotoUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        state.avatar = reader.result;
-        localStorage.setItem("jl38_avatar", state.avatar);
-        applyProfileUI();
-        showToast("Foto de perfil atualizada!");
+      reader.onload = function(ev) {
+        state.photoData = ev.target.result;
+        saveState();
+        renderHeader();
+        showToast('Foto de perfil atualizada');
       };
       reader.readAsDataURL(file);
     }
 
-    function saveSettings() {
-      state.userName = document.getElementById("setUserName").value.trim() || "Joel Lopes";
-      state.bankroll = parseFloat(document.getElementById("setBankroll").value) || 1240;
-      state.stakePct = parseFloat(document.getElementById("setStakePct").value) || 2.5;
-      const newPin = (document.getElementById("setNewPin").value || "").trim();
-      if (newPin) {
-        if (!/^\d{4}$/.test(newPin)) {
-          showToast("O PIN deve ter exatamente 4 dígitos.");
-          return;
+    function renderHeader() {
+      document.getElementById('headerUserName').textContent = state.userName || 'Joel Lopes';
+      document.getElementById('headerBankVal').textContent = fmtMoney(state.bank);
+      const av = document.getElementById('avatarBtn');
+      if (state.photoData) {
+        av.innerHTML = `<img src="${state.photoData}" alt="Perfil" />`;
+      } else {
+        const initials = (state.userName || 'JL').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        av.textContent = initials || 'JL';
+      }
+    }
+
+    // PIN LOCK
+    let pinBuffer = '';
+    function lockApp() {
+      if (!state.pin) {
+        showToast('Define um PIN de 4 dígitos na Caixa primeiro');
+        switchView('caixa');
+        return;
+      }
+      pinBuffer = '';
+      updatePinDots();
+      document.getElementById('pinScreen').classList.add('active');
+    }
+    function pressPin(d) {
+      if (pinBuffer.length >= 4) return;
+      pinBuffer += d;
+      updatePinDots();
+      if (pinBuffer.length === 4) {
+        if (pinBuffer === state.pin) {
+          document.getElementById('pinScreen').classList.remove('active');
+          pinBuffer = '';
+        } else {
+          showToast('PIN incorreto');
+          pinBuffer = '';
+          updatePinDots();
         }
-        localStorage.setItem(PIN_STORAGE_KEY, newPin);
       }
-      localStorage.setItem("jl38_name", state.userName);
-      localStorage.setItem("jl38_bankroll", state.bankroll);
-      localStorage.setItem("jl38_stakePct", state.stakePct);
-      applyProfileUI();
-      renderSlip();
-      closeSettings();
-      showToast("Definições e PIN guardados!");
     }
-
-    /* SHORTCUTS 3X3 & NAVIGATION */
-    function activateShortcut(target, filterMode) {
-      document.querySelectorAll(".grid-tile").forEach(t => t.classList.remove("active"));
-      const tileKey = filterMode === "highprob" ? "highprob" : target;
-      const activeTile = document.querySelector(`.grid-tile[data-tile="${tileKey}"]`);
-      if (activeTile) activeTile.classList.add("active");
-
-      if (target === "radar") {
-        state.quickFilter = filterMode || "all";
-        switchView("radar");
-        renderMatches();
+    function clearPin() { pinBuffer = ''; updatePinDots(); }
+    function unlockBypass() {
+      if (!state.pin) {
+        document.getElementById('pinScreen').classList.remove('active');
       } else {
-        switchView(target);
+        showToast('Introduz os 4 dígitos do PIN');
       }
     }
+    function updatePinDots() {
+      document.querySelectorAll('#pinDots .pin-dot').forEach((dot, i) => {
+        dot.classList.toggle('filled', i < pinBuffer.length);
+      });
+    }
 
-    function switchView(viewName, navBtn) {
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      const el = document.getElementById("view-" + viewName);
-      if (el) el.classList.add("active");
+    // RENDER INÍCIO
+    function renderHome() {
+      const stake = (state.bank * state.stakePct) / 100;
+      document.getElementById('dashBank').textContent = fmtMoney(state.bank);
+      document.getElementById('dashStake').textContent = `Stake (${state.stakePct}%): ${fmtMoney(stake)}`;
 
-      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-      if (navBtn) {
-        navBtn.classList.add("active");
+      const c = state.cascata;
+      if (c.active && c.startVal > 0) {
+        document.getElementById('dashCascataStep').textContent = `Passo ${c.currentStep}/${c.totalSteps}`;
+        document.getElementById('dashCascataSub').textContent = `Próx: ${fmtMoney(c.currentStake)}`;
       } else {
-        const autoNav = document.querySelector(`.nav-item[data-nav="${viewName}"]`);
-        if (autoNav) autoNav.classList.add("active");
+        document.getElementById('dashCascataStep').textContent = 'Por Iniciar';
+        document.getElementById('dashCascataSub').textContent = 'Escolher plano';
       }
+
+      const validAlerts = alertsFeed.filter(a => a.prob >= 81);
+      document.getElementById('dashAlertCount').textContent = `${validAlerts.length} Ativos`;
+      document.getElementById('scBoletimCount').textContent = `${state.boletim.length} seleções`;
+
+      // Cooldown & Stop-Loss / Stop-Win
+      document.getElementById('cooldownBanner').style.display = state.consecutiveLosses >= 2 ? 'block' : 'none';
+      const todayStr = buildDateOffset(0);
+      const todayPnL = state.history.filter(h => h.date === todayStr).reduce((s, h) => s + h.pnl, 0);
+      const stopBanner = document.getElementById('stopAlertBanner');
+      if (state.stopLoss > 0 && todayPnL <= -Math.abs(state.stopLoss)) {
+        stopBanner.style.display = 'block';
+        stopBanner.innerHTML = `<strong class="red">🛑 Stop-Loss Diário Atingido (${fmtMoney(todayPnL)})</strong><div style="font-size:11px;color:var(--muted);">Atingiste o limite de perda definido para hoje. Protege a banca.</div>`;
+      } else if (state.stopWin > 0 && todayPnL >= state.stopWin) {
+        stopBanner.style.display = 'block';
+        stopBanner.innerHTML = `<strong class="green">🏆 Stop-Win Diário Atingido (+${fmtMoney(todayPnL)})</strong><div style="font-size:11px;color:var(--muted);">Meta diária cumprida! Bom momento para fechar no verde.</div>`;
+      } else {
+        stopBanner.style.display = 'none';
+      }
+
+      const feedEl = document.getElementById('homeAlertsFeed');
+      feedEl.innerHTML = validAlerts.slice(0, 6).map(a => `
+        <div class="card ${a.severity || ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12px;">${a.title}</strong>
+            <span class="badge badge-prob">${a.prob}%</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:5px 0;">${a.detail}</div>
+          <div style="font-size:11px;color:#d6ebe2;background:var(--surface-2);padding:6px 8px;border-radius:8px;margin-bottom:8px;">
+            💡 <strong>Dica:</strong> ${a.tip}
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" onclick="sendAlertToCascata('${a.id}')">Usar na Cascata</button>
+            <button class="btn" onclick="addAlertToBoletim('${a.id}')">+ Boletim</button>
+            <button class="btn" onclick="openEventModal('${a.matchId}')">Ver Ficha</button>
+            <span style="font-size:10px;color:var(--dim);margin-left:auto;align-self:center;">${a.age}</span>
+          </div>
+        </div>
+      `).join('');
     }
 
-    /* RADAR & MATCHES */
-    function setSufocoWindow(mins, btn) {
-      state.sufocoWindow = mins;
-      document.getElementById("windowLabel").textContent = `Últimos ${mins} min`;
-      document.querySelectorAll(".time-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderMatches();
+    // RENDER RADAR AO VIVO
+    function toggleQuickFilter(key, forceVal) {
+      state[key] = typeof forceVal === 'boolean' ? forceVal : !state[key];
+      saveState();
+      renderRadar();
+    }
+    function toggleFilterDrawer() {
+      const box = document.getElementById('fineFiltersBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+    function setWindow(win, btn) {
+      state.window = win;
+      document.querySelectorAll('#windowPills .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      saveState();
+      renderRadar();
     }
 
-    function updateSliders() {
-      state.minPressure = parseInt(document.getElementById("pressureSlider").value, 10);
-      state.minGoalProb = parseInt(document.getElementById("goalProbSlider").value, 10);
-      document.getElementById("pressureVal").textContent = state.minPressure + "%";
-      document.getElementById("goalProbVal").textContent = state.minGoalProb + "%";
-      renderMatches();
-    }
+    function renderRadar() {
+      document.getElementById('togOnlyLive').classList.toggle('active', state.onlyLive);
+      document.getElementById('togFav').classList.toggle('active', state.favOnly);
+      document.getElementById('togProb81').classList.toggle('active', state.prob81);
 
-    function renderLeagues() {
-      const wrap = document.getElementById("leaguesContainer");
-      wrap.innerHTML = LEAGUES.map(l => `
-        <button type="button" class="league-chip ${state.selectedLeague === l ? 'active' : ''}" onclick="selectLeague('${l}')">${l}</button>
-      `).join("");
-    }
-
-    function selectLeague(l) {
-      state.selectedLeague = l;
-      renderLeagues();
-      renderMatches();
-    }
-    function selectAllLeagues() { selectLeague("Todas"); }
-
-    function renderMatches() {
-      const list = document.getElementById("matchesList");
-      const filtered = MATCHES_DATA.filter(m => {
-        if (state.selectedLeague !== "Todas" && m.league !== state.selectedLeague) return false;
-        if (m.pressure < state.minPressure) return false;
-        if (m.goalProb < state.minGoalProb) return false;
-        if (state.quickFilter === "highprob" && m.safeProb < 80) return false;
+      const q = (document.getElementById('radarSearch').value || '').toLowerCase();
+      const filtered = liveEvents.filter(m => {
+        if (state.onlyLive && m.status !== 'LIVE') return false;
+        if (state.favOnly && !state.favorites.some(f => m.league.includes(f) || m.home.includes(f) || m.away.includes(f))) return false;
+        const topMkt = m.markets[0] || { prob: 0 };
+        if (state.prob81 && topMkt.prob < 81) return false;
+        if (m.sufoco < state.minPressure) return false;
+        if (q && !(`${m.home} ${m.away} ${m.league} ${m.sport}`).toLowerCase().includes(q)) return false;
         return true;
       });
 
-      document.getElementById("matchesCount").textContent = `${filtered.length} jogos`;
+      const list = document.getElementById('radarMatchesList');
       if (!filtered.length) {
-        list.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);font-size:13px;">Nenhum jogo corresponde aos filtros atuais. Baixa ligeiramente a pressão ou probabilidade mínima.</div>`;
+        list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Nenhum evento corresponde aos filtros ativos nesta janela (${state.window}).</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(m => `
-        <div class="match-card ${m.pressure >= 82 ? 'hot' : ''}">
-          <div class="match-top">
-            <span>${m.league} · ${m.status}</span>
-            <span class="${m.isLive ? 'badge-live' : 'badge-win'}">${m.isLive ? '● AO VIVO' : m.windowTag}</span>
-          </div>
-          <div class="match-teams" onclick="openMatchModal(${m.id})">
-            <span>${m.home} vs ${m.away}</span>
-            <span style="color:var(--green);font-size:14px;">${m.isLive ? m.score : 'Ficha ›'}</span>
-          </div>
-          <div class="pressure-bar-wrap">
-            <div class="pressure-info">
-              <span>Sufoco (Últimos ${state.sufocoWindow} min)</span>
-              <strong style="color:${m.pressure >= 85 ? '#ff5c5b' : '#f5b942'}">${m.pressure}%</strong>
+      list.innerHTML = filtered.map(m => {
+        const mkt = m.markets[0];
+        const fairOdd = (100 / mkt.prob).toFixed(2);
+        const isValue = mkt.odd >= Number(fairOdd);
+        const bestBookie = mkt.betano >= mkt.betclic ? `Betano @${mkt.betano.toFixed(2)} ★` : `Betclic @${mkt.betclic.toFixed(2)} ★`;
+        const note = state.teamNotes[m.home] || state.teamNotes[m.away] || '';
+        const sufClass = m.sufoco >= 90 ? 'badge-crit' : 'badge-sufoco';
+
+        return `
+          <div class="card ${m.sufoco >= 90 ? 'critical' : 'value'}">
+            <div class="match-top">
+              <span>${m.league} · <strong>${m.minute}</strong> ${m.reliable ? '· ✓ Liga Principal' : ''}</span>
+              <div style="display:flex;gap:4px;">
+                ${m.status === 'LIVE' ? '<span class="badge badge-live">● AO VIVO</span>' : ''}
+                <span class="badge ${sufClass}">🔥 SUFOCO ${m.sufoco}% ${m.trend}</span>
+              </div>
             </div>
-            <div class="pressure-track"><div class="pressure-fill" style="width:${m.pressure}%"></div></div>
+
+            <div class="score-line" onclick="openEventModal('${m.id}')" style="cursor:pointer;">
+              <span>${m.home}</span>
+              <span style="color:var(--green);">${m.score}</span>
+              <span>${m.away}</span>
+            </div>
+
+            <div class="stats-strip">
+              <span>Rem: <strong>${m.shots}</strong></span>
+              <span>Cantos: <strong>${m.corners}</strong></span>
+              <span>Posse: <strong>${m.posse}</strong></span>
+              <span>xG: <strong>${m.xg}</strong></span>
+            </div>
+
+            <div class="pressure-bar"><div class="pressure-fill" style="width:${m.sufoco}%"></div></div>
+
+            <div class="odd-highlight" onclick="openEventModal('${m.id}')" style="cursor:pointer;">
+              <div>
+                <div style="font-weight:800;font-size:12px;">🎯 ${mkt.name} <span class="gold">@${mkt.odd.toFixed(2)}</span></div>
+                <div style="font-size:10px;color:var(--muted);">
+                  ↓ @${mkt.oldOdd.toFixed(2)} · Odd Justa @${fairOdd} · ${isValue ? '<span class="green">+EV Com Valor</span>' : 'Margem curta'} · ${bestBookie}
+                </div>
+              </div>
+              <span class="badge badge-prob">${mkt.prob}% Prob</span>
+            </div>
+
+            <div class="scorers-line">⚽ <strong>Prováveis:</strong> ${m.scorers.join(' · ')}</div>
+            ${note ? `<div class="note-tag">📝 <strong>Nota:</strong> ${note}</div>` : ''}
+
+            <div class="btn-row">
+              <button class="btn btn-green" onclick="sendMatchToCascata('${m.id}', 0)">Cascata</button>
+              <button class="btn" onclick="addMatchToBoletim('${m.id}', 0)">+ Boletim</button>
+              <button class="btn" onclick="openEventModal('${m.id}')">Ficha ▾</button>
+              <a class="btn btn-betano" href="https://www.betano.pt" target="_blank" rel="noopener">Betano ↗</a>
+              <a class="btn btn-betclic" href="https://www.betclic.pt" target="_blank" rel="noopener">Betclic ↗</a>
+            </div>
           </div>
-          <div class="safe-odd-box">
-            <div>🎯 Melhor Odd ≥ 80%: <strong>${m.safeMarket} @${m.safeOdd.toFixed(2)}</strong></div>
-            <span class="prob-tag">${m.safeProb}%</span>
-          </div>
-          <div class="scorers-line">⚽ Marcadores: ${m.scorers.map(s => `${s.name} (${s.prob}%)`).join(" · ")}</div>
-          <div class="actions-row">
-            <button type="button" class="btn-act btn-betano" onclick="openBookmaker('betano', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betano ↗</button>
-            <button type="button" class="btn-act btn-betclic" onclick="openBookmaker('betclic', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betclic ↗</button>
-            <a class="btn-act btn-flash" href="${m.flashscoreUrl}" target="_blank" rel="noopener">Flashscore ↗</a>
-            <button type="button" class="btn-act btn-slip" onclick="addToSlip(${m.id})">+ Boletim</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join('');
     }
 
-    function renderUpcomingEvents() {
-      const box = document.getElementById("upcomingEventsList");
-      const sel = document.getElementById("sportFilterSelect");
-      if (!box) return;
-      const sport = sel ? sel.value : "ALL";
-      const items = upcomingCache.filter(x => sport === "ALL" || x.sport === sport);
+    // RENDER PRÓXIMOS 7 DIAS & MODALIDADES
+    function renderDaysBar() {
+      const bar = document.getElementById('daysBar');
+      const labels = ['Hoje', 'Amanhã'];
+      const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const lbl = i < 2 ? labels[i] : `${weekdays[d.getDay()]} ${d.getDate()}`;
+        html += `<button class="pill ${state.selectedDayOffset === i ? 'active' : ''}" onclick="selectDay(${i})">${lbl}</button>`;
+      }
+      html += `<button class="pill ${state.selectedDayOffset === -1 ? 'active' : ''}" onclick="selectDay(-1)">Todos 7 Dias</button>`;
+      bar.innerHTML = html;
+    }
 
-      if (!items.length) {
-        box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px;text-align:center;">Sem eventos para esta modalidade no momento.</div>`;
+    function selectDay(offset) {
+      state.selectedDayOffset = offset;
+      renderDaysBar();
+      renderAgenda();
+    }
+
+    function setSportFilter(sport, btn) {
+      state.sportFilter = sport;
+      document.querySelectorAll('#sportsBar .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAgenda();
+    }
+
+    function renderAgenda() {
+      const targetDate = state.selectedDayOffset >= 0 ? buildDateOffset(state.selectedDayOffset) : null;
+      const q = (document.getElementById('agendaSearch').value || '').toLowerCase();
+
+      const filtered = agendaEvents.filter(m => {
+        if (targetDate && m.date !== targetDate) return false;
+        if (state.sportFilter !== 'Todos' && m.sport !== state.sportFilter) return false;
+        if (q && !(`${m.home} ${m.away} ${m.league} ${m.sport} ${m.scorers.join(' ')}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('agendaCountBadge').textContent = `${filtered.length} eventos`;
+
+      // Agrupar por Modalidade + Liga
+      const groups = {};
+      filtered.forEach(m => {
+        const key = `${m.sport} · ${m.league}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(m);
+      });
+
+      const container = document.getElementById('agendaList');
+      const keys = Object.keys(groups);
+      if (!keys.length) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Sem eventos neste dia/filtro. Experimenta "Todos 7 Dias".</div>`;
         return;
       }
 
-      box.innerHTML = items.map(ev => `
-        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:11px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
-          <div>
-            <strong style="color:#fff;">${ev.event}</strong>
-            <div style="color:var(--muted);font-size:11px;margin-top:2px;">${ev.sport} · ${ev.league}</div>
-          </div>
-          <div style="text-align:right;white-space:nowrap;">
-            <span style="color:var(--gold);font-weight:700;display:block;">${ev.time}</span>
-            <span style="color:var(--green);font-size:10px;font-weight:800;">${ev.tag}</span>
-          </div>
+      container.innerHTML = keys.map(gKey => `
+        <div class="card">
+          <div style="font-size:11px;font-weight:800;color:var(--green);margin-bottom:8px;text-transform:uppercase;">${gKey}</div>
+          ${groups[gKey].map(m => {
+            const mkt = m.markets[0];
+            return `
+              <div style="padding:8px 0;border-top:1px solid var(--border);cursor:pointer;" onclick="openEventModal('${m.id}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong style="font-size:13px;">${m.time} · ${m.home} vs ${m.away}</strong>
+                  <span class="badge badge-prob">@${mkt.odd.toFixed(2)} · ${mkt.prob}%</span>
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+                  Mercado: ${mkt.name} · Prováveis: ${m.scorers.join(', ')}
+                </div>
+              </div>
+            `;
+          }).join('')}
         </div>
-      `).join("");
+      `).join('');
     }
 
-    function openBookmaker(house, matchName, pick) {
-      const text = `${matchName} — ${pick}`;
-      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-      showToast(`Copiado: ${text}`);
-      const url = house === "betano" ? "https://www.betano.pt/" : "https://www.betclic.pt/";
-      setTimeout(() => window.open(url, "_blank", "noopener"), 350);
-    }
-
-    function openMatchModal(id) {
-      const m = MATCHES_DATA.find(x => x.id === id);
+    // MODAL FICHA DO EVENTO
+    function openEventModal(matchId) {
+      const m = liveEvents.find(x => x.id === matchId);
       if (!m) return;
-      document.getElementById("matchModalContent").innerHTML = `
-        <div class="modal-head">
-          <div>
-            <small style="color:var(--muted)">${m.league} · ${m.status}</small>
-            <h3 style="font-size:17px;margin-top:2px;">${m.home} vs ${m.away}</h3>
+      selectedModalMarketIdx = 0;
+
+      const renderInner = () => {
+        const selMkt = m.markets[selectedModalMarketIdx] || m.markets[0];
+        const note = state.teamNotes[m.home] || '';
+        document.getElementById('eventModalContent').innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <div style="font-size:11px;color:var(--muted);">${m.sport} · ${m.league} · ${m.minute}</div>
+              <div style="font-size:17px;font-weight:900;">${m.home} <span class="green">${m.score}</span> ${m.away}</div>
+            </div>
+            <button class="icon-btn" onclick="closeModal('eventModal')">✕</button>
           </div>
-          <button type="button" class="close-btn" onclick="closeMatchModal()">Fechar</button>
-        </div>
-        <div class="panel">
-          <div class="panel-title"><span>📊 Estatísticas & Distribuição de Ataques</span></div>
-          <p style="font-size:12px;margin-bottom:8px;">Remates: <strong>${m.stats.shots}</strong> · Cantos: <strong>${m.stats.corners}</strong> · Posse: <strong>${m.stats.poss}</strong></p>
-          <p style="font-size:12px;color:var(--gold);">Flanco Esq: <strong>${m.flanks.left}%</strong> · Centro: <strong>${m.flanks.center}%</strong> · Flanco Dir: <strong>${m.flanks.right}%</strong></p>
-        </div>
-        <div class="panel">
-          <div class="panel-title"><span>⚽ Probabilidade de Marcadores</span></div>
-          ${m.scorers.map(s => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);"><span>${s.name}</span><strong style="color:var(--green)">${s.prob}%</strong></div>`).join("")}
-        </div>
-        <div class="actions-row" style="grid-template-columns:1fr 1fr 1fr;">
-          <button type="button" class="btn-act btn-betano" onclick="openBookmaker('betano', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betano ↗</button>
-          <button type="button" class="btn-act btn-betclic" onclick="openBookmaker('betclic', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betclic ↗</button>
-          <a class="btn-act btn-flash" href="${m.flashscoreUrl}" target="_blank" rel="noopener">Flashscore ↗</a>
-        </div>
-      `;
-      document.getElementById("matchModal").classList.add("open");
+
+          <div class="attack-radar">
+            <div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:4px;">RADAR DE ATAQUES</div>
+              <div style="font-size:22px;font-weight:900;color:var(--gold);">${m.sufoco}% <span style="font-size:11px;">SUFOCO</span></div>
+              <div style="font-size:11px;color:var(--muted);margin-top:4px;">Rem: ${m.shots}<br/>Cantos: ${m.corners}<br/>xG: ${m.xg}</div>
+            </div>
+            <div class="flank-box">
+              <div>Flanco Esq: <strong>${m.flanks[0]}%</strong><div class="mini-bar"><div style="width:${m.flanks[0]}%"></div></div></div>
+              <div>Centro: <strong>${m.flanks[1]}%</strong><div class="mini-bar"><div style="width:${m.flanks[1]}%"></div></div></div>
+              <div>Flanco Dir: <strong>${m.flanks[2]}%</strong><div class="mini-bar"><div style="width:${m.flanks[2]}%"></div></div></div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;font-weight:800;color:var(--muted);margin:10px 0 6px;">POSSÍVEIS ODDS & SUGESTÕES (≥ 81%)</div>
+          ${m.markets.map((mk, idx) => `
+            <div class="card ${idx === selectedModalMarketIdx ? 'value' : ''}" style="padding:9px 10px;cursor:pointer;" onclick="selectedModalMarketIdx=${idx};openEventModalSelect('${m.id}', ${idx})">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:12px;">${idx === selectedModalMarketIdx ? '●' : '○'} ${mk.name} <span class="gold">@${mk.odd.toFixed(2)}</span></strong>
+                <span class="badge badge-prob">${mk.prob}% Prob</span>
+              </div>
+              <div style="font-size:10px;color:var(--muted);margin-top:3px;">
+                ${mk.tag} · Betano @${mk.betano.toFixed(2)} ${mk.betano >= mk.betclic ? '★' : ''} vs Betclic @${mk.betclic.toFixed(2)} ${mk.betclic > mk.betano ? '★' : ''}
+              </div>
+            </div>
+          `).join('')}
+
+          <div style="margin:8px 0;">
+            <label class="field-lbl">📝 Nota Pessoal para ${m.home}</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" class="inp" id="teamNoteInp" value="${note}" placeholder="Ex: Forte em cantos na 1ª parte..." />
+              <button class="btn btn-green" onclick="saveTeamNote('${m.home}')">Guardar</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn btn-green" style="flex:1;" onclick="sendMatchToCascata('${m.id}', ${selectedModalMarketIdx});closeModal('eventModal')">Usar na Cascata</button>
+            <button class="btn" style="flex:1;" onclick="addMatchToBoletim('${m.id}', ${selectedModalMarketIdx});closeModal('eventModal')">+ Boletim</button>
+            <a class="btn btn-betano" href="https://www.betano.pt" target="_blank" rel="noopener">Betano ↗</a>
+            <a class="btn btn-betclic" href="https://www.betclic.pt" target="_blank" rel="noopener">Betclic ↗</a>
+          </div>
+        `;
+      };
+
+      renderInner();
+      document.getElementById('eventModal').classList.add('open');
     }
-    function closeMatchModal() { document.getElementById("matchModal").classList.remove("open"); }
 
-    /* CASCATA */
-    function saveCascataState() {
-      localStorage.setItem(CASCATA_KEY, JSON.stringify(cascataState));
+    function openEventModalSelect(matchId, idx) {
+      openEventModal(matchId);
+      selectedModalMarketIdx = idx;
+      const m = liveEvents.find(x => x.id === matchId);
+      if (!m) return;
+      document.querySelectorAll('#eventModalContent .card').forEach((c, i) => {
+        c.classList.toggle('value', i === idx);
+      });
     }
 
-    function updateCascataConfig() {
-      const sVal = parseFloat(document.getElementById("cascataStartInput")?.value);
-      const oVal = parseFloat(document.getElementById("cascataOddInput")?.value);
-      const tVal = parseInt(document.getElementById("cascataStepsInput")?.value, 10);
-      const lVal = parseFloat(document.getElementById("cascataLockPctInput")?.value);
+    function saveTeamNote(team) {
+      const val = document.getElementById('teamNoteInp').value.trim();
+      if (val) state.teamNotes[team] = val;
+      else delete state.teamNotes[team];
+      saveState();
+      renderRadar();
+      showToast('Nota guardada');
+    }
 
-      const prevStart = cascataState.startAmount;
-      cascataState.startAmount = !Number.isNaN(sVal) && sVal > 0 ? sVal : 10;
-      cascataState.odd = !Number.isNaN(oVal) && oVal >= 1.05 ? oVal : 1.45;
-      cascataState.totalSteps = !Number.isNaN(tVal) && tVal >= 2 ? Math.min(15, tVal) : 5;
-      cascataState.lockPct = !Number.isNaN(lVal) && lVal >= 0 ? Math.min(80, lVal) : 0;
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
 
-      if (cascataState.currentStep === 1 || Math.abs(prevStart - cascataState.startAmount) > 0.001) {
-        cascataState.bankrollStep = cascataState.startAmount;
-        cascataState.currentStep = 1;
-        cascataState.lockedProfit = 0;
+    // PROJETO CASCATA
+    function selectCascataPreset(type) {
+      state.cascata.preset = type;
+      if (type === 'conservadora') {
+        document.getElementById('cascOdd').value = 1.25;
+        document.getElementById('cascSteps').value = 6;
+        document.getElementById('cascSafePct').value = 15;
+      } else if (type === 'equilibrada') {
+        document.getElementById('cascOdd').value = 1.45;
+        document.getElementById('cascSteps').value = 5;
+        document.getElementById('cascSafePct').value = 20;
+      } else if (type === 'cofre') {
+        document.getElementById('cascOdd').value = 1.40;
+        document.getElementById('cascSteps').value = 5;
+        document.getElementById('cascSafePct').value = 30;
+      } else if (type === 'agressiva') {
+        document.getElementById('cascOdd').value = 1.80;
+        document.getElementById('cascSteps').value = 3;
+        document.getElementById('cascSafePct').value = 10;
       }
-      saveCascataState();
-      renderCascata();
+      recalcCascataPreview();
     }
 
-    function winCascataStep() {
-      const stake = cascataState.bankrollStep;
-      const grossReturn = stake * cascataState.odd;
-      const profit = Math.max(0, grossReturn - stake);
-      const protectedPart = profit * (cascataState.lockPct / 100);
-      const nextBank = grossReturn - protectedPart;
+    function recalcCascataPreview() {
+      const start = Math.max(0, Number(document.getElementById('cascStart').value) || 0);
+      const odd = Math.max(1.05, Number(document.getElementById('cascOdd').value) || 1.35);
+      const steps = Math.max(2, Number(document.getElementById('cascSteps').value) || 5);
+      const safePct = Math.min(50, Math.max(0, Number(document.getElementById('cascSafePct').value) || 0)) / 100;
 
-      cascataState.lockedProfit += protectedPart;
+      let stake = start;
+      let vault = 0;
+      for (let i = 0; i < steps; i++) {
+        const profit = stake * (odd - 1);
+        const saved = profit * safePct;
+        vault += saved;
+        stake = stake + (profit - saved);
+      }
+      document.getElementById('cascMetaPreview').textContent = fmtMoney(stake);
+      document.getElementById('cascSafePreview').textContent = fmtMoney(vault);
+    }
 
-      if (cascataState.currentStep >= cascataState.totalSteps) {
-        showToast(`Cascata concluída! Retorno: ${grossReturn.toFixed(2)}€`);
-        cascataState.currentStep = 1;
-        cascataState.bankrollStep = cascataState.startAmount;
+    function startCascata() {
+      const start = Math.max(0, Number(document.getElementById('cascStart').value) || 0);
+      if (start <= 0) {
+        showToast('Define um valor inicial maior que 0,00€');
+        return;
+      }
+      state.cascata.active = true;
+      state.cascata.startVal = start;
+      state.cascata.odd = Math.max(1.05, Number(document.getElementById('cascOdd').value) || 1.35);
+      state.cascata.totalSteps = Math.max(2, Number(document.getElementById('cascSteps').value) || 5);
+      state.cascata.safePct = Math.min(50, Math.max(0, Number(document.getElementById('cascSafePct').value) || 0));
+      state.cascata.currentStep = 1;
+      state.cascata.currentStake = start;
+      state.cascata.vault = 0;
+      saveState();
+      renderAll();
+      showToast('Projeto Cascata iniciado');
+    }
+
+    function advanceCascata(won) {
+      const c = state.cascata;
+      if (!c.active) return;
+
+      if (won) {
+        const profit = c.currentStake * (c.odd - 1);
+        const saved = profit * (c.safePct / 100);
+        c.vault += saved;
+        const nextStake = c.currentStake + (profit - saved);
+        logBet('Cascata', c.linkedPick || `Passo ${c.currentStep}`, c.odd, c.currentStake, profit);
+        c.linkedPick = '';
+
+        if (c.currentStep >= c.totalSteps) {
+          state.bank += nextStake + c.vault;
+          c.active = false;
+          showToast(`🏆 Cascata Concluída! +${fmtMoney(nextStake + c.vault)} na Caixa`);
+        } else {
+          c.currentStep += 1;
+          c.currentStake = nextStake;
+          showToast(`Passo concluído! Cofre: ${fmtMoney(c.vault)}`);
+        }
       } else {
-        cascataState.currentStep += 1;
-        cascataState.bankrollStep = Number(nextBank.toFixed(2));
-        showToast(`Passo ganho! Próximo passo: ${cascataState.bankrollStep.toFixed(2)}€`);
+        logBet('Cascata', c.linkedPick || `Passo ${c.currentStep}`, c.odd, c.currentStake, -c.currentStake);
+        c.currentStep = 1;
+        c.currentStake = c.startVal;
+        c.linkedPick = '';
+        showToast('Passo falhou — Cascata reiniciada no Passo 1');
       }
-      saveCascataState();
-      renderCascata();
+      saveState();
+      renderAll();
     }
 
-    function resetCascata() {
-      cascataState.currentStep = 1;
-      cascataState.bankrollStep = cascataState.startAmount;
-      cascataState.lockedProfit = 0;
-      saveCascataState();
-      renderCascata();
-      showToast("Cascata reiniciada no Passo 1");
+    function calcHedge() {
+      const oppOdd = Number(document.getElementById('hedgeOddInp').value);
+      const ret = state.cascata.currentStake * state.cascata.odd;
+      const el = document.getElementById('hedgeResult');
+      if (!oppOdd || oppOdd <= 1.01 || !ret) {
+        el.textContent = 'Insere odd contrária';
+        return;
+      }
+      const hedgeStake = ret / oppOdd;
+      const guaranteedProfit = ret - state.cascata.currentStake - hedgeStake;
+      el.innerHTML = `Apostar <strong>${fmtMoney(hedgeStake)}</strong> · Lucro livre: <strong class="${guaranteedProfit >= 0 ? 'green' : 'red'}">${fmtMoney(guaranteedProfit)}</strong>`;
     }
 
     function renderCascata() {
-      const startEl = document.getElementById("cascataStartInput");
-      const oddEl = document.getElementById("cascataOddInput");
-      const stepsEl = document.getElementById("cascataStepsInput");
-      const lockEl = document.getElementById("cascataLockPctInput");
-      if (startEl) startEl.value = cascataState.startAmount.toFixed(2);
-      if (oddEl) oddEl.value = cascataState.odd.toFixed(2);
-      if (stepsEl) stepsEl.value = cascataState.totalSteps;
-      if (lockEl) lockEl.value = cascataState.lockPct;
+      const c = state.cascata;
+      recalcCascataPreview();
+      const card = document.getElementById('cascataActiveCard');
+      const badge = document.getElementById('cascataStatusBadge');
 
-      const stepLabel = `Passo ${cascataState.currentStep}/${cascataState.totalSteps}`;
-      const badge = document.getElementById("cascataStepBadge");
-      const tileSub = document.getElementById("tileCascataSub");
-      if (badge) badge.textContent = `Passo ${cascataState.currentStep} / ${cascataState.totalSteps}`;
-      if (tileSub) tileSub.textContent = stepLabel;
-
-      const stake = cascataState.bankrollStep;
-      const stepReturn = stake * cascataState.odd;
-      const targetFinal = cascataState.startAmount * Math.pow(cascataState.odd, cascataState.totalSteps);
-
-      document.getElementById("cascataCurrentStake").textContent = `${stake.toFixed(2)}€`;
-      document.getElementById("cascataStepReturn").textContent = `${stepReturn.toFixed(2)}€`;
-      document.getElementById("cascataLockedEur").textContent = `${cascataState.lockedProfit.toFixed(2)}€`;
-      document.getElementById("cascataTargetEur").textContent = `${targetFinal.toFixed(2)}€`;
-
-      const road = document.getElementById("cascataRoadmap");
-      if (road) {
-        let simStake = cascataState.startAmount;
-        let rows = "";
-        for (let i = 1; i <= cascataState.totalSteps; i++) {
-          const simRet = simStake * cascataState.odd;
-          const simProf = Math.max(0, simRet - simStake);
-          const isCurrent = i === cascataState.currentStep;
-          const isDone = i < cascataState.currentStep;
-          rows += `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;font-size:11px;background:${isCurrent ? "rgba(22,199,132,0.12)" : "var(--card-2)"};border:1px solid ${isCurrent ? "var(--green)" : "var(--border)"};">
-              <span>${isDone ? "✅" : isCurrent ? "👉" : "▫️"} Passo ${i} (@${cascataState.odd.toFixed(2)})</span>
-              <strong>${simStake.toFixed(2)}€ → ${simRet.toFixed(2)}€</strong>
-            </div>
-          `;
-          simStake = simRet - simProf * (cascataState.lockPct / 100);
-        }
-        road.innerHTML = rows;
+      if (!c.active || c.startVal <= 0) {
+        card.style.display = 'none';
+        badge.textContent = 'Por Iniciar';
+        return;
       }
+
+      card.style.display = 'block';
+      badge.textContent = `Passo ${c.currentStep}/${c.totalSteps}`;
+      document.getElementById('cascCurrStepLabel').textContent = `Passo ${c.currentStep} de ${c.totalSteps}`;
+      document.getElementById('cascVaultVal').textContent = fmtMoney(c.vault);
+      document.getElementById('cascCurrStake').textContent = fmtMoney(c.currentStake);
+      document.getElementById('cascCurrReturn').textContent = fmtMoney(c.currentStake * c.odd);
+
+      const linkEl = document.getElementById('cascLinkedPick');
+      if (c.linkedPick) {
+        linkEl.style.display = 'block';
+        linkEl.textContent = `🎯 Entrada selecionada: ${c.linkedPick}`;
+      } else {
+        linkEl.style.display = 'none';
+      }
+
+      let simStake = c.startVal;
+      let rows = '';
+      for (let i = 1; i <= c.totalSteps; i++) {
+        const profit = simStake * (c.odd - 1);
+        const nextS = simStake + profit * (1 - c.safePct / 100);
+        const stIcon = i < c.currentStep ? '✓' : (i === c.currentStep ? '👉' : '○');
+        rows += `<div style="display:flex;justify-content:space-between;font-size:11px;padding:4px 0;color:${i === c.currentStep ? 'var(--green)' : 'var(--muted)'};">
+          <span>${stIcon} Passo ${i} (@${c.odd.toFixed(2)})</span>
+          <span>${fmtMoney(simStake)} → ${fmtMoney(nextS)}</span>
+        </div>`;
+        simStake = nextS;
+      }
+      document.getElementById('cascStepsRoadmap').innerHTML = rows;
     }
 
-    /* SLIP */
-    function addToSlip(id) {
-      const m = MATCHES_DATA.find(x => x.id === id);
+    // LIGAÇÃO ALERTAS / JOGOS -> CASCATA & BOLETIM
+    function sendMatchToCascata(matchId, mktIdx) {
+      const m = liveEvents.find(x => x.id === matchId);
       if (!m) return;
-      if (state.slip.some(s => s.id === id)) {
-        showToast("Este jogo já está no boletim.");
-        return;
-      }
-      state.slip.push({ id: m.id, match: `${m.home} vs ${m.away}`, market: m.safeMarket, odd: m.safeOdd });
-      localStorage.setItem("jl38_slip", JSON.stringify(state.slip));
-      renderSlip();
-      showToast("Adicionado ao Boletim JL³⁸!");
+      const mk = m.markets[mktIdx] || m.markets[0];
+      state.cascata.odd = mk.odd;
+      state.cascata.linkedPick = `${m.home} vs ${m.away} · ${mk.name} (@${mk.odd.toFixed(2)})`;
+      document.getElementById('cascOdd').value = mk.odd;
+      saveState();
+      switchView('cascata');
+      renderCascata();
+      showToast('Odd enviada para a Cascata');
     }
 
-    function removeFromSlip(id) {
-      state.slip = state.slip.filter(s => s.id !== id);
-      localStorage.setItem("jl38_slip", JSON.stringify(state.slip));
-      renderSlip();
+    function sendAlertToCascata(alertId) {
+      const a = alertsFeed.find(x => x.id === alertId);
+      if (!a) return;
+      state.cascata.odd = a.odd;
+      state.cascata.linkedPick = `${a.title} (@${a.odd.toFixed(2)})`;
+      document.getElementById('cascOdd').value = a.odd;
+      saveState();
+      switchView('cascata');
+      renderCascata();
+      showToast('Alerta ligado à Cascata');
     }
 
-    function clearSlip() {
-      state.slip = [];
-      localStorage.setItem("jl38_slip", "[]");
-      renderSlip();
+    function addMatchToBoletim(matchId, mktIdx) {
+      const m = liveEvents.find(x => x.id === matchId);
+      if (!m) return;
+      const mk = m.markets[mktIdx] || m.markets[0];
+      state.boletim.push({ label: `${m.home} vs ${m.away} · ${mk.name}`, odd: mk.odd, prob: mk.prob });
+      saveState();
+      renderHome();
+      showToast(`Adicionado ao Boletim (${state.boletim.length})`);
     }
 
-    function renderSlip() {
-      document.getElementById("navSlipCount").textContent = state.slip.length;
-      const tileSlipSub = document.getElementById("tileSlipSub");
-      if (tileSlipSub) tileSlipSub.textContent = `${state.slip.length} ${state.slip.length === 1 ? "seleção" : "seleções"}`;
-      document.getElementById("stakePctLabel").textContent = state.stakePct;
-      const box = document.getElementById("slipItems");
-      if (!state.slip.length) {
-        box.innerHTML = `<p style="font-size:12px;color:var(--muted);">Sem seleções no boletim. Toca em "+ Boletim" nos jogos do Radar.</p>`;
-        document.getElementById("slipTotalOdd").textContent = "1.00";
-        document.getElementById("slipStakeEur").textContent = "0.00€";
-        document.getElementById("slipReturnEur").textContent = "0.00€";
-        return;
-      }
-      box.innerHTML = state.slip.map(s => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;">
-          <div><strong>${s.match}</strong><br><span style="color:var(--green)">${s.market} @${s.odd.toFixed(2)}</span></div>
-          <button type="button" class="close-btn" onclick="removeFromSlip(${s.id})">✕</button>
+    function addAlertToBoletim(alertId) {
+      const a = alertsFeed.find(x => x.id === alertId);
+      if (!a) return;
+      state.boletim.push({ label: a.title, odd: a.odd, prob: a.prob });
+      saveState();
+      renderHome();
+      showToast(`Adicionado ao Boletim (${state.boletim.length})`);
+    }
+
+    function openBoletimModal() {
+      const totalOdd = state.boletim.reduce((acc, b) => acc * b.odd, 1);
+      const stake = (state.bank * state.stakePct) / 100;
+      document.getElementById('boletimModalContent').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15px;">Boletim JL³⁸ (${state.boletim.length})</strong>
+          <button class="icon-btn" onclick="closeModal('boletimModal')">✕</button>
         </div>
-      `).join("");
-      const totalOdd = state.slip.reduce((acc, item) => acc * item.odd, 1);
-      const stakeEur = (state.bankroll * state.stakePct) / 100;
-      document.getElementById("slipTotalOdd").textContent = totalOdd.toFixed(2);
-      document.getElementById("slipStakeEur").textContent = stakeEur.toFixed(2) + "€";
-      document.getElementById("slipReturnEur").textContent = (stakeEur * totalOdd).toFixed(2) + "€";
-    }
-
-    function copySlipAndOpen(house) {
-      if (!state.slip.length) { showToast("Adiciona primeiro seleções ao boletim."); return; }
-      const summary = state.slip.map(s => `${s.match}: ${s.market} @${s.odd.toFixed(2)}`).join(" | ");
-      openBookmaker(house, "Boletim JL³⁸", summary);
-    }
-
-    function filterByTargetOdd() {
-      const target = parseFloat(document.getElementById("targetOddInput").value) || 1.85;
-      const resBox = document.getElementById("targetOddResults");
-      const m1 = MATCHES_DATA[0], m2 = MATCHES_DATA[1] || MATCHES_DATA[0];
-      const comboOdd = (m1.safeOdd * m2.safeOdd).toFixed(2);
-      resBox.innerHTML = `
-        <div class="panel">
-          <div class="panel-title"><span>✅ Sugestão Próxima da Odd Alvo (@${target.toFixed(2)})</span><span style="color:var(--green)">@${comboOdd}</span></div>
-          <p style="font-size:12px;margin-bottom:8px;">1. <strong>${m1.home} vs ${m1.away}</strong> · ${m1.safeMarket} (@${m1.safeOdd})<br>2. <strong>${m2.home} vs ${m2.away}</strong> · ${m2.safeMarket} (@${m2.safeOdd})</p>
-          <div class="actions-row" style="grid-template-columns:1fr 1fr;">
-            <button type="button" class="btn-act btn-betano" onclick="openBookmaker('betano', 'Dupla Alvo @${comboOdd}', '${m1.home} + ${m2.home}')">Abrir Betano ↗</button>
-            <button type="button" class="btn-act btn-betclic" onclick="openBookmaker('betclic', 'Dupla Alvo @${comboOdd}', '${m1.home} + ${m2.home}')">Abrir Betclic ↗</button>
+        ${state.boletim.length ? state.boletim.map((b, i) => `
+          <div class="card" style="padding:8px 10px;display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:12px;font-weight:700;">${b.label}</div>
+              <div style="font-size:10px;color:var(--green);">Prob: ${b.prob}% · Odd @${b.odd.toFixed(2)}</div>
+            </div>
+            <button class="btn btn-red" onclick="state.boletim.splice(${i},1);saveState();openBoletimModal();renderHome()">✕</button>
           </div>
+        `).join('') : '<div class="card" style="color:var(--muted);text-align:center;">Sem seleções no boletim.</div>'}
+        <div class="card" style="background:var(--surface-2);">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span>Odd Total: <strong class="gold">@${state.boletim.length ? totalOdd.toFixed(2) : '0.00'}</strong></span>
+            <span>Stake (${state.stakePct}%): <strong>${fmtMoney(stake)}</strong></span>
+          </div>
+          <div style="font-size:12px;margin-top:4px;">Retorno Potencial: <strong class="green">${fmtMoney(state.boletim.length ? stake * totalOdd : 0)}</strong></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-green" style="flex:1;" onclick="copyBoletim()">Copiar Leituras</button>
+          <a class="btn btn-betano" href="https://www.betano.pt" target="_blank" rel="noopener">Betano ↗</a>
+          <a class="btn btn-betclic" href="https://www.betclic.pt" target="_blank" rel="noopener">Betclic ↗</a>
         </div>
       `;
+      document.getElementById('boletimModal').classList.add('open');
     }
 
-    function renderGrowingTeams() {
-      document.getElementById("growingTeamsList").innerHTML = GROWING_TEAMS.map(t => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;">
-          <div><strong>${t.flag} ${t.name}</strong><br><span style="color:var(--muted)">${t.note}</span></div>
-          <span class="prob-tag">${t.momentum}%</span>
-        </div>
-      `).join("");
+    function copyBoletim() {
+      const txt = state.boletim.map(b => `• ${b.label} (@${b.odd.toFixed(2)} | ${b.prob}%)`).join('\n');
+      navigator.clipboard?.writeText(txt || 'Boletim vazio');
+      showToast('Boletim copiado');
     }
 
-    function renderAlerts() {
-      document.getElementById("alertsFeedList").innerHTML = ALERTS_24H.map(a => `
-        <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;">
-          <span style="background:${a.color};color:#000;font-weight:800;font-size:10px;padding:2px 6px;border-radius:5px;">${a.tag}</span>
-          <strong style="margin-left:6px;">${a.title}</strong>
-          <p style="color:var(--muted);margin-top:4px;">${a.desc}</p>
-        </div>
-      `).join("");
+    // CENTRAL DE ALERTAS
+    function setAlertFilter(type, btn) {
+      state.alertFilter = type;
+      document.querySelectorAll('#alertTypePills .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderAlertas();
     }
+
+    function toggleVibration() {
+      state.vibration = !state.vibration;
+      document.getElementById('vibeToggleBtn').textContent = `📳 Vibração: ${state.vibration ? 'ON' : 'OFF'}`;
+      saveState();
+    }
+
+    function renderAlertas() {
+      const list = alertsFeed.filter(a => {
+        if (a.prob < 81) return false;
+        if (state.alertFilter === 'all') return true;
+        return a.type === state.alertFilter;
+      });
+
+      document.getElementById('fullAlertsList').innerHTML = list.map(a => `
+        <div class="card ${a.severity || ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:12px;">${a.title}</strong>
+            <span class="badge badge-prob">${a.prob}% Prob</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin:5px 0;">${a.detail}</div>
+          <div class="note-tag" style="margin-bottom:8px;">💡 ${a.tip}</div>
+          <div class="btn-row">
+            <button class="btn btn-green" onclick="sendAlertToCascata('${a.id}')">Usar na Cascata</button>
+            <button class="btn" onclick="addAlertToBoletim('${a.id}')">+ Boletim</button>
+            <a class="btn btn-betano" href="https://www.betano.pt" target="_blank" rel="noopener">Betano ↗</a>
+            <a class="btn btn-betclic" href="https://www.betclic.pt" target="_blank" rel="noopener">Betclic ↗</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // CAIXA, DEFINIÇÕES & HISTÓRICO
+    function saveSettings() {
+      state.userName = document.getElementById('cfgName').value.trim() || 'Joel Lopes';
+      state.bank = Math.max(0, Number(document.getElementById('cfgBank').value) || 0);
+      state.stakePct = Math.max(0.5, Number(document.getElementById('cfgStakePct').value) || 2);
+      state.pin = (document.getElementById('cfgPin').value || '').replace(/\D/g, '').slice(0, 4);
+      state.stopLoss = Math.max(0, Number(document.getElementById('cfgStopLoss').value) || 0);
+      state.stopWin = Math.max(0, Number(document.getElementById('cfgStopWin').value) || 0);
+      saveState();
+      renderAll();
+      showToast('Definições guardadas');
+    }
+
+    function quickAdjustBank(sign) {
+      const stake = Math.max(1, (state.bank * state.stakePct) / 100);
+      const valStr = prompt(sign > 0 ? 'Valor do ganho (€):' : 'Valor da perda (€):', stake.toFixed(2));
+      if (valStr === null) return;
+      const amount = Math.abs(Number(valStr.replace(',', '.'))) || 0;
+      if (!amount) return;
+      const pnl = sign > 0 ? amount : -amount;
+      state.bank = Math.max(0, state.bank + pnl);
+      logBet('Manual', sign > 0 ? 'Entrada Ganha' : 'Entrada Perdida', 1.35, amount, pnl);
+      saveState();
+      renderAll();
+    }
+
+    function logBet(mode, label, odd, stake, pnl) {
+      state.history.unshift({
+        date: buildDateOffset(0),
+        mode, label, odd, stake, pnl
+      });
+      if (pnl < 0) state.consecutiveLosses += 1;
+      else state.consecutiveLosses = 0;
+    }
+
+    function resetAllToZero() {
+      if (!confirm('Tens a certeza que queres repor banca, cascata e histórico a 0,00€?')) return;
+      const keepName = state.userName;
+      const keepPhoto = state.photoData;
+      state = Object.assign({}, DEFAULT_STATE, { userName: keepName, photoData: keepPhoto });
+      saveState();
+      renderAll();
+      showToast('Tudo reposto a 0,00€');
+    }
+
+    function exportBackup() {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      navigator.clipboard?.writeText(code);
+      showToast('Código de backup copiado');
+    }
+
+    function importBackup() {
+      const code = prompt('Cola aqui o teu código de backup:');
+      if (!code) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        state = Object.assign({}, DEFAULT_STATE, parsed);
+        saveState();
+        renderAll();
+        showToast('Backup restaurado com sucesso');
+      } catch (e) {
+        showToast('Código de backup inválido');
+      }
+    }
+
+    function renderCaixa() {
+      const stake = (state.bank * state.stakePct) / 100;
+      document.getElementById('caixaMainVal').textContent = fmtMoney(state.bank);
+      document.getElementById('caixaStakeInfo').textContent = `Stake base (${state.stakePct}%): ${fmtMoney(stake)}`;
+
+      document.getElementById('cfgName').value = state.userName;
+      document.getElementById('cfgBank').value = state.bank;
+      document.getElementById('cfgStakePct').value = state.stakePct;
+      document.getElementById('cfgPin').value = state.pin;
+      document.getElementById('cfgStopLoss').value = state.stopLoss;
+      document.getElementById('cfgStopWin').value = state.stopWin;
+
+      const todayStr = buildDateOffset(0);
+      const todayRows = state.history.filter(h => h.date === todayStr);
+      const todayPnL = todayRows.reduce((s, r) => s + r.pnl, 0);
+      document.getElementById('statTodayCount').textContent = todayRows.length;
+      document.getElementById('statTodayPnL').textContent = fmtMoney(todayPnL);
+
+      const hEl = document.getElementById('historyList');
+      if (!state.history.length) {
+        hEl.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Sem registos ainda. A app começa limpa em 0,00€.</div>`;
+        return;
+      }
+      hEl.innerHTML = state.history.slice(0, 15).map(h => `
+        <div class="card" style="padding:9px 11px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;font-weight:700;">${h.label}</div>
+            <div style="font-size:10px;color:var(--muted);">${h.date} · ${h.mode} · Odd @${Number(h.odd).toFixed(2)}</div>
+          </div>
+          <strong class="${h.pnl >= 0 ? 'green' : 'red'}">${h.pnl >= 0 ? '+' : ''}${fmtMoney(h.pnl)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderHome();
+      renderRadar();
+      renderDaysBar();
+      renderAgenda();
+      renderCascata();
+      renderAlertas();
+      renderCaixa();
+    }
+
+    // ARRANQUE
+    window.addEventListener('DOMContentLoaded', () => {
+      syncData(false);
+      setTimeout(() => {
+        document.getElementById('splashScreen').classList.add('hidden');
+        if (state.pin && state.pin.length === 4) {
+          document.getElementById('pinScreen').classList.add('active');
+        }
+      }, 2200);
+    });
   </script>
 </body>
 </html>
