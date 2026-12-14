@@ -205,7 +205,104 @@
       font-size: 13px;
       z-index: 9998;
       display: none;
+    }    .league-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 12px;
     }
+    .fixtures-list { display: flex; flex-direction: column; gap: 10px; }
+    .fixture-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .fixture-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .live-pill {
+      background: rgba(230, 46, 45, 0.16);
+      color: #ff6b6b;
+      border: 1px solid rgba(230, 46, 45, 0.4);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-weight: 700;
+    }
+    .fixture-teams {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .score-badge {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: var(--gold);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .fixture-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .fixture-stats strong { color: var(--green); }
+    .fixture-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-copy {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-refresh {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #080c0b;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .empty-box {
+      text-align: center;
+      padding: 18px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -284,6 +381,20 @@
         <span id="radarSummary">Filtro ativo: Todos os jogos · Janela 10m</span>
         <span id="radarThresholds">Sufoco ≥ 75% · Prob. ≥ 80%</span>
       </div>
+    </section>
+    <section class="panel" id="radarFixturesPanel">
+      <div class="panel-head">
+        <span>CAMPEONATOS & JOGOS</span>
+        <span class="metric-val" id="fixturesCount">0 jogos</span>
+      </div>
+      <select id="leagueSelect" class="league-select" aria-label="Filtrar por campeonato">
+        <option value="ALL">Todos os campeonatos</option>
+      </select>
+      <div class="settings-row" style="margin-bottom:12px;">
+        <span class="brand-sub" id="feedStatus">Fonte: A aguardar sincronização...</span>
+        <button id="refreshFixturesBtn" class="btn-refresh" type="button">Atualizar jogos</button>
+      </div>
+      <div class="fixtures-list" id="fixturesList"></div>
     </section>
 
     <section class="panel" id="jl38PinSettings">
@@ -490,6 +601,227 @@
       }
 
       updateRadarSummary();
+      const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev/fixtures";
+      const leagueSelect = document.getElementById("leagueSelect");
+      const fixturesList = document.getElementById("fixturesList");
+      const fixturesCount = document.getElementById("fixturesCount");
+      const feedStatus = document.getElementById("feedStatus");
+      const refreshFixturesBtn = document.getElementById("refreshFixturesBtn");
+
+      const FALLBACK_FIXTURES = [
+        {
+          id: "demo-1",
+          league: "Liga Portugal",
+          home: "SL Benfica",
+          away: "SC Braga",
+          score: "1 - 0",
+          minute: 68,
+          isLive: true,
+          pressure: 82,
+          prob: 85
+        },
+        {
+          id: "demo-2",
+          league: "Premier League",
+          home: "Arsenal",
+          away: "Newcastle",
+          score: "1 - 1",
+          minute: 74,
+          isLive: true,
+          pressure: 78,
+          prob: 81
+        },
+        {
+          id: "demo-3",
+          league: "La Liga",
+          home: "Real Madrid",
+          away: "Real Sociedad",
+          score: "0 - 0",
+          minute: 56,
+          isLive: true,
+          pressure: 72,
+          prob: 76
+        }
+      ];
+
+      let allFixtures = [];
+      let selectedLeague = "ALL";
+
+      function getCurrentBank() {
+        const raw = localStorage.getItem(BANK_KEY);
+        const num = parseFloat(raw);
+        return Number.isNaN(num) ? 1000 : Math.max(0, num);
+      }
+
+      function normalizeFixtures(payload) {
+        const list = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.fixtures)
+            ? payload.fixtures
+            : Array.isArray(payload?.data)
+              ? payload.data
+              : Array.isArray(payload?.response)
+                ? payload.response
+                : [];
+
+        return list
+          .map((item, idx) => {
+            const home = item.home || item.homeTeam || item.teams?.home?.name || "Equipa Casa";
+            const away = item.away || item.awayTeam || item.teams?.away?.name || "Equipa Fora";
+            const league = item.league || item.competition || item.league?.name || "Campeonato";
+            const minute = Number(item.minute ?? item.elapsed ?? item.fixture?.status?.elapsed ?? 0) || 0;
+            const isLive = typeof item.isLive === "boolean" ? item.isLive : minute > 0 && minute < 95;
+            const score =
+              item.score ||
+              (item.goals && typeof item.goals.home === "number" && typeof item.goals.away === "number"
+                ? `${item.goals.home} - ${item.goals.away}`
+                : "0 - 0");
+            const pressure = Number(item.pressure ?? item.sufoco ?? 75) || 75;
+            const prob = Number(item.prob ?? item.goalProb ?? 80) || 80;
+            return {
+              id: item.id || `fx-${idx}`,
+              league,
+              home,
+              away,
+              score,
+              minute,
+              isLive,
+              pressure,
+              prob
+            };
+          })
+          .filter((f) => f.home && f.away);
+      }
+
+      function populateLeagueSelect(items) {
+        if (!leagueSelect) return;
+        const leagues = Array.from(new Set(items.map((f) => f.league))).sort((a, b) => a.localeCompare(b, "pt"));
+        const previous = selectedLeague;
+        leagueSelect.innerHTML = `<option value="ALL">Todos os campeonatos (${leagues.length})</option>`;
+        leagues.forEach((lg) => {
+          const opt = document.createElement("option");
+          opt.value = lg;
+          opt.textContent = lg;
+          leagueSelect.appendChild(opt);
+        });
+        if (previous !== "ALL" && leagues.includes(previous)) {
+          leagueSelect.value = previous;
+          selectedLeague = previous;
+        } else {
+          leagueSelect.value = "ALL";
+          selectedLeague = "ALL";
+        }
+      }
+
+      function renderFixtures() {
+        if (!fixturesList) return;
+        const cfg = window.JL38_RADAR_CONFIG || { windowMin: 10, minPressure: 75, minProb: 80, mode: "all" };
+        const stakeVal = getCurrentBank() * 0.02;
+
+        const filtered = allFixtures.filter((f) => {
+          if (selectedLeague !== "ALL" && f.league !== selectedLeague) return false;
+          if (cfg.mode === "live" && !f.isLive) return false;
+          if (cfg.mode === "high" && f.prob < Math.max(80, cfg.minProb)) return false;
+          if (f.pressure < cfg.minPressure) return false;
+          if (f.prob < cfg.minProb) return false;
+          return true;
+        });
+
+        if (fixturesCount) fixturesCount.textContent = `${filtered.length} ${filtered.length === 1 ? "jogo" : "jogos"}`;
+
+        if (!filtered.length) {
+          fixturesList.innerHTML = `<div class="empty-box">Sem jogos que cumpram os filtros atuais (Sufoco ≥ ${cfg.minPressure}% · Prob. ≥ ${cfg.minProb}%).</div>`;
+          return;
+        }
+
+        fixturesList.innerHTML = filtered
+          .map((f) => {
+            const statusText = f.isLive ? `${f.minute}' AO VIVO` : "AGENDADO";
+            const summaryLine = `${f.league} | ${f.home} ${f.score} ${f.away} (${statusText}) | Sufoco ${f.pressure}% | Prob. ${f.prob}% | Stake ${formatEur(stakeVal)}`;
+            return `
+              <article class="fixture-card">
+                <div class="fixture-top">
+                  <span>${f.league}</span>
+                  <span class="${f.isLive ? "live-pill" : ""}">${statusText}</span>
+                </div>
+                <div class="fixture-teams">
+                  <span>${f.home}</span>
+                  <span class="score-badge">${f.score}</span>
+                  <span>${f.away}</span>
+                </div>
+                <div class="fixture-stats">
+                  <span>Sufoco: <strong>${f.pressure}%</strong></span>
+                  <span>Prob. Golo: <strong>${f.prob}%</strong></span>
+                  <span>Stake (2%): <strong>${formatEur(stakeVal)}</strong></span>
+                </div>
+                <div class="fixture-actions">
+                  <span class="brand-sub">Janela ${cfg.windowMin}m</span>
+                  <button class="btn-copy" type="button" data-copy="${summaryLine.replace(/"/g, "&quot;")}">Copiar leitura</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        fixturesList.querySelectorAll(".btn-copy").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const text = btn.getAttribute("data-copy") || "";
+            try {
+              await navigator.clipboard.writeText(text);
+              showToast("Leitura copiada");
+            } catch (_) {
+              showToast("Não foi possível copiar automaticamente");
+            }
+          });
+        });
+      }
+
+      const prevUpdateRadarSummary = updateRadarSummary;
+      updateRadarSummary = function () {
+        prevUpdateRadarSummary();
+        renderFixtures();
+      };
+
+      const prevUpdateBankUI = updateBankUI;
+      updateBankUI = function (val) {
+        prevUpdateBankUI(val);
+        renderFixtures();
+      };
+
+      async function loadFixtures() {
+        if (feedStatus) feedStatus.textContent = "Fonte: A sincronizar...";
+        try {
+          const resp = await fetch(WORKER_URL, { cache: "no-store" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const parsed = normalizeFixtures(data);
+          if (parsed.length > 0) {
+            allFixtures = parsed;
+            if (feedStatus) feedStatus.textContent = "Fonte: Worker JL38 (ao vivo)";
+          } else {
+            allFixtures = FALLBACK_FIXTURES;
+            if (feedStatus) feedStatus.textContent = "Fonte: Dados de reserva (Worker sem jogos ativos)";
+          }
+        } catch (_) {
+          allFixtures = FALLBACK_FIXTURES;
+          if (feedStatus) feedStatus.textContent = "Fonte: Dados de reserva (sem ligação ao Worker)";
+        }
+        populateLeagueSelect(allFixtures);
+        renderFixtures();
+      }
+
+      if (leagueSelect) {
+        leagueSelect.addEventListener("change", () => {
+          selectedLeague = leagueSelect.value;
+          renderFixtures();
+        });
+      }
+
+      if (refreshFixturesBtn) {
+        refreshFixturesBtn.addEventListener("click", loadFixtures);
+      }
+
+      loadFixtures();
 
     })();
   </script>
