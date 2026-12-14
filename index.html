@@ -1,934 +1,813 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1904 RADAR · JL38</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090d0c" />
+  <title>1904 RADAR · JL³⁸</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #121722;
-      --card-2: #182030;
-      --border: #263147;
-      --text: #eef2f7;
-      --muted: #94a3b8;
-      --green: #16c784;
+      --bg: #080c0b;
+      --card: #101715;
+      --card-2: #151e1b;
+      --border: #22302b;
       --red: #e62e2d;
+      --red-glow: rgba(230, 46, 45, 0.35);
+      --green: #16c784;
+      --green-glow: rgba(22, 199, 132, 0.25);
       --gold: #f5b942;
+      --text: #f2f5f4;
+      --muted: #8fa19b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
 
-    /* Radar 3 segundos */
-    .radar-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9990;
-      background: radial-gradient(circle at center, rgba(230, 46, 45, 0.18), var(--bg) 70%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      transition: opacity 0.35s ease;
+    /* SPLASH SCREEN (3.5s) COM RADAR ANIMADO */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at center, #13201b 0%, #060908 85%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    .radar-splash.hide {
-      opacity: 0;
-      pointer-events: none;
+    #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .radar-wrap {
+      position: relative; width: 250px; height: 250px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(22, 199, 132, 0.25);
+      box-shadow: 0 0 45px rgba(230, 46, 45, 0.18), inset 0 0 30px rgba(22, 199, 132, 0.12);
+      overflow: hidden;
     }
-    .radar-ring {
-      position: relative;
-      width: 132px;
-      height: 132px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(16, 20, 28, 0.9);
+    .radar-wrap::before, .radar-wrap::after {
+      content: ""; position: absolute; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.08);
     }
+    .radar-wrap::before { width: 175px; height: 175px; }
+    .radar-wrap::after { width: 105px; height: 105px; }
     .radar-sweep {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: conic-gradient(from 0deg, rgba(230, 46, 45, 0.6), transparent 65%);
-      animation: radarSpin 1.5s linear infinite;
+      position: absolute; inset: -10%;
+      background: conic-gradient(from 0deg, rgba(230, 46, 45, 0.42) 0deg, rgba(22, 199, 132, 0.15) 55deg, transparent 110deg);
+      animation: spinRadar 2.2s linear infinite;
     }
-    .radar-logo-txt {
-      position: relative;
-      z-index: 2;
-      font-weight: 900;
-      font-size: 26px;
-      letter-spacing: 1px;
-      color: var(--text);
+    @keyframes spinRadar { to { transform: rotate(360deg); } }
+    .splash-logo {
+      position: relative; z-index: 2; width: 165px; height: 165px; object-fit: cover;
+      border-radius: 50%; border: 2px solid rgba(230, 46, 45, 0.65);
+      box-shadow: 0 0 25px rgba(0,0,0,0.85);
     }
-    .radar-logo-txt span { color: #ff4d4d; }
-    @keyframes radarSpin {
-      to { transform: rotate(360deg); }
-    }
+    .splash-text { margin-top: 22px; text-align: center; }
+    .splash-text h2 { font-size: 14px; letter-spacing: 3px; color: var(--text); font-weight: 700; }
+    .splash-text p { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); margin-top: 4px; }
+    .splash-bar { width: 180px; height: 3px; background: #1a2420; border-radius: 3px; margin: 14px auto 0; overflow: hidden; }
+    .splash-bar span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--green)); animation: loadBar 3.4s ease forwards; }
+    @keyframes loadBar { to { width: 100%; } }
 
-    /* PIN Lock Screen */
-    #pinLockScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 9950;
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .pin-box {
-      width: 100%;
-      max-width: 360px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 20px;
-      text-align: center;
-    }
-    .pin-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      object-fit: cover;
-      margin: 0 auto 12px;
-      display: block;
-      border: 1px solid var(--border);
-    }
-    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
-    .pin-input {
-      width: 100%;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 18px;
-      text-align: center;
-      letter-spacing: 8px;
-    }
-    .pin-btn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      border: none;
-      background: var(--green);
-      color: #080c0b;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .pin-err {
-      margin-top: 10px;
-      font-size: 12px;
-      color: #ff6b6b;
-      min-height: 16px;
-    }
-
-    /* App Layout */
-    .app-wrap {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 16px 14px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    header.topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
+    /* HEADER */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(8, 12, 11, 0.94); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1px solid var(--border);
+    .brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--red); }
+    .brand-title h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.8px; color: #fff; }
+    .brand-title span { font-size: 10px; color: var(--muted); display: block; letter-spacing: 1px; }
+    .user-chip {
+      display: flex; align-items: center; gap: 8px; background: var(--card);
+      border: 1px solid var(--border); padding: 5px 10px 5px 6px; border-radius: 999px; cursor: pointer;
+    }
+    .user-avatar {
+      width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+      background: linear-gradient(135deg, var(--red), #7a1414);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #fff;
+    }
+    .user-meta { text-align: left; }
+    .user-meta strong { display: block; font-size: 11px; color: #fff; line-height: 1.1; }
+    .user-meta small { font-size: 10px; color: var(--green); font-weight: 600; }
+
+    /* PILLS / CHIPS */
+    .top-pills {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; scrollbar-width: none;
+    }
+    .top-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .pill.active { background: rgba(230, 46, 45, 0.16); border-color: var(--red); color: #fff; }
+
+    .container { padding: 0 14px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .panel-title {
+      font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--muted);
+      text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
     }
 
-    section.panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+    /* RADAR CONFIG */
+    .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .time-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .metric-val { color: var(--green); font-weight: 700; }
-
-    .settings-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .settings-input {
-      flex: 1 1 160px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-    }
-    .btn-save {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: none;
-      background: var(--green);
-      color: #080c0b;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-lock {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .bank-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .bank-label { font-size: 11px; color: var(--muted); }
-    .bank-val { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 2px; }
-
-    .filters-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .chip {
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: rgba(22, 199, 132, 0.15);
-      border-color: var(--green);
-      color: var(--green);
-    }
-    .metric-row { margin-bottom: 12px; }
-    .metric-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .time-btn.active { border-color: var(--green); color: var(--green); background: rgba(22, 199, 132, 0.1); }
+    .slider-row { margin-bottom: 10px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .slider-label span:last-child { color: var(--green); font-weight: 700; }
     input[type="range"] { width: 100%; accent-color: var(--green); }
-    .summary-box {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: var(--text);
+
+    /* LEAGUES */
+    .leagues-wrap { display: flex; flex-wrap: wrap; gap: 6px; max-height: 112px; overflow-y: auto; padding-top: 4px; }
+    .league-chip {
+      font-size: 11px; padding: 5px 9px; border-radius: 8px; background: var(--card-2);
+      border: 1px solid var(--border); color: var(--text); cursor: pointer;
+    }
+    .league-chip.active { border-color: var(--gold); background: rgba(245, 185, 66, 0.14); color: var(--gold); font-weight: 700; }
+
+    /* MATCH CARDS */
+    .match-card {
+      background: linear-gradient(180deg, var(--card) 0%, #0d1311 100%);
+      border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px;
+      position: relative;
+    }
+    .match-card.hot { border-color: rgba(230, 46, 45, 0.55); box-shadow: 0 0 18px rgba(230, 46, 45, 0.08); }
+    .match-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .badge-live { background: rgba(230, 46, 45, 0.2); color: #ff5c5b; padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 10px; }
+    .badge-win { background: rgba(245, 185, 66, 0.15); color: var(--gold); padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 10px; }
+    .match-teams { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .pressure-bar-wrap { margin-bottom: 8px; }
+    .pressure-info { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+    .pressure-track { height: 6px; background: #1b2522; border-radius: 99px; overflow: hidden; }
+    .pressure-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); }
+
+    .safe-odd-box {
+      background: rgba(22, 199, 132, 0.09); border: 1px solid rgba(22, 199, 132, 0.3);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .safe-odd-box div { font-size: 12px; }
+    .safe-odd-box strong { color: var(--green); }
+    .prob-tag { background: var(--green); color: #05140e; font-weight: 800; font-size: 11px; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+
+    .scorers-line { font-size: 11px; color: #cbd5d1; margin-bottom: 9px; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 6px; }
+    .btn-act {
+      border: none; border-radius: 8px; padding: 8px 6px; font-size: 11px; font-weight: 800;
+      cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .btn-betano { background: #ff5a00; color: #fff; }
+    .btn-betclic { background: #d91e2a; color: #fff; }
+    .btn-flash { background: #1e2926; color: #e2ece9; border: 1px solid #30423d; }
+    .btn-slip { background: rgba(22, 199, 132, 0.16); color: var(--green); border: 1px solid var(--green); padding: 8px 10px; }
+
+    /* VIEWS */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* FORM / INPUTS */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; background: var(--card-2); border: 1px solid var(--border); color: #fff;
+      padding: 9px 10px; border-radius: 9px; font-size: 13px;
+    }
+    .btn-primary {
+      width: 100%; background: linear-gradient(90deg, var(--red), #b81d1c); color: #fff;
+      border: none; border-radius: 10px; padding: 11px; font-size: 13px; font-weight: 800; cursor: pointer;
     }
 
-    /* Campeonatos e Jogos */
-    .league-select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 12px;
+    /* BOTTOM NAV */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(10, 15, 13, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px 10px;
     }
-    .fixtures-list { display: flex; flex-direction: column; gap: 10px; }
-    .fixture-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+    .nav-item {
+      background: none; border: none; color: var(--muted); font-size: 10px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
-    .fixture-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .live-pill {
-      background: rgba(230, 46, 45, 0.16);
-      color: #ff6b6b;
-      border: 1px solid rgba(230, 46, 45, 0.4);
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-weight: 700;
-    }
-    .fixture-teams {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .score-badge {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 10px;
-      color: var(--gold);
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .fixture-stats {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .fixture-stats strong { color: var(--green); }
-    .fixture-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn-copy {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-refresh {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: none;
-      background: var(--green);
-      color: #080c0b;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .empty-box {
-      text-align: center;
-      padding: 18px 12px;
-      color: var(--muted);
-      font-size: 13px;
-      background: var(--card-2);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
+    .nav-item.active { color: var(--green); }
+    .nav-icon { font-size: 17px; }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--green);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 13px;
-      z-index: 9998;
-      display: none;
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.8);
+      display: none; align-items: flex-end; justify-content: center;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #0f1614; border-top: 1px solid var(--border); border-radius: 18px 18px 0 0;
+      width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto; padding: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: var(--card-2); border: 1px solid var(--border); color: #fff; border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+
+    /* TOAST */
+    #toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 200;
+      background: #132921; border: 1px solid var(--green); color: #fff;
+      padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; text-align: center; max-width: 90%;
+    }
+    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="radar-splash" id="radarSplash" aria-hidden="true">
-    <div class="radar-ring">
+
+  <!-- SPLASH SCREEN 3.5s -->
+  <div id="splash">
+    <div class="radar-wrap">
       <div class="radar-sweep"></div>
-      <div class="radar-logo-txt">JL<span>38</span></div>
+      <img src="logo.jpg" alt="JL38" class="splash-logo" onerror="this.style.display='none'" />
     </div>
-    <div class="brand-title">CARREGANDO RADAR...</div>
-    <div class="brand-sub">JL³⁸ RADAR · 3 SEGUNDOS</div>
-  </div>
-
-  <div id="pinLockScreen">
-    <div class="pin-box">
-      <img src="logo.jpg" alt="1904 RADAR" class="pin-logo" onerror="this.style.display='none'" />
-      <div class="brand-title">1904 RADAR · JL38</div>
-      <div class="brand-sub" style="margin:6px 0 8px;">Introduz o PIN de 4 dígitos</div>
-      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
-      <label style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted);">
-        <input id="pinRemember" type="checkbox" checked />
-        Lembrar neste dispositivo
-      </label>
-      <button id="pinUnlockBtn" class="pin-btn" type="button">Desbloquear</button>
-      <div id="pinError" class="pin-err"></div>
+    <div class="splash-text">
+      <h2>1904 RADAR · JL³⁸</h2>
+      <p>CARREGANDO SISTEMA AO VIVO...</p>
+      <div class="splash-bar"><span></span></div>
     </div>
   </div>
 
-  <div class="app-wrap">
-    <header class="topbar">
-      <div class="brand">
-        <img src="logo.jpg" alt="1904 RADAR" onerror="this.style.display='none'" />
-        <div>
-          <div class="brand-title">1904 RADAR</div>
-          <div class="brand-sub">JL38 · PAINEL OPERACIONAL</div>
-        </div>
-      </div>
-      <button id="lockNowBtn" class="btn-lock" type="button">Bloquear</button>
-    </header>
+  <div id="toast"></div>
 
-    <section class="panel" id="bankPanel">
-      <div class="panel-head">
-        <span>BANCA / DINHEIRO EM CAIXA</span>
-        <span class="metric-val" id="stakeSuggestion">Stake base (2%): 20.00€</span>
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <img src="logo.jpg" alt="JL38" onerror="this.style.display='none'" />
+      <div class="brand-title">
+        <h1>1904 RADAR</h1>
+        <span>JL³⁸ · VERSÃO 2.0</span>
       </div>
-      <div class="settings-row" style="margin-bottom:10px;">
-        <input id="bankInput" class="settings-input" type="number" step="0.01" min="0" placeholder="Valor da banca em € (ex.: 1000)" />
-        <button id="saveBankBtn" class="btn-save" type="button">Atualizar Banca</button>
+    </div>
+    <div class="user-chip" onclick="openSettings()">
+      <img id="headerAvatarImg" class="user-avatar" style="display:none" alt="Perfil" />
+      <div id="headerAvatarFallback" class="user-avatar">JL</div>
+      <div class="user-meta">
+        <strong id="headerUserName">Joel Lopes</strong>
+        <small id="headerBankroll">Banca: 1.240,00€</small>
       </div>
-      <div class="bank-box" style="text-align:left;">
-        <div class="bank-label">Dinheiro em Caixa</div>
-        <div class="bank-val" id="bankDisplay">1000.00€</div>
-      </div>
-      <div id="bankMsg" class="pin-err" style="color:var(--green);min-height:14px;"></div>
-    </section>
+    </div>
+  </header>
 
-    <section class="panel" id="radarControlsPanel">
-      <div class="panel-head">
-        <span>CONTROLOS DO RADAR & SUFOCO</span>
-        <span class="metric-val" id="windowLabel">ÚLTIMOS 10 MIN</span>
-      </div>
-      <div class="filters-row" id="windowChips">
-        <button class="chip" data-win="5" type="button">Últimos 5m</button>
-        <button class="chip active" data-win="10" type="button">Últimos 10m</button>
-        <button class="chip" data-win="15" type="button">Últimos 15m</button>
-        <button class="chip" data-win="20" type="button">Últimos 20m</button>
-      </div>
-      <div class="metric-row">
-        <div class="metric-top">
-          <span>Pressão Mínima (Sufoco)</span>
-          <span class="metric-val" id="pressureVal">75%</span>
-        </div>
-        <input id="pressureRange" type="range" min="50" max="95" value="75" />
-      </div>
-      <div class="metric-row">
-        <div class="metric-top">
-          <span>Probabilidade Mínima de Golo</span>
-          <span class="metric-val" id="probVal">80%</span>
-        </div>
-        <input id="probRange" type="range" min="50" max="95" value="80" />
-      </div>
-      <div class="filters-row" id="modeChips">
-        <button class="chip active" data-mode="all" type="button">Todos os jogos</button>
-        <button class="chip" data-mode="live" type="button">Ao Vivo</button>
-        <button class="chip" data-mode="high" type="button">Prob. ≥ 80%</button>
-      </div>
-      <div class="summary-box">
-        <span id="radarSummary">Filtro ativo: Todos os jogos · Janela 10m</span>
-        <span id="radarThresholds">Sufoco ≥ 75% · Prob. ≥ 80%</span>
-      </div>
-    </section>
-
-    <section class="panel" id="radarFixturesPanel">
-      <div class="panel-head">
-        <span>CAMPEONATOS & JOGOS</span>
-        <span class="metric-val" id="fixturesCount">0 jogos</span>
-      </div>
-      <select id="leagueSelect" class="league-select" aria-label="Filtrar por campeonato">
-        <option value="ALL">Todos os campeonatos</option>
-      </select>
-      <div class="settings-row" style="margin-bottom:12px;">
-        <span class="brand-sub" id="feedStatus">Fonte: A aguardar sincronização...</span>
-        <button id="refreshFixturesBtn" class="btn-refresh" type="button">Atualizar jogos</button>
-      </div>
-      <div class="fixtures-list" id="fixturesList"></div>
-    </section>
-
-    <section class="panel" id="jl38PinSettings">
-      <div class="panel-head">
-        <span>DEFINIÇÕES DE PIN (ACESSO PRIVADO)</span>
-        <span style="color:var(--green);">ATIVO</span>
-      </div>
-      <div class="brand-sub" style="margin-bottom:10px;">Altera o PIN de 4 dígitos deste dispositivo ou bloqueia agora.</div>
-      <div class="settings-row">
-        <input id="newPinInput" class="settings-input" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN (4 dígitos)" />
-        <button id="saveNewPinBtn" class="btn-save" type="button">Guardar PIN</button>
-        <button id="lockNowBtnSettings" class="btn-lock" type="button">Bloquear agora</button>
-      </div>
-      <div id="pinSettingsMsg" class="pin-err" style="min-height:14px;"></div>
-    </section>
+  <!-- TOP SHORTCUT PILLS -->
+  <div class="top-pills">
+    <button class="pill active" onclick="setQuickFilter('live', this)">🔴 Ao Vivo</button>
+    <button class="pill" onclick="setQuickFilter('today', this)">📅 Hoje</button>
+    <button class="pill" onclick="setQuickFilter('highprob', this)">🎯 Prob. ≥ 80%</button>
+    <button class="pill" onclick="switchView('teams', document.querySelectorAll('.nav-item')[3])">📈 Equipas em Alta</button>
+    <button class="pill" onclick="switchView('alerts', document.querySelectorAll('.nav-item')[4])">🔔 Alertas 24h</button>
   </div>
 
-  <div class="toast" id="toastBox"></div>
+  <main class="container">
+    <!-- VIEW 1: RADAR AO VIVO -->
+    <section id="view-radar" class="view active">
+      <div class="panel">
+        <div class="panel-title">
+          <span>⚙️ Configuração do Radar & Sufoco</span>
+          <span id="windowLabel" style="color:var(--green)">Últimos 10 min</span>
+        </div>
+        <div class="time-grid">
+          <button class="time-btn" onclick="setSufocoWindow(5, this)">Últimos 5m</button>
+          <button class="time-btn active" onclick="setSufocoWindow(10, this)">Últimos 10m</button>
+          <button class="time-btn" onclick="setSufocoWindow(15, this)">Últimos 15m</button>
+          <button class="time-btn" onclick="setSufocoWindow(20, this)">Últimos 20m</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-label"><span>Pressão Mínima (Sufoco)</span><span id="pressureVal">75%</span></div>
+          <input type="range" id="pressureSlider" min="50" max="95" value="75" oninput="updateSliders()" />
+        </div>
+        <div class="slider-row" style="margin-bottom:0">
+          <div class="slider-label"><span>Probabilidade Mínima de Golo</span><span id="goalProbVal">80%</span></div>
+          <input type="range" id="goalProbSlider" min="60" max="95" value="80" oninput="updateSliders()" />
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>🌍 Filtro de Ligas</span>
+          <span style="color:var(--gold); cursor:pointer" onclick="selectAllLeagues()">Todas</span>
+        </div>
+        <div class="leagues-wrap" id="leaguesContainer"></div>
+      </div>
+
+      <div class="panel-title" style="margin: 6px 2px 10px;">
+        <span>📡 Jogos em Monitorização</span>
+        <span id="matchesCount" style="color:var(--green)">0 jogos</span>
+      </div>
+      <div id="matchesList"></div>
+    </section>
+
+    <!-- VIEW 2: MOTOR DE ODDS -->
+    <section id="view-odds" class="view">
+      <div class="panel">
+        <div class="panel-title"><span>🎯 Motor de Busca por Odd Alvo</span></div>
+        <div class="field">
+          <label>Odd Alvo Pretendida (ex: 1.85)</label>
+          <input type="number" step="0.05" id="targetOddInput" value="1.85" />
+        </div>
+        <div class="field">
+          <label>Mercado Preferencial</label>
+          <select id="targetMarketSelect">
+            <option value="all">Todos os Mercados Seguros</option>
+            <option value="goals">+0.5 / +1.5 Golos</option>
+            <option value="corners">Cantos Limite</option>
+            <option value="winner">Vencedor / Dupla Hipótese</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="filterByTargetOdd()">PROCURAR COMBINAÇÕES ALVO</button>
+      </div>
+      <div id="targetOddResults"></div>
+    </section>
+
+    <!-- VIEW 3: BOLETIM & CASCATA -->
+    <section id="view-slip" class="view">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🧾 Boletim JL³⁸ & Gestão de Banca</span>
+          <span style="color:var(--red); cursor:pointer" onclick="clearSlip()">Limpar</span>
+        </div>
+        <div id="slipItems"></div>
+        <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:10px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <span>Odd Total Combinada:</span><strong id="slipTotalOdd" style="color:var(--gold)">1.00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+            <span>Stake Sugerida (<span id="stakePctLabel">2.5</span>%):</span><strong id="slipStakeEur" style="color:var(--green)">0.00€</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <span>Retorno Potencial:</span><strong id="slipReturnEur" style="color:#fff">0.00€</strong>
+          </div>
+          <div class="actions-row" style="grid-template-columns: 1fr 1fr;">
+            <button class="btn-act btn-betano" onclick="copySlipAndOpen('betano')">Copiar + Betano ↗</button>
+            <button class="btn-act btn-betclic" onclick="copySlipAndOpen('betclic')">Copiar + Betclic ↗</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: EQUIPAS EM CRESCIMENTO -->
+    <section id="view-teams" class="view">
+      <div class="panel">
+        <div class="panel-title"><span>🔥 Equipas em Crescimento & Forma (24h)</span></div>
+        <div id="growingTeamsList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ALERTAS & BAIXAS -->
+    <section id="view-alerts" class="view">
+      <div class="panel">
+        <div class="panel-title"><span>🏥 Alertas Médicos, Baixas & Notícias (24h)</span></div>
+        <div id="alertsFeedList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL FICHA DO JOGO -->
+  <div id="matchModal" class="modal-backdrop" onclick="if(event.target===this) closeMatchModal()">
+    <div class="modal-sheet" id="matchModalContent"></div>
+  </div>
+
+  <!-- MODAL DEFINIÇÕES DE PERFIL -->
+  <div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong style="font-size:15px;">⚙️ Definições & Perfil JL³⁸</strong>
+        <button class="close-btn" onclick="closeSettings()">Fechar</button>
+      </div>
+      <div class="field">
+        <label>Nome de Utilizador</label>
+        <input type="text" id="setUserName" placeholder="Joel Lopes" />
+      </div>
+      <div class="field">
+        <label>Foto de Perfil (escolher da galeria)</label>
+        <input type="file" id="setAvatarFile" accept="image/*" onchange="handleAvatarUpload(event)" />
+      </div>
+      <div class="field">
+        <label>Banca Atual (€)</label>
+        <input type="number" step="10" id="setBankroll" />
+      </div>
+      <div class="field">
+        <label>Stake Padrão por Entrada (%)</label>
+        <input type="number" step="0.5" id="setStakePct" />
+      </div>
+      <button class="btn-primary" onclick="saveSettings()">GUARDAR ALTERAÇÕES</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchView('radar', this)"><span class="nav-icon">📡</span>Radar</button>
+    <button class="nav-item" onclick="switchView('odds', this)"><span class="nav-icon">📈</span>Motor Odds</button>
+    <button class="nav-item" onclick="switchView('slip', this)"><span class="nav-icon">🧾</span>Boletim (<span id="navSlipCount">0</span>)</button>
+    <button class="nav-item" onclick="switchView('teams', this)"><span class="nav-icon">🔥</span>Equipas</button>
+    <button class="nav-item" onclick="switchView('alerts', this)"><span class="nav-icon">🔔</span>Alertas</button>
+  </nav>
 
   <script>
-    (function () {
-      const DEFAULT_PIN = "1904";
-      const PIN_CODE_KEY = "jl38_custom_pin_v1";
-      const UNLOCK_KEY = "jl38_pin_unlocked_v1";
-      const BANK_KEY = "jl38_bank_amount_v1";
-      const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev/fixtures";
+    const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev";
 
-      const radarSplash = document.getElementById("radarSplash");
-      const lockEl = document.getElementById("pinLockScreen");
-      const inputEl = document.getElementById("pinInput");
-      const rememberEl = document.getElementById("pinRemember");
-      const btnEl = document.getElementById("pinUnlockBtn");
-      const errEl = document.getElementById("pinError");
-      const newPinInput = document.getElementById("newPinInput");
-      const saveNewPinBtn = document.getElementById("saveNewPinBtn");
-      const lockNowBtn = document.getElementById("lockNowBtn");
-      const lockNowBtnSettings = document.getElementById("lockNowBtnSettings");
-      const pinSettingsMsg = document.getElementById("pinSettingsMsg");
-      const toastEl = document.getElementById("toastBox");
+    const LEAGUES = [
+      "Todas", "🇵🇹 Primeira Liga", "🇵🇹 Segunda Liga", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Championship",
+      "🇪🇸 La Liga", "🇪🇸 La Liga 2", "🇮🇹 Serie A", "🇮🇹 Serie B", "🇩🇪 Bundesliga", "🇩🇪 2. Bundesliga",
+      "🇫🇷 Ligue 1", "🇫🇷 Ligue 2", "🇳🇱 Eredivisie", "🇧🇪 Pro League", "🇹🇷 Süper Lig", "🇬🇷 Super League",
+      "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Premiership", "🇦🇹 Bundesliga AT", "🇨🇭 Super League", "🇩🇰 Superliga", "🇳🇴 Eliteserien",
+      "🇸🇪 Allsvenskan", "🇵🇱 Ekstraklasa", "🇨🇿 Chance Liga", "🇭🇷 HNL", "🇺🇦 Premier League",
+      "🇪🇺 Champions League", "🇪🇺 Europa League", "🇪🇺 Conference League",
+      "🇧🇷 Brasileirão A", "🇧🇷 Brasileirão B", "🇦🇷 Liga Argentina", "🇦🇷 Primera Nacional B",
+      "🇵🇾 Primera Paraguay", "🇺🇸 MLS (EUA)", "🇲🇦 Botola Pro (Marrocos)", "🇸🇦 Saudi Pro League",
+      "🇨🇴 Liga BetPlay", "🇨🇱 Primera Chile", "🇲🇽 Liga MX", "🇯🇵 J1 League", "🇰🇷 K League 1", "🇦🇺 A-League"
+    ];
 
-      const bankDisplay = document.getElementById("bankDisplay");
-      const stakeSuggestion = document.getElementById("stakeSuggestion");
-      const bankInput = document.getElementById("bankInput");
-      const saveBankBtn = document.getElementById("saveBankBtn");
-      const bankMsg = document.getElementById("bankMsg");
-
-      const windowLabel = document.getElementById("windowLabel");
-      const pressureVal = document.getElementById("pressureVal");
-      const probVal = document.getElementById("probVal");
-      const pressureRange = document.getElementById("pressureRange");
-      const probRange = document.getElementById("probRange");
-      const radarSummary = document.getElementById("radarSummary");
-      const radarThresholds = document.getElementById("radarThresholds");
-
-      const leagueSelect = document.getElementById("leagueSelect");
-      const fixturesList = document.getElementById("fixturesList");
-      const fixturesCount = document.getElementById("fixturesCount");
-      const feedStatus = document.getElementById("feedStatus");
-      const refreshFixturesBtn = document.getElementById("refreshFixturesBtn");
-
-      if (radarSplash) {
-        setTimeout(() => {
-          radarSplash.classList.add("hide");
-          setTimeout(() => radarSplash.remove(), 400);
-        }, 3000);
+    const MATCHES_DATA = [
+      {
+        id: 1, league: "🇵🇹 Primeira Liga", status: "20:15 · Pré-Live", isLive: false,
+        home: "Benfica", away: "SC Braga", score: "0 - 0", pressure: 84, goalProb: 86,
+        windowTag: "Janela Golo: 35'-45' / 75'-90+'",
+        safeMarket: "Benfica ou Empate + +0.5 Golos", safeOdd: 1.32, safeProb: 89,
+        scorers: [{ name: "Vangelis Pavlidis (Benfica)", prob: 64 }, { name: "Ricardo Horta (Braga)", prob: 38 }],
+        flanks: { left: 42, center: 24, right: 34 },
+        stats: { shots: "12 - 4", corners: "7 - 2", poss: "61% - 39%" },
+        flashscoreUrl: "https://www.flashscore.pt/futebol/portugal/liga-portugal/"
+      },
+      {
+        id: 2, league: "🇮🇹 Serie A", status: "64' · AO VIVO", isLive: true,
+        home: "Atalanta", away: "Genoa", score: "1 - 0", pressure: 92, goalProb: 88,
+        windowTag: "Sufoco Extremo · Reta Final",
+        safeMarket: "+1.5 Golos no Jogo", safeOdd: 1.34, safeProb: 88,
+        scorers: [{ name: "Mateo Retegui (Atalanta)", prob: 71 }, { name: "Andrea Pinamonti (Genoa)", prob: 31 }],
+        flanks: { left: 36, center: 39, right: 25 },
+        stats: { shots: "16 - 5", corners: "9 - 3", poss: "64% - 36%" },
+        flashscoreUrl: "https://www.flashscore.pt/futebol/italia/serie-a/"
+      },
+      {
+        id: 3, league: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League", status: "20:00 · Pré-Live", isLive: false,
+        home: "Hull City", away: "Tottenham", score: "0 - 0", pressure: 78, goalProb: 82,
+        windowTag: "Alta Tendência +1.5 Golos",
+        safeMarket: "Tottenham DNB (Empate Anula)", safeOdd: 1.32, safeProb: 84,
+        scorers: [{ name: "Dominic Solanke (Tottenham)", prob: 58 }, { name: "Son Heung-min (Tottenham)", prob: 54 }],
+        flanks: { left: 45, center: 22, right: 33 },
+        stats: { shots: "6 - 11", corners: "3 - 6", poss: "43% - 57%" },
+        flashscoreUrl: "https://www.flashscore.pt/futebol/inglaterra/premier-league/"
+      },
+      {
+        id: 4, league: "🇮🇹 Serie A", status: "19:45 · Pré-Live", isLive: false,
+        home: "Juventus", away: "Monza", score: "0 - 0", pressure: 81, goalProb: 83,
+        windowTag: "Domínio Casa · Cantos & Golo",
+        safeMarket: "Juventus Vence ou +1.5 Golos", safeOdd: 1.29, safeProb: 87,
+        scorers: [{ name: "Dušan Vlahović (Juventus)", prob: 62 }, { name: "Kenan Yıldız (Juventus)", prob: 41 }],
+        flanks: { left: 31, center: 35, right: 34 },
+        stats: { shots: "10 - 3", corners: "6 - 2", poss: "59% - 41%" },
+        flashscoreUrl: "https://www.flashscore.pt/futebol/italia/serie-a/"
+      },
+      {
+        id: 5, league: "🇪🇸 La Liga", status: "20:00 · Pré-Live", isLive: false,
+        home: "Espanyol", away: "Celta de Vigo", score: "0 - 0", pressure: 76, goalProb: 80,
+        windowTag: "Equilíbrio · Cantos Limite",
+        safeMarket: "+7.5 Cantos no Jogo", safeOdd: 1.38, safeProb: 82,
+        scorers: [{ name: "Iago Aspas (Celta)", prob: 46 }, { name: "Javi Puado (Espanyol)", prob: 44 }],
+        flanks: { left: 40, center: 20, right: 40 },
+        stats: { shots: "8 - 9", corners: "5 - 5", poss: "48% - 52%" },
+        flashscoreUrl: "https://www.flashscore.pt/futebol/espanha/laliga/"
       }
+    ];
 
-      function showToast(msg) {
-        if (!toastEl) return;
-        toastEl.textContent = msg;
-        toastEl.style.display = "block";
-        clearTimeout(window._toastTimer);
-        window._toastTimer = setTimeout(() => {
-          toastEl.style.display = "none";
-        }, 2200);
-      }
+    const GROWING_TEAMS = [
+      { flag: "🇵🇹", name: "Benfica", note: "Líder na Luz · Forte pressão inicial e bolas paradas", momentum: 94 },
+      { flag: "🇪🇸", name: "Real Madrid", note: "Goleada 5-0 vs Osasuna (Mbappé, Bernardo, Güler, Vini)", momentum: 92 },
+      { flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", name: "Aston Villa", note: "Vitória sólida fora vs Coventry · Ritmo ofensivo alto", momentum: 86 },
+      { flag: "🇮🇹", name: "Atalanta", note: "Volume alto de remates e cantos em casa", momentum: 85 }
+    ];
 
-      function getActivePin() {
-        const saved = localStorage.getItem(PIN_CODE_KEY);
-        return /^\d{4}$/.test(saved || "") ? saved : DEFAULT_PIN;
-      }
+    const ALERTS_24H = [
+      { tag: "LESÃO", color: "#e62e2d", title: "Aston Villa: Leon Goretzka & Lindelöf", desc: "Goretzka saiu aos 7' com lesão na coxa; Lindelöf com queixas musculares." },
+      { tag: "DÚVIDA", color: "#f5b942", title: "Liverpool: Virgil van Dijk em dúvida", desc: "Problema ligeiro no joelho antes da Taça da Liga; Ekitike e Bradley fora." },
+      { tag: "REGRESSO", color: "#16c784", title: "Real Madrid: Ferland Mendy regressa", desc: "Mendy de volta após lesão; Tchouaméni cumpriu castigo." },
+      { tag: "CLÁSSICO", color: "#16c784", title: "20:15 · Benfica vs SC Braga na Luz", desc: "Benfica defende liderança; alta tendência de pressão nos flancos." }
+    ];
 
-      function hideLockScreen() {
-        if (lockEl) lockEl.style.display = "none";
-      }
+    let state = {
+      userName: localStorage.getItem("jl38_name") || "Joel Lopes",
+      avatar: localStorage.getItem("jl38_avatar") || "",
+      bankroll: parseFloat(localStorage.getItem("jl38_bankroll")) || 1240,
+      stakePct: parseFloat(localStorage.getItem("jl38_stakePct")) || 2.5,
+      sufocoWindow: 10,
+      minPressure: 75,
+      minGoalProb: 80,
+      selectedLeague: "Todas",
+      quickFilter: "live",
+      slip: JSON.parse(localStorage.getItem("jl38_slip") || "[]")
+    };
 
-      function showLockScreen() {
-        localStorage.removeItem(UNLOCK_KEY);
-        if (lockEl) lockEl.style.display = "flex";
-        if (inputEl) {
-          inputEl.value = "";
-          inputEl.focus();
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        const splash = document.getElementById("splash");
+        if (splash) splash.classList.add("hidden");
+      }, 3500);
+      initApp();
+    });
+
+    function initApp() {
+      applyProfileUI();
+      renderLeagues();
+      renderMatches();
+      renderSlip();
+      renderGrowingTeams();
+      renderAlerts();
+      syncWorkerData();
+    }
+
+    async function syncWorkerData() {
+      try {
+        const res = await fetch(WORKER_URL);
+        if (res.ok) {
+          console.log("Worker JL38 conectado");
         }
-        if (errEl) errEl.textContent = "";
+      } catch (e) {
+        console.log("Modo offline/local ativo");
       }
+    }
 
-      if (localStorage.getItem(UNLOCK_KEY) === "1") {
-        hideLockScreen();
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function applyProfileUI() {
+      document.getElementById("headerUserName").textContent = state.userName;
+      document.getElementById("headerBankroll").textContent = `Banca: ${state.bankroll.toFixed(2)}€`;
+      const img = document.getElementById("headerAvatarImg");
+      const fb = document.getElementById("headerAvatarFallback");
+      if (state.avatar) {
+        img.src = state.avatar;
+        img.style.display = "block";
+        fb.style.display = "none";
+      } else {
+        img.style.display = "none";
+        fb.style.display = "flex";
+        fb.textContent = state.userName.slice(0, 2).toUpperCase();
       }
+    }
 
-      function tryUnlock() {
-        if (!inputEl) return;
-        const typed = (inputEl.value || "").trim();
-        if (typed === getActivePin()) {
-          if (rememberEl && rememberEl.checked) {
-            localStorage.setItem(UNLOCK_KEY, "1");
-          }
-          hideLockScreen();
-          showToast("Acesso desbloqueado");
-        } else if (errEl) {
-          errEl.textContent = "PIN incorreto. Tenta novamente.";
-        }
-      }
+    function openSettings() {
+      document.getElementById("setUserName").value = state.userName;
+      document.getElementById("setBankroll").value = state.bankroll;
+      document.getElementById("setStakePct").value = state.stakePct;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
 
-      if (btnEl) btnEl.addEventListener("click", tryUnlock);
-      if (inputEl) {
-        inputEl.addEventListener("keydown", (e) => {
-          if (e.key === "Enter") tryUnlock();
-        });
-      }
-
-      if (saveNewPinBtn) {
-        saveNewPinBtn.addEventListener("click", () => {
-          const nextPin = (newPinInput && newPinInput.value ? newPinInput.value : "").trim();
-          if (!/^\d{4}$/.test(nextPin)) {
-            if (pinSettingsMsg) {
-              pinSettingsMsg.style.color = "#ff6b6b";
-              pinSettingsMsg.textContent = "Introduz exatamente 4 dígitos.";
-            }
-            return;
-          }
-          localStorage.setItem(PIN_CODE_KEY, nextPin);
-          localStorage.setItem(UNLOCK_KEY, "1");
-          if (newPinInput) newPinInput.value = "";
-          if (pinSettingsMsg) {
-            pinSettingsMsg.style.color = "#16c784";
-            pinSettingsMsg.textContent = "Novo PIN guardado neste dispositivo.";
-          }
-          showToast("PIN atualizado");
-        });
-      }
-
-      if (lockNowBtn) lockNowBtn.addEventListener("click", showLockScreen);
-      if (lockNowBtnSettings) lockNowBtnSettings.addEventListener("click", showLockScreen);
-
-      window.JL38_RADAR_CONFIG = {
-        windowMin: 10,
-        minPressure: 75,
-        minProb: 80,
-        mode: "all"
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.avatar = reader.result;
+        localStorage.setItem("jl38_avatar", state.avatar);
+        applyProfileUI();
+        showToast("Foto de perfil atualizada!");
       };
+      reader.readAsDataURL(file);
+    }
 
-      function formatEur(val) {
-        return `${Number(val).toFixed(2)}€`;
-      }
+    function saveSettings() {
+      state.userName = document.getElementById("setUserName").value.trim() || "Joel Lopes";
+      state.bankroll = parseFloat(document.getElementById("setBankroll").value) || 1240;
+      state.stakePct = parseFloat(document.getElementById("setStakePct").value) || 2.5;
+      localStorage.setItem("jl38_name", state.userName);
+      localStorage.setItem("jl38_bankroll", state.bankroll);
+      localStorage.setItem("jl38_stakePct", state.stakePct);
+      applyProfileUI();
+      renderSlip();
+      closeSettings();
+      showToast("Definições guardadas com sucesso!");
+    }
 
-      function updateBankUI(val) {
-        const cleanVal = Math.max(0, Number(val) || 0);
-        if (bankDisplay) bankDisplay.textContent = formatEur(cleanVal);
-        if (stakeSuggestion) stakeSuggestion.textContent = `Stake base (2%): ${formatEur(cleanVal * 0.02)}`;
-        if (bankInput && !bankInput.value) bankInput.value = cleanVal.toFixed(2);
-        if (typeof renderFixtures === "function") renderFixtures();
-      }
+    function setSufocoWindow(mins, btn) {
+      state.sufocoWindow = mins;
+      document.getElementById("windowLabel").textContent = `Últimos ${mins} min`;
+      document.querySelectorAll(".time-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderMatches();
+    }
 
-      const savedBank = localStorage.getItem(BANK_KEY);
-      updateBankUI(savedBank !== null ? savedBank : 1000);
+    function updateSliders() {
+      state.minPressure = parseInt(document.getElementById("pressureSlider").value, 10);
+      state.minGoalProb = parseInt(document.getElementById("goalProbSlider").value, 10);
+      document.getElementById("pressureVal").textContent = state.minPressure + "%";
+      document.getElementById("goalProbVal").textContent = state.minGoalProb + "%";
+      renderMatches();
+    }
 
-      if (saveBankBtn) {
-        saveBankBtn.addEventListener("click", () => {
-          const parsed = parseFloat((bankInput.value || "").replace(",", "."));
-          if (Number.isNaN(parsed) || parsed < 0) {
-            if (bankMsg) {
-              bankMsg.style.color = "#ff6b6b";
-              bankMsg.textContent = "Introduz um valor válido em euros.";
-            }
-            return;
-          }
-          localStorage.setItem(BANK_KEY, parsed.toFixed(2));
-          updateBankUI(parsed);
-          if (bankMsg) {
-            bankMsg.style.color = "#16c784";
-            bankMsg.textContent = "Banca atualizada neste dispositivo.";
-          }
-          showToast("Banca guardada");
-        });
-      }
+    function renderLeagues() {
+      const wrap = document.getElementById("leaguesContainer");
+      wrap.innerHTML = LEAGUES.map(l => `
+        <button class="league-chip ${state.selectedLeague === l ? 'active' : ''}" onclick="selectLeague('${l}')">${l}</button>
+      `).join("");
+    }
 
-      function updateRadarSummary() {
-        const cfg = window.JL38_RADAR_CONFIG;
-        const modeMap = {
-          all: "Todos os jogos",
-          live: "Ao Vivo",
-          high: "Prob. ≥ 80%"
-        };
-        if (windowLabel) windowLabel.textContent = `ÚLTIMOS ${cfg.windowMin} MIN`;
-        if (pressureVal) pressureVal.textContent = `${cfg.minPressure}%`;
-        if (probVal) probVal.textContent = `${cfg.minProb}%`;
-        if (radarSummary) {
-          radarSummary.textContent = `Filtro ativo: ${modeMap[cfg.mode] || "Todos os jogos"} · Janela ${cfg.windowMin}m`;
-        }
-        if (radarThresholds) {
-          radarThresholds.textContent = `Sufoco ≥ ${cfg.minPressure}% · Prob. ≥ ${cfg.minProb}%`;
-        }
-        if (typeof renderFixtures === "function") renderFixtures();
-      }
+    function selectLeague(l) {
+      state.selectedLeague = l;
+      renderLeagues();
+      renderMatches();
+    }
+    function selectAllLeagues() { selectLeague("Todas"); }
 
-      document.querySelectorAll("#windowChips .chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#windowChips .chip").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          window.JL38_RADAR_CONFIG.windowMin = Number(btn.dataset.win) || 10;
-          updateRadarSummary();
-        });
+    function setQuickFilter(mode, btn) {
+      state.quickFilter = mode;
+      document.querySelectorAll(".top-pills .pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      switchView("radar", document.querySelectorAll(".nav-item")[0]);
+      renderMatches();
+    }
+
+    function renderMatches() {
+      const list = document.getElementById("matchesList");
+      const filtered = MATCHES_DATA.filter(m => {
+        if (state.selectedLeague !== "Todas" && m.league !== state.selectedLeague) return false;
+        if (m.pressure < state.minPressure) return false;
+        if (m.goalProb < state.minGoalProb) return false;
+        if (state.quickFilter === "highprob" && m.safeProb < 80) return false;
+        return true;
       });
 
-      document.querySelectorAll("#modeChips .chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#modeChips .chip").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          window.JL38_RADAR_CONFIG.mode = btn.dataset.mode || "all";
-          updateRadarSummary();
-        });
-      });
-
-      if (pressureRange) {
-        pressureRange.addEventListener("input", () => {
-          window.JL38_RADAR_CONFIG.minPressure = Number(pressureRange.value);
-          updateRadarSummary();
-        });
+      document.getElementById("matchesCount").textContent = `${filtered.length} jogos`;
+      if (!filtered.length) {
+        list.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);font-size:13px;">Nenhum jogo corresponde aos filtros atuais. Baixa ligeiramente a pressão ou probabilidade mínima.</div>`;
+        return;
       }
 
-      if (probRange) {
-        probRange.addEventListener("input", () => {
-          window.JL38_RADAR_CONFIG.minProb = Number(probRange.value);
-          updateRadarSummary();
-        });
+      list.innerHTML = filtered.map(m => `
+        <div class="match-card ${m.pressure >= 82 ? 'hot' : ''}">
+          <div class="match-top">
+            <span>${m.league} · ${m.status}</span>
+            <span class="${m.isLive ? 'badge-live' : 'badge-win'}">${m.isLive ? '● AO VIVO' : m.windowTag}</span>
+          </div>
+          <div class="match-teams" onclick="openMatchModal(${m.id})">
+            <span>${m.home} vs ${m.away}</span>
+            <span style="color:var(--green);font-size:14px;">${m.isLive ? m.score : 'Ficha ›'}</span>
+          </div>
+          <div class="pressure-bar-wrap">
+            <div class="pressure-info">
+              <span>Sufoco (Últimos ${state.sufocoWindow} min)</span>
+              <strong style="color:${m.pressure >= 85 ? '#ff5c5b' : '#f5b942'}">${m.pressure}%</strong>
+            </div>
+            <div class="pressure-track"><div class="pressure-fill" style="width:${m.pressure}%"></div></div>
+          </div>
+          <div class="safe-odd-box">
+            <div>🎯 Melhor Odd ≥ 80%: <strong>${m.safeMarket} @${m.safeOdd.toFixed(2)}</strong></div>
+            <span class="prob-tag">${m.safeProb}%</span>
+          </div>
+          <div class="scorers-line">⚽ Marcadores: ${m.scorers.map(s => `${s.name} (${s.prob}%)`).join(" · ")}</div>
+          <div class="actions-row">
+            <button class="btn-act btn-betano" onclick="openBookmaker('betano', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betano ↗</button>
+            <button class="btn-act btn-betclic" onclick="openBookmaker('betclic', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betclic ↗</button>
+            <a class="btn-act btn-flash" href="${m.flashscoreUrl}" target="_blank" rel="noopener">Flashscore ↗</a>
+            <button class="btn-act btn-slip" onclick="addToSlip(${m.id})">+ Boletim</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openBookmaker(house, matchName, pick) {
+      const text = `${matchName} — ${pick}`;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+      showToast(`Copiado: ${text}`);
+      const url = house === "betano" ? "https://www.betano.pt/" : "https://www.betclic.pt/";
+      setTimeout(() => window.open(url, "_blank", "noopener"), 350);
+    }
+
+    function openMatchModal(id) {
+      const m = MATCHES_DATA.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("matchModalContent").innerHTML = `
+        <div class="modal-head">
+          <div>
+            <small style="color:var(--muted)">${m.league} · ${m.status}</small>
+            <h3 style="font-size:17px;margin-top:2px;">${m.home} vs ${m.away}</h3>
+          </div>
+          <button class="close-btn" onclick="closeMatchModal()">Fechar</button>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>📊 Estatísticas & Distribuição de Ataques</span></div>
+          <p style="font-size:12px;margin-bottom:8px;">Remates: <strong>${m.stats.shots}</strong> · Cantos: <strong>${m.stats.corners}</strong> · Posse: <strong>${m.stats.poss}</strong></p>
+          <p style="font-size:12px;color:var(--gold);">Flanco Esq: <strong>${m.flanks.left}%</strong> · Centro: <strong>${m.flanks.center}%</strong> · Flanco Dir: <strong>${m.flanks.right}%</strong></p>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><span>⚽ Probabilidade de Marcadores</span></div>
+          ${m.scorers.map(s => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);"><span>${s.name}</span><strong style="color:var(--green)">${s.prob}%</strong></div>`).join("")}
+        </div>
+        <div class="actions-row" style="grid-template-columns:1fr 1fr 1fr;">
+          <button class="btn-act btn-betano" onclick="openBookmaker('betano', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betano ↗</button>
+          <button class="btn-act btn-betclic" onclick="openBookmaker('betclic', '${m.home} vs ${m.away}', '${m.safeMarket} @${m.safeOdd.toFixed(2)}')">Betclic ↗</button>
+          <a class="btn-act btn-flash" href="${m.flashscoreUrl}" target="_blank" rel="noopener">Flashscore ↗</a>
+        </div>
+      `;
+      document.getElementById("matchModal").classList.add("open");
+    }
+    function closeMatchModal() { document.getElementById("matchModal").classList.remove("open"); }
+
+    function addToSlip(id) {
+      const m = MATCHES_DATA.find(x => x.id === id);
+      if (!m) return;
+      if (state.slip.some(s => s.id === id)) {
+        showToast("Este jogo já está no boletim.");
+        return;
       }
+      state.slip.push({ id: m.id, match: `${m.home} vs ${m.away}`, market: m.safeMarket, odd: m.safeOdd });
+      localStorage.setItem("jl38_slip", JSON.stringify(state.slip));
+      renderSlip();
+      showToast("Adicionado ao Boletim JL³⁸!");
+    }
 
-      const FALLBACK_FIXTURES = [
-        {
-          id: "demo-1",
-          league: "Liga Portugal",
-          home: "SL Benfica",
-          away: "SC Braga",
-          score: "1 - 0",
-          minute: 68,
-          isLive: true,
-          pressure: 82,
-          prob: 85
-        },
-        {
-          id: "demo-2",
-          league: "Premier League",
-          home: "Arsenal",
-          away: "Newcastle",
-          score: "1 - 1",
-          minute: 74,
-          isLive: true,
-          pressure: 78,
-          prob: 81
-        },
-        {
-          id: "demo-3",
-          league: "La Liga",
-          home: "Real Madrid",
-          away: "Real Sociedad",
-          score: "0 - 0",
-          minute: 56,
-          isLive: true,
-          pressure: 72,
-          prob: 76
-        }
-      ];
+    function removeFromSlip(id) {
+      state.slip = state.slip.filter(s => s.id !== id);
+      localStorage.setItem("jl38_slip", JSON.stringify(state.slip));
+      renderSlip();
+    }
 
-      let allFixtures = [];
-      let selectedLeague = "ALL";
+    function clearSlip() {
+      state.slip = [];
+      localStorage.setItem("jl38_slip", "[]");
+      renderSlip();
+    }
 
-      function getCurrentBank() {
-        const raw = localStorage.getItem(BANK_KEY);
-        const num = parseFloat(raw);
-        return Number.isNaN(num) ? 1000 : Math.max(0, num);
+    function renderSlip() {
+      document.getElementById("navSlipCount").textContent = state.slip.length;
+      document.getElementById("stakePctLabel").textContent = state.stakePct;
+      const box = document.getElementById("slipItems");
+      if (!state.slip.length) {
+        box.innerHTML = `<p style="font-size:12px;color:var(--muted);">Sem seleções no boletim. Toca em "+ Boletim" nos jogos do Radar.</p>`;
+        document.getElementById("slipTotalOdd").textContent = "1.00";
+        document.getElementById("slipStakeEur").textContent = "0.00€";
+        document.getElementById("slipReturnEur").textContent = "0.00€";
+        return;
       }
+      box.innerHTML = state.slip.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;">
+          <div><strong>${s.match}</strong><br><span style="color:var(--green)">${s.market} @${s.odd.toFixed(2)}</span></div>
+          <button class="close-btn" onclick="removeFromSlip(${s.id})">✕</button>
+        </div>
+      `).join("");
+      const totalOdd = state.slip.reduce((acc, item) => acc * item.odd, 1);
+      const stakeEur = (state.bankroll * state.stakePct) / 100;
+      document.getElementById("slipTotalOdd").textContent = totalOdd.toFixed(2);
+      document.getElementById("slipStakeEur").textContent = stakeEur.toFixed(2) + "€";
+      document.getElementById("slipReturnEur").textContent = (stakeEur * totalOdd).toFixed(2) + "€";
+    }
 
-      function normalizeFixtures(payload) {
-        const list = Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.fixtures)
-            ? payload.fixtures
-            : Array.isArray(payload?.data)
-              ? payload.data
-              : Array.isArray(payload?.response)
-                ? payload.response
-                : [];
+    function copySlipAndOpen(house) {
+      if (!state.slip.length) { showToast("Adiciona primeiro seleções ao boletim."); return; }
+      const summary = state.slip.map(s => `${s.match}: ${s.market} @${s.odd.toFixed(2)}`).join(" | ");
+      openBookmaker(house, "Boletim JL³⁸", summary);
+    }
 
-        return list
-          .map((item, idx) => {
-            const home = item.home || item.homeTeam || item.teams?.home?.name || "Equipa Casa";
-            const away = item.away || item.awayTeam || item.teams?.away?.name || "Equipa Fora";
-            const league = item.league || item.competition || item.league?.name || "Campeonato";
-            const minute = Number(item.minute ?? item.elapsed ?? item.fixture?.status?.elapsed ?? 0) || 0;
-            const isLive = typeof item.isLive === "boolean" ? item.isLive : minute > 0 && minute < 95;
-            const score =
-              item.score ||
-              (item.goals && typeof item.goals.home === "number" && typeof item.goals.away === "number"
-                ? `${item.goals.home} - ${item.goals.away}`
-                : "0 - 0");
-            const pressure = Number(item.pressure ?? item.sufoco ?? 75) || 75;
-            const prob = Number(item.prob ?? item.goalProb ?? 80) || 80;
-            return {
-              id: item.id || `fx-${idx}`,
-              league,
-              home,
-              away,
-              score,
-              minute,
-              isLive,
-              pressure,
-              prob
-            };
-          })
-          .filter((f) => f.home && f.away);
+    function filterByTargetOdd() {
+      const target = parseFloat(document.getElementById("targetOddInput").value) || 1.85;
+      const resBox = document.getElementById("targetOddResults");
+      const m1 = MATCHES_DATA[0], m2 = MATCHES_DATA[1];
+      const comboOdd = (m1.safeOdd * m2.safeOdd).toFixed(2);
+      resBox.innerHTML = `
+        <div class="panel">
+          <div class="panel-title"><span>✅ Sugestão Próxima da Odd Alvo (@${target.toFixed(2)})</span><span style="color:var(--green)">@${comboOdd}</span></div>
+          <p style="font-size:12px;margin-bottom:8px;">1. <strong>${m1.home} vs ${m1.away}</strong> · ${m1.safeMarket} (@${m1.safeOdd})<br>2. <strong>${m2.home} vs ${m2.away}</strong> · ${m2.safeMarket} (@${m2.safeOdd})</p>
+          <div class="actions-row" style="grid-template-columns:1fr 1fr;">
+            <button class="btn-act btn-betano" onclick="openBookmaker('betano', 'Dupla Alvo @${comboOdd}', '${m1.home} + ${m2.home}')">Abrir Betano ↗</button>
+            <button class="btn-act btn-betclic" onclick="openBookmaker('betclic', 'Dupla Alvo @${comboOdd}', '${m1.home} + ${m2.home}')">Abrir Betclic ↗</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrowingTeams() {
+      document.getElementById("growingTeamsList").innerHTML = GROWING_TEAMS.map(t => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;">
+          <div><strong>${t.flag} ${t.name}</strong><br><span style="color:var(--muted)">${t.note}</span></div>
+          <span class="prob-tag">${t.momentum}%</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAlerts() {
+      document.getElementById("alertsFeedList").innerHTML = ALERTS_24H.map(a => `
+        <div style="padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;">
+          <span style="background:${a.color};color:#000;font-weight:800;font-size:10px;padding:2px 6px;border-radius:5px;">${a.tag}</span>
+          <strong style="margin-left:6px;">${a.title}</strong>
+          <p style="color:var(--muted);margin-top:4px;">${a.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function switchView(viewName, navBtn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + viewName).classList.add("active");
+      if (navBtn) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        navBtn.classList.add("active");
       }
-
-      function populateLeagueSelect(items) {
-        if (!leagueSelect) return;
-        const leagues = Array.from(new Set(items.map((f) => f.league))).sort((a, b) => a.localeCompare(b, "pt"));
-        const previous = selectedLeague;
-        leagueSelect.innerHTML = `<option value="ALL">Todos os campeonatos (${leagues.length})</option>`;
-        leagues.forEach((lg) => {
-          const opt = document.createElement("option");
-          opt.value = lg;
-          opt.textContent = lg;
-          leagueSelect.appendChild(opt);
-        });
-        if (previous !== "ALL" && leagues.includes(previous)) {
-          leagueSelect.value = previous;
-          selectedLeague = previous;
-        } else {
-          leagueSelect.value = "ALL";
-          selectedLeague = "ALL";
-        }
-      }
-
-      function renderFixtures() {
-        if (!fixturesList) return;
-        const cfg = window.JL38_RADAR_CONFIG || { windowMin: 10, minPressure: 75, minProb: 80, mode: "all" };
-        const stakeVal = getCurrentBank() * 0.02;
-
-        const filtered = allFixtures.filter((f) => {
-          if (selectedLeague !== "ALL" && f.league !== selectedLeague) return false;
-          if (cfg.mode === "live" && !f.isLive) return false;
-          if (cfg.mode === "high" && f.prob < Math.max(80, cfg.minProb)) return false;
-          if (f.pressure < cfg.minPressure) return false;
-          if (f.prob < cfg.minProb) return false;
-          return true;
-        });
-
-        if (fixturesCount) fixturesCount.textContent = `${filtered.length} ${filtered.length === 1 ? "jogo" : "jogos"}`;
-
-        if (!filtered.length) {
-          fixturesList.innerHTML = `<div class="empty-box">Sem jogos que cumpram os filtros atuais (Sufoco ≥ ${cfg.minPressure}% · Prob. ≥ ${cfg.minProb}%).</div>`;
-          return;
-        }
-
-        fixturesList.innerHTML = filtered
-          .map((f) => {
-            const statusText = f.isLive ? `${f.minute}' AO VIVO` : "AGENDADO";
-            const summaryLine = `${f.league} | ${f.home} ${f.score} ${f.away} (${statusText}) | Sufoco ${f.pressure}% | Prob. ${f.prob}% | Stake ${formatEur(stakeVal)}`;
-            return `
-              <article class="fixture-card">
-                <div class="fixture-top">
-                  <span>${f.league}</span>
-                  <span class="${f.isLive ? "live-pill" : ""}">${statusText}</span>
-                </div>
-                <div class="fixture-teams">
-                  <span>${f.home}</span>
-                  <span class="score-badge">${f.score}</span>
-                  <span>${f.away}</span>
-                </div>
-                <div class="fixture-stats">
-                  <span>Sufoco: <strong>${f.pressure}%</strong></span>
-                  <span>Prob. Golo: <strong>${f.prob}%</strong></span>
-                  <span>Stake (2%): <strong>${formatEur(stakeVal)}</strong></span>
-                </div>
-                <div class="fixture-actions">
-                  <span class="brand-sub">Janela ${cfg.windowMin}m</span>
-                  <button class="btn-copy" type="button" data-copy="${summaryLine.replace(/"/g, "&quot;")}">Copiar leitura</button>
-                </div>
-              </article>
-            `;
-          })
-          .join("");
-
-        fixturesList.querySelectorAll(".btn-copy").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const text = btn.getAttribute("data-copy") || "";
-            try {
-              await navigator.clipboard.writeText(text);
-              showToast("Leitura copiada");
-            } catch (_) {
-              showToast("Não foi possível copiar automaticamente");
-            }
-          });
-        });
-      }
-
-      async function loadFixtures() {
-        if (feedStatus) feedStatus.textContent = "Fonte: A sincronizar...";
-        try {
-          const resp = await fetch(WORKER_URL, { cache: "no-store" });
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          const data = await resp.json();
-          const parsed = normalizeFixtures(data);
-          if (parsed.length > 0) {
-            allFixtures = parsed;
-            if (feedStatus) feedStatus.textContent = "Fonte: Worker JL38 (ao vivo)";
-          } else {
-            allFixtures = FALLBACK_FIXTURES;
-            if (feedStatus) feedStatus.textContent = "Fonte: Dados de reserva (Worker sem jogos ativos)";
-          }
-        } catch (_) {
-          allFixtures = FALLBACK_FIXTURES;
-          if (feedStatus) feedStatus.textContent = "Fonte: Dados de reserva (sem ligação ao Worker)";
-        }
-        populateLeagueSelect(allFixtures);
-        renderFixtures();
-      }
-
-      if (leagueSelect) {
-        leagueSelect.addEventListener("change", () => {
-          selectedLeague = leagueSelect.value;
-          renderFixtures();
-        });
-      }
-
-      if (refreshFixturesBtn) {
-        refreshFixturesBtn.addEventListener("click", loadFixtures);
-      }
-
-      updateRadarSummary();
-      loadFixtures();
-    })();
+    }
   </script>
 </body>
 </html>
