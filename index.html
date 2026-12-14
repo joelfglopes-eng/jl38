@@ -22,7 +22,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 16px 14px 110px;
+      padding: 16px 14px 100px;
       min-height: 100vh;
     }
     .app-wrap { max-width: 760px; margin: 0 auto; }
@@ -34,28 +34,19 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 14px;
       margin-bottom: 14px;
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img {
-      width: 58px;
-      height: 58px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--red);
     }
-    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; }
     .brand-sub { font-size: 12px; color: var(--muted); }
-    .bank-box {
-      text-align: right;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-    }
-    .bank-name { font-size: 12px; font-weight: 700; }
-    .bank-val { font-size: 13px; color: var(--green); font-weight: 700; }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -67,119 +58,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .chip.active { border-color: var(--green); color: var(--green); background: rgba(22, 199, 132, 0.08); }
-    .metric-row { margin-bottom: 12px; }
-    .metric-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      margin-bottom: 6px;
-    }
-    .metric-val { color: var(--green); font-weight: 700; }
-    input[type="range"] { width: 100%; accent-color: var(--green); }
-    .match-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .match-top {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .live-badge {
-      color: var(--red);
-      font-weight: 800;
-    }
-    .match-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .match-teams { font-size: 17px; font-weight: 800; }
-    .match-score {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--gold);
-      white-space: nowrap;
-    }
-    .bar-wrap {
-      height: 8px;
-      background: var(--card-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 6px 0 10px;
-    }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); }
-    .stats-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
       margin-bottom: 10px;
-    }
-    .pick-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
       font-size: 13px;
-    }
-    .btn-copy {
-      background: var(--red);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
       font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--green);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 13px;
-      z-index: 9998;
-      display: none;
     }
     #pinLockScreen {
       position: fixed;
@@ -202,8 +83,8 @@
       text-align: center;
     }
     .pin-logo {
-      width: 112px;
-      height: 112px;
+      width: 116px;
+      height: 116px;
       border-radius: 50%;
       object-fit: cover;
       margin: 0 auto 14px;
@@ -265,6 +146,20 @@
       font-size: 13px;
       cursor: pointer;
     }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      z-index: 9998;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -289,62 +184,15 @@
         <img src="logo.jpg" alt="1904 RADAR" onerror="this.style.display='none'" />
         <div>
           <div class="brand-title">1904 RADAR</div>
-          <div class="brand-sub">JL38 · VERSÃO 2.0</div>
+          <div class="brand-sub">JL38 · APRESENTAÇÃO & SEGURANÇA</div>
         </div>
-      </div>
-      <div class="bank-box">
-        <div class="bank-name" id="profileName">Joel Lopes</div>
-        <div class="bank-val" id="bankValue">Banca: 1240.00€</div>
       </div>
     </header>
-
-    <section class="panel">
-      <div class="panel-head">
-        <span>CONFIGURAÇÃO DO RADAR & SUFOCO</span>
-        <span class="metric-val" id="windowLabel">ÚLTIMOS 10 MIN</span>
-      </div>
-      <div class="filters-row" id="windowChips">
-        <button class="chip" data-win="5" type="button">Últimos 5m</button>
-        <button class="chip active" data-win="10" type="button">Últimos 10m</button>
-        <button class="chip" data-win="15" type="button">Últimos 15m</button>
-        <button class="chip" data-win="20" type="button">Últimos 20m</button>
-      </div>
-      <div class="metric-row">
-        <div class="metric-top">
-          <span>Pressão Mínima (Sufoco)</span>
-          <span class="metric-val" id="pressureVal">75%</span>
-        </div>
-        <input id="pressureRange" type="range" min="50" max="95" value="75" />
-      </div>
-      <div class="metric-row">
-        <div class="metric-top">
-          <span>Probabilidade Mínima de Golo</span>
-          <span class="metric-val" id="probVal">80%</span>
-        </div>
-        <input id="probRange" type="range" min="50" max="95" value="80" />
-      </div>
-      <div class="filters-row" id="modeChips">
-        <button class="chip active" data-mode="all" type="button">Todos os jogos</button>
-        <button class="chip" data-mode="live" type="button">Ao Vivo</button>
-        <button class="chip" data-mode="high" type="button">Prob. ≥ 80%</button>
-      </div>
-      <div class="panel-head" style="margin-top:8px;margin-bottom:8px;">
-        <span>CAMPEONATOS</span>
-        <span class="metric-val" id="activeLeagueLabel">TODAS</span>
-      </div>
-      <div class="filters-row" style="margin-bottom:0;" id="leagueChips"></div>
-    </section>
-
-    <div class="panel-head" style="padding:0 4px;">
-      <span>JOGOS EM MONITORIZAÇÃO</span>
-      <span class="metric-val" id="matchesCount">0 JOGOS</span>
-    </div>
-    <div id="matchesList"></div>
 
     <section class="panel" id="jl38PinSettings">
       <div class="panel-head">
         <span>DEFINIÇÕES DE PIN (ACESSO PRIVADO)</span>
-        <span class="brand-sub">Local</span>
+        <span style="color:var(--green);">ATIVO</span>
       </div>
       <div class="brand-sub" style="margin-bottom:12px;">Altera o código de 4 dígitos guardado neste dispositivo ou bloqueia o ecrã agora.</div>
       <div class="settings-row">
@@ -359,295 +207,11 @@
   <div class="toast" id="toastBox"></div>
 
   <script>
-    const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev";
-    const DEFAULT_PIN = "1904";
-    const PIN_CODE_KEY = "jl38_custom_pin_v1";
-    const UNLOCK_KEY = "jl38_pin_unlocked_v1";
+    (function () {
+      const DEFAULT_PIN = "1904";
+      const PIN_CODE_KEY = "jl38_custom_pin_v1";
+      const UNLOCK_KEY = "jl38_pin_unlocked_v1";
 
-    const DEFAULT_LEAGUES = [
-      "Todas",
-      "Primeira Liga",
-      "Segunda Liga",
-      "Premier League",
-      "Championship",
-      "La Liga",
-      "La Liga 2",
-      "Serie A",
-      "Serie B",
-      "Bundesliga",
-      "2. Bundesliga",
-      "Ligue 1",
-      "Ligue 2",
-      "Eredivisie"
-    ];
-
-    window.MATCHES_DATA = [
-      {
-        id: 1,
-        league: "Primeira Liga",
-        status: "20:15 · Pré-Live",
-        isLive: false,
-        home: "Benfica",
-        away: "SC Braga",
-        score: "0 - 0",
-        pressure: 84,
-        goalProb: 89,
-        safeMarket: "Benfica ou Empate + +0.5 Golos",
-        safeOdd: "1.32",
-        stats: "Remates: 14-6 · Cantos: 7-3"
-      },
-      {
-        id: 2,
-        league: "Premier League",
-        status: "68' · AO VIVO",
-        isLive: true,
-        home: "Arsenal",
-        away: "Newcastle",
-        score: "1 - 0",
-        pressure: 88,
-        goalProb: 86,
-        safeMarket: "+0.5 Golos FT",
-        safeOdd: "1.28",
-        stats: "Remates: 17-5 · Cantos: 9-2"
-      },
-      {
-        id: 3,
-        league: "La Liga",
-        status: "54' · AO VIVO",
-        isLive: true,
-        home: "Atlético Madrid",
-        away: "Real Sociedad",
-        score: "0 - 0",
-        pressure: 79,
-        goalProb: 82,
-        safeMarket: "Casa +0.5 Golos",
-        safeOdd: "1.36",
-        stats: "Remates: 11-4 · Cantos: 6-2"
-      },
-      {
-        id: 4,
-        league: "Serie A",
-        status: "73' · AO VIVO",
-        isLive: true,
-        home: "Inter",
-        away: "Atalanta",
-        score: "1 - 1",
-        pressure: 85,
-        goalProb: 84,
-        safeMarket: "+2.5 Golos FT",
-        safeOdd: "1.45",
-        stats: "Remates: 15-9 · Cantos: 8-5"
-      },
-      {
-        id: 5,
-        league: "Bundesliga",
-        status: "19:30 · Pré-Live",
-        isLive: false,
-        home: "Bayern München",
-        away: "RB Leipzig",
-        score: "0 - 0",
-        pressure: 82,
-        goalProb: 87,
-        safeMarket: "Casa vence + +1.5 Golos",
-        safeOdd: "1.38",
-        stats: "Tendência ofensiva elevada"
-      }
-    ];
-
-    let state = {
-      windowMin: 10,
-      minPressure: 75,
-      minProb: 80,
-      mode: "all",
-      league: "Todas"
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById("toastBox");
-      if (!el) return;
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
-    }
-
-    function renderLeagues() {
-      const wrap = document.getElementById("leagueChips");
-      const labelEl = document.getElementById("activeLeagueLabel");
-      if (!wrap) return;
-
-      const dynamicLeagues = Array.from(new Set([
-        ...DEFAULT_LEAGUES,
-        ...MATCHES_DATA.map((m) => m.league).filter(Boolean)
-      ]));
-
-      if (labelEl) labelEl.textContent = state.league.toUpperCase();
-
-      wrap.innerHTML = dynamicLeagues.map((lg) => {
-        const active = state.league === lg ? "active" : "";
-        const safeAttr = String(lg).replace(/"/g, "&quot;");
-        return `<button class="chip ${active}" data-league="${safeAttr}" type="button">${lg}</button>`;
-      }).join("");
-
-      wrap.querySelectorAll(".chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.league = btn.dataset.league || "Todas";
-          renderLeagues();
-          renderMatches();
-        });
-      });
-    }
-
-    function renderMatches() {
-      const listEl = document.getElementById("matchesList");
-      const countEl = document.getElementById("matchesCount");
-      if (!listEl) return;
-
-      const filtered = MATCHES_DATA.filter((m) => {
-        if (m.pressure < state.minPressure) return false;
-        if (m.goalProb < state.minProb) return false;
-        if (state.mode === "live" && !m.isLive) return false;
-        if (state.mode === "high" && m.goalProb < 80) return false;
-        if (state.league !== "Todas" && m.league !== state.league) return false;
-        return true;
-      });
-
-      if (countEl) countEl.textContent = `${filtered.length} JOGOS`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="match-card"><div class="brand-sub">Nenhum jogo encontrado para o filtro atual (${state.league} · ${state.minPressure}% sufoco / ${state.minProb}% prob.).</div></div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((m) => {
-        const statusClass = m.isLive ? "live-badge" : "";
-        const scoreText = m.score || "0 - 0";
-        const statsText = typeof m.stats === "string" ? m.stats : "Monitorização ativa";
-        return `
-          <article class="match-card">
-            <div class="match-top">
-              <span>${m.league} · <span class="${statusClass}">${m.status}</span></span>
-              <span class="metric-val">Prob. ${m.goalProb}%</span>
-            </div>
-            <div class="match-header">
-              <div class="match-teams">${m.home} vs ${m.away}</div>
-              <div class="match-score">${scoreText}</div>
-            </div>
-            <div class="match-top">
-              <span>Sufoco (Últimos ${state.windowMin} min)</span>
-              <span class="metric-val">${m.pressure}%</span>
-            </div>
-            <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100, m.pressure)}%;"></div></div>
-            <div class="stats-strip"><span>${statsText}</span></div>
-            <div class="pick-box">
-              <div>
-                <div style="font-weight:700;">${m.safeMarket}</div>
-                <div class="brand-sub">Odd referência: @${m.safeOdd}</div>
-              </div>
-              <button class="btn-copy" type="button" onclick="copyPick('${m.home} vs ${m.away} — ${m.safeMarket} @${m.safeOdd}')">Copiar</button>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function copyPick(text) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      showToast(`Copiado: ${text}`);
-    }
-
-    function bindControls() {
-      document.querySelectorAll("#windowChips .chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#windowChips .chip").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          state.windowMin = Number(btn.dataset.win) || 10;
-          document.getElementById("windowLabel").textContent = `ÚLTIMOS ${state.windowMin} MIN`;
-          renderMatches();
-        });
-      });
-
-      document.querySelectorAll("#modeChips .chip").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#modeChips .chip").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          state.mode = btn.dataset.mode || "all";
-          renderMatches();
-        });
-      });
-
-      const pRange = document.getElementById("pressureRange");
-      const gRange = document.getElementById("probRange");
-
-      if (pRange) {
-        pRange.addEventListener("input", () => {
-          state.minPressure = Number(pRange.value);
-          document.getElementById("pressureVal").textContent = `${state.minPressure}%`;
-          renderMatches();
-        });
-      }
-
-      if (gRange) {
-        gRange.addEventListener("input", () => {
-          state.minProb = Number(gRange.value);
-          document.getElementById("probVal").textContent = `${state.minProb}%`;
-          renderMatches();
-        });
-      }
-    }
-
-    async function syncWorkerData() {
-      if (!WORKER_URL) return;
-      try {
-        const res = await fetch(`${WORKER_URL}/fixtures`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : (data.response || data.matches || []);
-
-        if (list.length > 0) {
-          MATCHES_DATA.length = 0;
-          list.forEach((item, idx) => {
-            const statusShort = item.fixture?.status?.short || item.statusShort || "";
-            const isLive = ["1H", "2H", "HT", "ET", "LIVE"].includes(statusShort);
-            const homeName = item.teams?.home?.name || item.home || "Equipa Casa";
-            const awayName = item.teams?.away?.name || item.away || "Equipa Fora";
-            const leagueName = item.league?.name || item.league || "Primeira Liga";
-            const elapsed = item.fixture?.status?.elapsed
-              ? `${item.fixture.status.elapsed}' · AO VIVO`
-              : (item.time || "Hoje");
-            const pressureCalc = Number(item.pressure) || 80;
-            const probCalc = Number(item.safeProb) || Math.min(94, pressureCalc + 3);
-            const scoreStr = isLive
-              ? `${item.goals?.home ?? 0} - ${item.goals?.away ?? 0}`
-              : (item.score || "0 - 0");
-
-            MATCHES_DATA.push({
-              id: item.fixture?.id || (idx + 100),
-              league: leagueName,
-              status: elapsed,
-              isLive: isLive,
-              home: homeName,
-              away: awayName,
-              score: scoreStr,
-              pressure: pressureCalc,
-              goalProb: probCalc,
-              safeMarket: item.safeMarket || "+0.5 Golos / Dupla Hipótese",
-              safeOdd: item.safeOdd || "1.32",
-              stats: typeof item.stats === "string" ? item.stats : "Dados sincronizados via Worker"
-            });
-          });
-          renderLeagues();
-          renderMatches();
-          showToast(`Worker sincronizado: ${MATCHES_DATA.length} jogos`);
-        }
-      } catch (e) {
-        console.log("A manter dados locais de reserva:", e.message);
-      }
-    }
-
-    (function initPinAndApp() {
       const lockEl = document.getElementById("pinLockScreen");
       const inputEl = document.getElementById("pinInput");
       const rememberEl = document.getElementById("pinRemember");
@@ -657,10 +221,15 @@
       const saveNewPinBtn = document.getElementById("saveNewPinBtn");
       const lockNowBtn = document.getElementById("lockNowBtn");
       const pinSettingsMsg = document.getElementById("pinSettingsMsg");
+      const toastEl = document.getElementById("toastBox");
 
-      bindControls();
-      renderLeagues();
-      renderMatches();
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.style.display = "block";
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 2200);
+      }
 
       function getActivePin() {
         return localStorage.getItem(PIN_CODE_KEY) || DEFAULT_PIN;
@@ -676,7 +245,6 @@
       function unlockApp(saveDevice) {
         if (saveDevice) localStorage.setItem(UNLOCK_KEY, "1");
         if (lockEl) lockEl.style.display = "none";
-        syncWorkerData();
       }
 
       if (localStorage.getItem(UNLOCK_KEY) === "1") {
@@ -715,14 +283,13 @@
           newPinInput.value = "";
           pinSettingsMsg.style.color = "#16c784";
           pinSettingsMsg.textContent = "Novo PIN guardado neste dispositivo.";
+          showToast("PIN atualizado");
         });
       }
 
       if (lockNowBtn) {
         lockNowBtn.addEventListener("click", showLockScreen);
       }
-
-      setInterval(syncWorkerData, 60000);
     })();
   </script>
 </body>
