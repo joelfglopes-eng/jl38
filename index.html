@@ -1,165 +1,598 @@
-<div id="pinLockScreen" style="position:fixed;inset:0;z-index:9999;background:#080c0b;color:#f3f6f5;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;">
-  <div style="width:100%;max-width:340px;background:#101715;border:1px solid #22302b;border-radius:16px;padding:24px;text-align:center;">
-    <img src="logo.jpg" alt="1904 RADAR" style="width:68px;height:68px;border-radius:50%;object-fit:cover;margin:0 auto 12px;display:block;border:2px solid #e62e2d;" onerror="this.style.display='none'" />
-    <div style="font-size:18px;font-weight:700;letter-spacing:0.5px;">1904 RADAR · JL38</div>
-    <div style="font-size:13px;color:#9fb0aa;margin:6px 0 18px;">Acesso privado — introduz o PIN</div>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid #2b3d37;background:#080c0b;color:#fff;font-size:18px;text-align:center;letter-spacing:8px;margin-bottom:12px;" />
-    <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#c2d0cb;margin-bottom:16px;cursor:pointer;">
-      <input id="pinRemember" type="checkbox" checked />
-      Lembrar neste dispositivo
-    </label>
-    <button id="pinUnlockBtn" type="button" style="width:100%;padding:12px;border:none;border-radius:10px;background:#e62e2d;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">Desbloquear</button>
-    <div id="pinError" style="color:#ff6b6b;font-size:12px;margin-top:10px;min-height:16px;"></div>
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080c0b" />
+  <title>1904 RADAR · JL38</title>
+  <style>
+    :root {
+      --bg: #080c0b;
+      --card: #101715;
+      --card-2: #151e1b;
+      --border: #22302b;
+      --red: #e62e2d;
+      --green: #16c784;
+      --gold: #f5b942;
+      --text: #f3f6f5;
+      --muted: #9fb0aa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 16px 14px 110px;
+      min-height: 100vh;
+    }
+    .app-wrap { max-width: 720px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--red);
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .bank-box {
+      text-align: right;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .bank-name { font-size: 12px; font-weight: 700; }
+    .bank-val { font-size: 13px; color: var(--green); font-weight: 700; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { border-color: var(--green); color: var(--green); }
+    .metric-row { margin-bottom: 12px; }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .metric-val { color: var(--green); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--green); }
+    .match-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .match-teams { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .bar-wrap {
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0 10px;
+    }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); }
+    .pick-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .btn-copy {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      z-index: 9998;
+      display: none;
+    }
+    #pinLockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #080c0b;
+      color: #f3f6f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .pin-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+    }
+    .pin-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 14px;
+      display: block;
+      border: 3px solid var(--red);
+    }
+    .pin-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #fff;
+      font-size: 19px;
+      text-align: center;
+      letter-spacing: 8px;
+      margin-bottom: 12px;
+    }
+    .pin-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .pin-err { color: #ff6b6b; font-size: 12px; margin-top: 10px; min-height: 16px; }
+    .settings-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .settings-input {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #fff;
+      font-size: 14px;
+    }
+    .btn-save {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--green);
+      color: #080c0b;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-lock {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="pinLockScreen">
+    <div class="pin-box">
+      <img src="logo.jpg" alt="1904 RADAR" class="pin-logo" onerror="this.style.display='none'" />
+      <div class="brand-title">1904 RADAR · JL38</div>
+      <div class="brand-sub" style="margin:6px 0 18px;">Acesso privado — introduz o PIN</div>
+      <input id="pinInput" class="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 dígitos)" />
+      <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:#c2d0cb;margin-bottom:16px;cursor:pointer;">
+        <input id="pinRemember" type="checkbox" checked />
+        Lembrar neste dispositivo
+      </label>
+      <button id="pinUnlockBtn" class="pin-btn" type="button">Desbloquear</button>
+      <div id="pinError" class="pin-err"></div>
+    </div>
   </div>
-</div>
 
-<section id="jl38PinSettings" style="max-width:680px;margin:24px auto 90px;padding:16px;background:#101715;border:1px solid #22302b;border-radius:14px;color:#f3f6f5;font-family:system-ui,sans-serif;">
-  <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Definições de PIN (Acesso Privado)</div>
-  <div style="font-size:12px;color:#9fb0aa;margin-bottom:12px;">Altera o código de 4 dígitos guardado neste dispositivo ou bloqueia o ecrã agora.</div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-    <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN (4 dígitos)" style="flex:1;min-width:140px;padding:10px 12px;border-radius:8px;border:1px solid #2b3d37;background:#080c0b;color:#fff;font-size:14px;" />
-    <button id="saveNewPinBtn" type="button" style="padding:10px 14px;border:none;border-radius:8px;background:#16c784;color:#080c0b;font-weight:700;font-size:13px;cursor:pointer;">Guardar PIN</button>
-    <button id="lockNowBtn" type="button" style="padding:10px 14px;border:1px solid #2b3d37;border-radius:8px;background:#151e1b;color:#f3f6f5;font-weight:600;font-size:13px;cursor:pointer;">Bloquear agora</button>
+  <div class="app-wrap">
+    <header class="topbar">
+      <div class="brand">
+        <img src="logo.jpg" alt="1904 RADAR" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">1904 RADAR</div>
+          <div class="brand-sub">JL38 · VERSÃO 2.0</div>
+        </div>
+      </div>
+      <div class="bank-box">
+        <div class="bank-name" id="profileName">Joel Lopes</div>
+        <div class="bank-val" id="bankValue">Banca: 1240.00€</div>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <span>CONFIGURAÇÃO DO RADAR & SUFOCO</span>
+        <span class="metric-val" id="windowLabel">ÚLTIMOS 10 MIN</span>
+      </div>
+      <div class="filters-row" id="windowChips">
+        <button class="chip" data-win="5" type="button">Últimos 5m</button>
+        <button class="chip active" data-win="10" type="button">Últimos 10m</button>
+        <button class="chip" data-win="15" type="button">Últimos 15m</button>
+        <button class="chip" data-win="20" type="button">Últimos 20m</button>
+      </div>
+      <div class="metric-row">
+        <div class="metric-top">
+          <span>Pressão Mínima (Sufoco)</span>
+          <span class="metric-val" id="pressureVal">75%</span>
+        </div>
+        <input id="pressureRange" type="range" min="50" max="95" value="75" />
+      </div>
+      <div class="metric-row">
+        <div class="metric-top">
+          <span>Probabilidade Mínima de Golo</span>
+          <span class="metric-val" id="probVal">80%</span>
+        </div>
+        <input id="probRange" type="range" min="50" max="95" value="80" />
+      </div>
+      <div class="filters-row" style="margin-bottom:0;" id="modeChips">
+        <button class="chip active" data-mode="all" type="button">Todos os jogos</button>
+        <button class="chip" data-mode="live" type="button">Ao Vivo</button>
+        <button class="chip" data-mode="high" type="button">Prob. ≥ 80%</button>
+      </div>
+    </section>
+
+    <div class="panel-head" style="padding:0 4px;">
+      <span>JOGOS EM MONITORIZAÇÃO</span>
+      <span class="metric-val" id="matchesCount">0 JOGOS</span>
+    </div>
+    <div id="matchesList"></div>
+
+    <section class="panel" id="jl38PinSettings">
+      <div class="panel-head">
+        <span>DEFINIÇÕES DE PIN (ACESSO PRIVADO)</span>
+        <span class="brand-sub">Local</span>
+      </div>
+      <div class="brand-sub" style="margin-bottom:12px;">Altera o código de 4 dígitos guardado neste dispositivo ou bloqueia o ecrã agora.</div>
+      <div class="settings-row">
+        <input id="newPinInput" class="settings-input" type="password" inputmode="numeric" maxlength="4" placeholder="Novo PIN (4 dígitos)" />
+        <button id="saveNewPinBtn" class="btn-save" type="button">Guardar PIN</button>
+        <button id="lockNowBtn" class="btn-lock" type="button">Bloquear agora</button>
+      </div>
+      <div id="pinSettingsMsg" class="pin-err" style="color:var(--green);"></div>
+    </section>
   </div>
-  <div id="pinSettingsMsg" style="font-size:12px;color:#16c784;margin-top:8px;min-height:16px;"></div>
-</section>
 
-<script>
-(function () {
-  const DEFAULT_PIN = "1904";
-  const PIN_CODE_KEY = "jl38_custom_pin_v1";
-  const UNLOCK_KEY = "jl38_pin_unlocked_v1";
+  <div class="toast" id="toastBox"></div>
 
-  const lockEl = document.getElementById("pinLockScreen");
-  const inputEl = document.getElementById("pinInput");
-  const rememberEl = document.getElementById("pinRemember");
-  const btnEl = document.getElementById("pinUnlockBtn");
-  const errEl = document.getElementById("pinError");
+  <script>
+    const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev";
+    const DEFAULT_PIN = "1904";
+    const PIN_CODE_KEY = "jl38_custom_pin_v1";
+    const UNLOCK_KEY = "jl38_pin_unlocked_v1";
 
-  const newPinInput = document.getElementById("newPinInput");
-  const saveNewPinBtn = document.getElementById("saveNewPinBtn");
-  const lockNowBtn = document.getElementById("lockNowBtn");
-  const pinSettingsMsg = document.getElementById("pinSettingsMsg");
+    window.MATCHES_DATA = [
+      {
+        id: 1,
+        league: "Primeira Liga",
+        status: "20:15 · Pré-Live",
+        isLive: false,
+        home: "Benfica",
+        away: "SC Braga",
+        pressure: 84,
+        goalProb: 89,
+        safeMarket: "Benfica ou Empate + +0.5 Golos",
+        safeOdd: "1.32"
+      },
+      {
+        id: 2,
+        league: "Premier League",
+        status: "68' · AO VIVO",
+        isLive: true,
+        home: "Arsenal",
+        away: "Newcastle",
+        pressure: 88,
+        goalProb: 86,
+        safeMarket: "+0.5 Golos FT",
+        safeOdd: "1.28"
+      },
+      {
+        id: 3,
+        league: "La Liga",
+        status: "54' · AO VIVO",
+        isLive: true,
+        home: "Atlético Madrid",
+        away: "Real Sociedad",
+        pressure: 79,
+        goalProb: 82,
+        safeMarket: "Casa +0.5 Golos",
+        safeOdd: "1.36"
+      }
+    ];
 
-  function getActivePin() {
-    return localStorage.getItem(PIN_CODE_KEY) || DEFAULT_PIN;
-  }
+    let state = {
+      windowMin: 10,
+      minPressure: 75,
+      minProb: 80,
+      mode: "all"
+    };
 
-  function showLockScreen() {
-    localStorage.removeItem(UNLOCK_KEY);
-    if (inputEl) inputEl.value = "";
-    if (errEl) errEl.textContent = "";
-    if (lockEl) lockEl.style.display = "flex";
-  }
-
-  function unlockApp(saveDevice) {
-    if (saveDevice) {
-      localStorage.setItem(UNLOCK_KEY, "1");
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
     }
-    if (lockEl) lockEl.style.display = "none";
-    if (typeof syncWorkerData === "function") {
-      syncWorkerData();
-    }
-  }
 
-  if (localStorage.getItem(UNLOCK_KEY) === "1") {
-    unlockApp(false);
-  }
+    function renderMatches() {
+      const listEl = document.getElementById("matchesList");
+      const countEl = document.getElementById("matchesCount");
+      if (!listEl) return;
 
-  function tryUnlock() {
-    const val = (inputEl.value || "").trim();
-    if (val === getActivePin()) {
-      errEl.textContent = "";
-      unlockApp(rememberEl.checked);
-    } else {
-      errEl.textContent = "PIN incorreto. Tenta novamente.";
-      inputEl.value = "";
-      inputEl.focus();
-    }
-  }
+      const filtered = MATCHES_DATA.filter((m) => {
+        if (m.pressure < state.minPressure) return false;
+        if (m.goalProb < state.minProb) return false;
+        if (state.mode === "live" && !m.isLive) return false;
+        if (state.mode === "high" && m.goalProb < 80) return false;
+        return true;
+      });
 
-  if (btnEl) btnEl.addEventListener("click", tryUnlock);
-  if (inputEl) {
-    inputEl.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") tryUnlock();
-    });
-  }
+      if (countEl) countEl.textContent = `${filtered.length} JOGOS`;
 
-  if (saveNewPinBtn) {
-    saveNewPinBtn.addEventListener("click", function () {
-      const nextPin = (newPinInput.value || "").trim();
-      if (!/^\d{4}$/.test(nextPin)) {
-        pinSettingsMsg.style.color = "#ff6b6b";
-        pinSettingsMsg.textContent = "Introduz exatamente 4 números.";
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="match-card"><div class="brand-sub">Nenhum jogo cumpre os limites atuais (${state.minPressure}% sufoco / ${state.minProb}% prob.).</div></div>`;
         return;
       }
-      localStorage.setItem(PIN_CODE_KEY, nextPin);
-      localStorage.setItem(UNLOCK_KEY, "1");
-      newPinInput.value = "";
-      pinSettingsMsg.style.color = "#16c784";
-      pinSettingsMsg.textContent = "Novo PIN guardado neste dispositivo.";
-    });
-  }
 
-  if (lockNowBtn) {
-    lockNowBtn.addEventListener("click", function () {
-      showLockScreen();
-    });
-  }
-})();
+      listEl.innerHTML = filtered.map((m) => `
+        <article class="match-card">
+          <div class="match-top">
+            <span>${m.league} · ${m.status}</span>
+            <span class="metric-val">Prob. ${m.goalProb}%</span>
+          </div>
+          <div class="match-teams">${m.home} vs ${m.away}</div>
+          <div class="match-top">
+            <span>Sufoco (Últimos ${state.windowMin} min)</span>
+            <span class="metric-val">${m.pressure}%</span>
+          </div>
+          <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100, m.pressure)}%;"></div></div>
+          <div class="pick-box">
+            <div>
+              <div style="font-weight:700;">${m.safeMarket}</div>
+              <div class="brand-sub">Odd referência: @${m.safeOdd}</div>
+            </div>
+            <button class="btn-copy" type="button" onclick="copyPick('${m.home} vs ${m.away} — ${m.safeMarket} @${m.safeOdd}')">Copiar</button>
+          </div>
+        </article>
+      `).join("");
+    }
 
-async function syncWorkerData() {
-  if (typeof WORKER_URL === "undefined" || !WORKER_URL) return;
-  try {
-    const res = await fetch(`${WORKER_URL}/fixtures`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const list = Array.isArray(data) ? data : (data.response || data.matches || []);
+    function copyPick(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(`Copiado: ${text}`);
+    }
 
-    if (list.length > 0 && Array.isArray(window.MATCHES_DATA)) {
-      MATCHES_DATA.length = 0;
-      list.forEach((item, idx) => {
-        const statusShort = item.fixture?.status?.short || item.statusShort || "";
-        const isLive = ["1H", "2H", "HT", "ET", "LIVE"].includes(statusShort);
-        const homeName = item.teams?.home?.name || item.home || "Equipa Casa";
-        const awayName = item.teams?.away?.name || item.away || "Equipa Fora";
-        const leagueName = item.league?.name || item.league || "Liga";
-        const elapsed = item.fixture?.status?.elapsed
-          ? `${item.fixture.status.elapsed}' · AO VIVO`
-          : (item.time || "Hoje");
-        const pressureCalc = Number(item.pressure) || Math.floor(Math.random() * 23) + 72;
-        const probCalc = Number(item.safeProb) || Math.min(94, pressureCalc + 4);
-
-        MATCHES_DATA.push({
-          id: item.fixture?.id || (idx + 100),
-          league: leagueName,
-          status: elapsed,
-          isLive: isLive,
-          home: homeName,
-          away: awayName,
-          score: isLive ? `${item.goals?.home ?? 0} - ${item.goals?.away ?? 0}` : "0 - 0",
-          pressure: pressureCalc,
-          goalProb: probCalc,
-          windowTag: isLive ? "Sufoco Monitorizado" : "Pré-Live · Alta Tendência",
-          safeMarket: item.safeMarket || "+0.5 Golos / Dupla Hipótese",
-          safeOdd: parseFloat(item.safeOdd) || 1.32,
-          safeProb: probCalc,
-          scorers: Array.isArray(item.scorers) && item.scorers.length > 0
-            ? item.scorers
-            : [{ name: `Avançado (${homeName})`, prob: 58 }],
-          flanks: item.flanks || { left: 38, center: 28, right: 34 },
-          stats: item.stats || { shots: "Em análise", corners: "Em análise", poss: "50% - 50%" },
-          flashscoreUrl: `https://www.flashscore.pt/pesquisar/?q=${encodeURIComponent(homeName)}`
+    function bindControls() {
+      document.querySelectorAll("#windowChips .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#windowChips .chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.windowMin = Number(btn.dataset.win) || 10;
+          document.getElementById("windowLabel").textContent = `ÚLTIMOS ${state.windowMin} MIN`;
+          renderMatches();
         });
       });
 
-      if (typeof renderMatches === "function") renderMatches();
-      if (typeof showToast === "function") showToast(`Radar sincronizado: ${MATCHES_DATA.length} jogos`);
-    }
-  } catch (e) {
-    console.log("A manter dados locais:", e.message);
-  }
-}
+      document.querySelectorAll("#modeChips .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#modeChips .chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.mode = btn.dataset.mode || "all";
+          renderMatches();
+        });
+      });
 
-setInterval(syncWorkerData, 60000);
-</script>
+      const pRange = document.getElementById("pressureRange");
+      const gRange = document.getElementById("probRange");
+
+      if (pRange) {
+        pRange.addEventListener("input", () => {
+          state.minPressure = Number(pRange.value);
+          document.getElementById("pressureVal").textContent = `${state.minPressure}%`;
+          renderMatches();
+        });
+      }
+
+      if (gRange) {
+        gRange.addEventListener("input", () => {
+          state.minProb = Number(gRange.value);
+          document.getElementById("probVal").textContent = `${state.minProb}%`;
+          renderMatches();
+        });
+      }
+    }
+
+    async function syncWorkerData() {
+      if (!WORKER_URL) return;
+      try {
+        const res = await fetch(`${WORKER_URL}/fixtures`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (data.response || data.matches || []);
+
+        if (list.length > 0) {
+          MATCHES_DATA.length = 0;
+          list.forEach((item, idx) => {
+            const statusShort = item.fixture?.status?.short || item.statusShort || "";
+            const isLive = ["1H", "2H", "HT", "ET", "LIVE"].includes(statusShort);
+            const homeName = item.teams?.home?.name || item.home || "Equipa Casa";
+            const awayName = item.teams?.away?.name || item.away || "Equipa Fora";
+            const leagueName = item.league?.name || item.league || "Liga";
+            const elapsed = item.fixture?.status?.elapsed
+              ? `${item.fixture.status.elapsed}' · AO VIVO`
+              : (item.time || "Hoje");
+            const pressureCalc = Number(item.pressure) || 80;
+            const probCalc = Number(item.safeProb) || Math.min(94, pressureCalc + 3);
+
+            MATCHES_DATA.push({
+              id: item.fixture?.id || (idx + 100),
+              league: leagueName,
+              status: elapsed,
+              isLive: isLive,
+              home: homeName,
+              away: awayName,
+              pressure: pressureCalc,
+              goalProb: probCalc,
+              safeMarket: item.safeMarket || "+0.5 Golos / Dupla Hipótese",
+              safeOdd: item.safeOdd || "1.32"
+            });
+          });
+          renderMatches();
+          showToast(`Worker sincronizado: ${MATCHES_DATA.length} jogos`);
+        }
+      } catch (e) {
+        console.log("A manter dados locais de reserva:", e.message);
+      }
+    }
+
+    (function initPinAndApp() {
+      const lockEl = document.getElementById("pinLockScreen");
+      const inputEl = document.getElementById("pinInput");
+      const rememberEl = document.getElementById("pinRemember");
+      const btnEl = document.getElementById("pinUnlockBtn");
+      const errEl = document.getElementById("pinError");
+      const newPinInput = document.getElementById("newPinInput");
+      const saveNewPinBtn = document.getElementById("saveNewPinBtn");
+      const lockNowBtn = document.getElementById("lockNowBtn");
+      const pinSettingsMsg = document.getElementById("pinSettingsMsg");
+
+      bindControls();
+      renderMatches();
+
+      function getActivePin() {
+        return localStorage.getItem(PIN_CODE_KEY) || DEFAULT_PIN;
+      }
+
+      function showLockScreen() {
+        localStorage.removeItem(UNLOCK_KEY);
+        if (inputEl) inputEl.value = "";
+        if (errEl) errEl.textContent = "";
+        if (lockEl) lockEl.style.display = "flex";
+      }
+
+      function unlockApp(saveDevice) {
+        if (saveDevice) localStorage.setItem(UNLOCK_KEY, "1");
+        if (lockEl) lockEl.style.display = "none";
+        syncWorkerData();
+      }
+
+      if (localStorage.getItem(UNLOCK_KEY) === "1") {
+        unlockApp(false);
+      }
+
+      function tryUnlock() {
+        const val = (inputEl.value || "").trim();
+        if (val === getActivePin()) {
+          errEl.textContent = "";
+          unlockApp(rememberEl.checked);
+        } else {
+          errEl.textContent = "PIN incorreto. Tenta novamente.";
+          inputEl.value = "";
+          inputEl.focus();
+        }
+      }
+
+      if (btnEl) btnEl.addEventListener("click", tryUnlock);
+      if (inputEl) {
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") tryUnlock();
+        });
+      }
+
+      if (saveNewPinBtn) {
+        saveNewPinBtn.addEventListener("click", () => {
+          const nextPin = (newPinInput.value || "").trim();
+          if (!/^\d{4}$/.test(nextPin)) {
+            pinSettingsMsg.style.color = "#ff6b6b";
+            pinSettingsMsg.textContent = "Introduz exatamente 4 números.";
+            return;
+          }
+          localStorage.setItem(PIN_CODE_KEY, nextPin);
+          localStorage.setItem(UNLOCK_KEY, "1");
+          newPinInput.value = "";
+          pinSettingsMsg.style.color = "#16c784";
+          pinSettingsMsg.textContent = "Novo PIN guardado neste dispositivo.";
+        });
+      }
+
+      if (lockNowBtn) {
+        lockNowBtn.addEventListener("click", showLockScreen);
+      }
+
+      setInterval(syncWorkerData, 60000);
+    })();
+  </script>
+</body>
+</html>
