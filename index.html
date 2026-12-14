@@ -90,7 +90,53 @@
       margin: 0 auto 14px;
       display: block;
       border: 3px solid var(--red);
+    }    .bank-box {
+      text-align: right;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
     }
+    .bank-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .bank-val { font-size: 16px; color: var(--green); font-weight: 800; }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(22, 199, 132, 0.08);
+    }
+    .metric-row { margin-bottom: 12px; }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .metric-val { color: var(--green); font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--green); }
+    .summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     .pin-input {
       width: 100%;
       padding: 12px 14px;
@@ -188,6 +234,57 @@
         </div>
       </div>
     </header>
+    <section class="panel" id="bankPanel">
+      <div class="panel-head">
+        <span>BANCA / DINHEIRO EM CAIXA</span>
+        <span class="metric-val" id="stakeSuggestion">Stake base (2%): 20.00€</span>
+      </div>
+      <div class="settings-row" style="margin-bottom:10px;">
+        <input id="bankInput" class="settings-input" type="number" step="0.01" min="0" placeholder="Valor da banca em € (ex.: 1000)" />
+        <button id="saveBankBtn" class="btn-save" type="button">Atualizar Banca</button>
+      </div>
+      <div class="bank-box" style="text-align:left;">
+        <div class="bank-label">Dinheiro em Caixa</div>
+        <div class="bank-val" id="bankDisplay">1000.00€</div>
+      </div>
+      <div id="bankMsg" class="pin-err" style="color:var(--green);min-height:14px;"></div>
+    </section>
+
+    <section class="panel" id="radarControlsPanel">
+      <div class="panel-head">
+        <span>CONTROLOS DO RADAR & SUFOCO</span>
+        <span class="metric-val" id="windowLabel">ÚLTIMOS 10 MIN</span>
+      </div>
+      <div class="filters-row" id="windowChips">
+        <button class="chip" data-win="5" type="button">Últimos 5m</button>
+        <button class="chip active" data-win="10" type="button">Últimos 10m</button>
+        <button class="chip" data-win="15" type="button">Últimos 15m</button>
+        <button class="chip" data-win="20" type="button">Últimos 20m</button>
+      </div>
+      <div class="metric-row">
+        <div class="metric-top">
+          <span>Pressão Mínima (Sufoco)</span>
+          <span class="metric-val" id="pressureVal">75%</span>
+        </div>
+        <input id="pressureRange" type="range" min="50" max="95" value="75" />
+      </div>
+      <div class="metric-row">
+        <div class="metric-top">
+          <span>Probabilidade Mínima de Golo</span>
+          <span class="metric-val" id="probVal">80%</span>
+        </div>
+        <input id="probRange" type="range" min="50" max="95" value="80" />
+      </div>
+      <div class="filters-row" id="modeChips">
+        <button class="chip active" data-mode="all" type="button">Todos os jogos</button>
+        <button class="chip" data-mode="live" type="button">Ao Vivo</button>
+        <button class="chip" data-mode="high" type="button">Prob. ≥ 80%</button>
+      </div>
+      <div class="summary-box">
+        <span id="radarSummary">Filtro ativo: Todos os jogos · Janela 10m</span>
+        <span id="radarThresholds">Sufoco ≥ 75% · Prob. ≥ 80%</span>
+      </div>
+    </section>
 
     <section class="panel" id="jl38PinSettings">
       <div class="panel-head">
@@ -289,7 +386,111 @@
 
       if (lockNowBtn) {
         lockNowBtn.addEventListener("click", showLockScreen);
+      }      
+      const BANK_KEY = "jl38_bank_amount_v1";
+      const bankDisplay = document.getElementById("bankDisplay");
+      const stakeSuggestion = document.getElementById("stakeSuggestion");
+      const bankInput = document.getElementById("bankInput");
+      const saveBankBtn = document.getElementById("saveBankBtn");
+      const bankMsg = document.getElementById("bankMsg");
+
+      const windowLabel = document.getElementById("windowLabel");
+      const pressureVal = document.getElementById("pressureVal");
+      const probVal = document.getElementById("probVal");
+      const pressureRange = document.getElementById("pressureRange");
+      const probRange = document.getElementById("probRange");
+      const radarSummary = document.getElementById("radarSummary");
+      const radarThresholds = document.getElementById("radarThresholds");
+
+      window.JL38_RADAR_CONFIG = {
+        windowMin: 10,
+        minPressure: 75,
+        minProb: 80,
+        mode: "all"
+      };
+
+      function formatEur(val) {
+        return `${Number(val).toFixed(2)}€`;
       }
+
+      function updateBankUI(val) {
+        const cleanVal = Math.max(0, Number(val) || 0);
+        if (bankDisplay) bankDisplay.textContent = formatEur(cleanVal);
+        if (stakeSuggestion) stakeSuggestion.textContent = `Stake base (2%): ${formatEur(cleanVal * 0.02)}`;
+        if (bankInput && !bankInput.value) bankInput.value = cleanVal.toFixed(2);
+      }
+
+      const savedBank = localStorage.getItem(BANK_KEY);
+      updateBankUI(savedBank !== null ? savedBank : 1000);
+
+      if (saveBankBtn) {
+        saveBankBtn.addEventListener("click", () => {
+          const parsed = parseFloat((bankInput.value || "").replace(",", "."));
+          if (Number.isNaN(parsed) || parsed < 0) {
+            bankMsg.style.color = "#ff6b6b";
+            bankMsg.textContent = "Introduz um valor válido em euros.";
+            return;
+          }
+          localStorage.setItem(BANK_KEY, parsed.toFixed(2));
+          updateBankUI(parsed);
+          bankMsg.style.color = "#16c784";
+          bankMsg.textContent = "Banca atualizada neste dispositivo.";
+          showToast("Banca guardada");
+        });
+      }
+
+      function updateRadarSummary() {
+        const cfg = window.JL38_RADAR_CONFIG;
+        const modeMap = {
+          all: "Todos os jogos",
+          live: "Ao Vivo",
+          high: "Prob. ≥ 80%"
+        };
+        if (windowLabel) windowLabel.textContent = `ÚLTIMOS ${cfg.windowMin} MIN`;
+        if (pressureVal) pressureVal.textContent = `${cfg.minPressure}%`;
+        if (probVal) probVal.textContent = `${cfg.minProb}%`;
+        if (radarSummary) {
+          radarSummary.textContent = `Filtro ativo: ${modeMap[cfg.mode] || "Todos os jogos"} · Janela ${cfg.windowMin}m`;
+        }
+        if (radarThresholds) {
+          radarThresholds.textContent = `Sufoco ≥ ${cfg.minPressure}% · Prob. ≥ ${cfg.minProb}%`;
+        }
+      }
+
+      document.querySelectorAll("#windowChips .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#windowChips .chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          window.JL38_RADAR_CONFIG.windowMin = Number(btn.dataset.win) || 10;
+          updateRadarSummary();
+        });
+      });
+
+      document.querySelectorAll("#modeChips .chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#modeChips .chip").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          window.JL38_RADAR_CONFIG.mode = btn.dataset.mode || "all";
+          updateRadarSummary();
+        });
+      });
+
+      if (pressureRange) {
+        pressureRange.addEventListener("input", () => {
+          window.JL38_RADAR_CONFIG.minPressure = Number(pressureRange.value);
+          updateRadarSummary();
+        });
+      }
+
+      if (probRange) {
+        probRange.addEventListener("input", () => {
+          window.JL38_RADAR_CONFIG.minProb = Number(probRange.value);
+          updateRadarSummary();
+        });
+      }
+
+      updateRadarSummary();
+
     })();
   </script>
 </body>
