@@ -25,7 +25,7 @@
       padding: 16px 14px 110px;
       min-height: 100vh;
     }
-    .app-wrap { max-width: 720px; margin: 0 auto; }
+    .app-wrap { max-width: 760px; margin: 0 auto; }
     .topbar {
       display: flex;
       align-items: center;
@@ -39,8 +39,8 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid var(--red);
@@ -82,7 +82,7 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.active { border-color: var(--green); color: var(--green); }
+    .chip.active { border-color: var(--green); color: var(--green); background: rgba(22, 199, 132, 0.08); }
     .metric-row { margin-bottom: 12px; }
     .metric-top {
       display: flex;
@@ -102,11 +102,33 @@
     .match-top {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       font-size: 12px;
       color: var(--muted);
       margin-bottom: 6px;
     }
-    .match-teams { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .live-badge {
+      color: var(--red);
+      font-weight: 800;
+    }
+    .match-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .match-teams { font-size: 17px; font-weight: 800; }
+    .match-score {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      white-space: nowrap;
+    }
     .bar-wrap {
       height: 8px;
       background: var(--card-2);
@@ -115,6 +137,14 @@
       margin: 6px 0 10px;
     }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red)); }
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
     .pick-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -293,11 +323,16 @@
         </div>
         <input id="probRange" type="range" min="50" max="95" value="80" />
       </div>
-      <div class="filters-row" style="margin-bottom:0;" id="modeChips">
+      <div class="filters-row" id="modeChips">
         <button class="chip active" data-mode="all" type="button">Todos os jogos</button>
         <button class="chip" data-mode="live" type="button">Ao Vivo</button>
         <button class="chip" data-mode="high" type="button">Prob. ≥ 80%</button>
       </div>
+      <div class="panel-head" style="margin-top:8px;margin-bottom:8px;">
+        <span>CAMPEONATOS</span>
+        <span class="metric-val" id="activeLeagueLabel">TODAS</span>
+      </div>
+      <div class="filters-row" style="margin-bottom:0;" id="leagueChips"></div>
     </section>
 
     <div class="panel-head" style="padding:0 4px;">
@@ -329,6 +364,23 @@
     const PIN_CODE_KEY = "jl38_custom_pin_v1";
     const UNLOCK_KEY = "jl38_pin_unlocked_v1";
 
+    const DEFAULT_LEAGUES = [
+      "Todas",
+      "Primeira Liga",
+      "Segunda Liga",
+      "Premier League",
+      "Championship",
+      "La Liga",
+      "La Liga 2",
+      "Serie A",
+      "Serie B",
+      "Bundesliga",
+      "2. Bundesliga",
+      "Ligue 1",
+      "Ligue 2",
+      "Eredivisie"
+    ];
+
     window.MATCHES_DATA = [
       {
         id: 1,
@@ -337,10 +389,12 @@
         isLive: false,
         home: "Benfica",
         away: "SC Braga",
+        score: "0 - 0",
         pressure: 84,
         goalProb: 89,
         safeMarket: "Benfica ou Empate + +0.5 Golos",
-        safeOdd: "1.32"
+        safeOdd: "1.32",
+        stats: "Remates: 14-6 · Cantos: 7-3"
       },
       {
         id: 2,
@@ -349,10 +403,12 @@
         isLive: true,
         home: "Arsenal",
         away: "Newcastle",
+        score: "1 - 0",
         pressure: 88,
         goalProb: 86,
         safeMarket: "+0.5 Golos FT",
-        safeOdd: "1.28"
+        safeOdd: "1.28",
+        stats: "Remates: 17-5 · Cantos: 9-2"
       },
       {
         id: 3,
@@ -361,10 +417,40 @@
         isLive: true,
         home: "Atlético Madrid",
         away: "Real Sociedad",
+        score: "0 - 0",
         pressure: 79,
         goalProb: 82,
         safeMarket: "Casa +0.5 Golos",
-        safeOdd: "1.36"
+        safeOdd: "1.36",
+        stats: "Remates: 11-4 · Cantos: 6-2"
+      },
+      {
+        id: 4,
+        league: "Serie A",
+        status: "73' · AO VIVO",
+        isLive: true,
+        home: "Inter",
+        away: "Atalanta",
+        score: "1 - 1",
+        pressure: 85,
+        goalProb: 84,
+        safeMarket: "+2.5 Golos FT",
+        safeOdd: "1.45",
+        stats: "Remates: 15-9 · Cantos: 8-5"
+      },
+      {
+        id: 5,
+        league: "Bundesliga",
+        status: "19:30 · Pré-Live",
+        isLive: false,
+        home: "Bayern München",
+        away: "RB Leipzig",
+        score: "0 - 0",
+        pressure: 82,
+        goalProb: 87,
+        safeMarket: "Casa vence + +1.5 Golos",
+        safeOdd: "1.38",
+        stats: "Tendência ofensiva elevada"
       }
     ];
 
@@ -372,7 +458,8 @@
       windowMin: 10,
       minPressure: 75,
       minProb: 80,
-      mode: "all"
+      mode: "all",
+      league: "Todas"
     };
 
     function showToast(msg) {
@@ -382,6 +469,33 @@
       el.style.display = "block";
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
+
+    function renderLeagues() {
+      const wrap = document.getElementById("leagueChips");
+      const labelEl = document.getElementById("activeLeagueLabel");
+      if (!wrap) return;
+
+      const dynamicLeagues = Array.from(new Set([
+        ...DEFAULT_LEAGUES,
+        ...MATCHES_DATA.map((m) => m.league).filter(Boolean)
+      ]));
+
+      if (labelEl) labelEl.textContent = state.league.toUpperCase();
+
+      wrap.innerHTML = dynamicLeagues.map((lg) => {
+        const active = state.league === lg ? "active" : "";
+        const safeAttr = String(lg).replace(/"/g, "&quot;");
+        return `<button class="chip ${active}" data-league="${safeAttr}" type="button">${lg}</button>`;
+      }).join("");
+
+      wrap.querySelectorAll(".chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.league = btn.dataset.league || "Todas";
+          renderLeagues();
+          renderMatches();
+        });
+      });
     }
 
     function renderMatches() {
@@ -394,37 +508,47 @@
         if (m.goalProb < state.minProb) return false;
         if (state.mode === "live" && !m.isLive) return false;
         if (state.mode === "high" && m.goalProb < 80) return false;
+        if (state.league !== "Todas" && m.league !== state.league) return false;
         return true;
       });
 
       if (countEl) countEl.textContent = `${filtered.length} JOGOS`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="match-card"><div class="brand-sub">Nenhum jogo cumpre os limites atuais (${state.minPressure}% sufoco / ${state.minProb}% prob.).</div></div>`;
+        listEl.innerHTML = `<div class="match-card"><div class="brand-sub">Nenhum jogo encontrado para o filtro atual (${state.league} · ${state.minPressure}% sufoco / ${state.minProb}% prob.).</div></div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map((m) => `
-        <article class="match-card">
-          <div class="match-top">
-            <span>${m.league} · ${m.status}</span>
-            <span class="metric-val">Prob. ${m.goalProb}%</span>
-          </div>
-          <div class="match-teams">${m.home} vs ${m.away}</div>
-          <div class="match-top">
-            <span>Sufoco (Últimos ${state.windowMin} min)</span>
-            <span class="metric-val">${m.pressure}%</span>
-          </div>
-          <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100, m.pressure)}%;"></div></div>
-          <div class="pick-box">
-            <div>
-              <div style="font-weight:700;">${m.safeMarket}</div>
-              <div class="brand-sub">Odd referência: @${m.safeOdd}</div>
+      listEl.innerHTML = filtered.map((m) => {
+        const statusClass = m.isLive ? "live-badge" : "";
+        const scoreText = m.score || "0 - 0";
+        const statsText = typeof m.stats === "string" ? m.stats : "Monitorização ativa";
+        return `
+          <article class="match-card">
+            <div class="match-top">
+              <span>${m.league} · <span class="${statusClass}">${m.status}</span></span>
+              <span class="metric-val">Prob. ${m.goalProb}%</span>
             </div>
-            <button class="btn-copy" type="button" onclick="copyPick('${m.home} vs ${m.away} — ${m.safeMarket} @${m.safeOdd}')">Copiar</button>
-          </div>
-        </article>
-      `).join("");
+            <div class="match-header">
+              <div class="match-teams">${m.home} vs ${m.away}</div>
+              <div class="match-score">${scoreText}</div>
+            </div>
+            <div class="match-top">
+              <span>Sufoco (Últimos ${state.windowMin} min)</span>
+              <span class="metric-val">${m.pressure}%</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="width:${Math.min(100, m.pressure)}%;"></div></div>
+            <div class="stats-strip"><span>${statsText}</span></div>
+            <div class="pick-box">
+              <div>
+                <div style="font-weight:700;">${m.safeMarket}</div>
+                <div class="brand-sub">Odd referência: @${m.safeOdd}</div>
+              </div>
+              <button class="btn-copy" type="button" onclick="copyPick('${m.home} vs ${m.away} — ${m.safeMarket} @${m.safeOdd}')">Copiar</button>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     function copyPick(text) {
@@ -489,12 +613,15 @@
             const isLive = ["1H", "2H", "HT", "ET", "LIVE"].includes(statusShort);
             const homeName = item.teams?.home?.name || item.home || "Equipa Casa";
             const awayName = item.teams?.away?.name || item.away || "Equipa Fora";
-            const leagueName = item.league?.name || item.league || "Liga";
+            const leagueName = item.league?.name || item.league || "Primeira Liga";
             const elapsed = item.fixture?.status?.elapsed
               ? `${item.fixture.status.elapsed}' · AO VIVO`
               : (item.time || "Hoje");
             const pressureCalc = Number(item.pressure) || 80;
             const probCalc = Number(item.safeProb) || Math.min(94, pressureCalc + 3);
+            const scoreStr = isLive
+              ? `${item.goals?.home ?? 0} - ${item.goals?.away ?? 0}`
+              : (item.score || "0 - 0");
 
             MATCHES_DATA.push({
               id: item.fixture?.id || (idx + 100),
@@ -503,12 +630,15 @@
               isLive: isLive,
               home: homeName,
               away: awayName,
+              score: scoreStr,
               pressure: pressureCalc,
               goalProb: probCalc,
               safeMarket: item.safeMarket || "+0.5 Golos / Dupla Hipótese",
-              safeOdd: item.safeOdd || "1.32"
+              safeOdd: item.safeOdd || "1.32",
+              stats: typeof item.stats === "string" ? item.stats : "Dados sincronizados via Worker"
             });
           });
+          renderLeagues();
           renderMatches();
           showToast(`Worker sincronizado: ${MATCHES_DATA.length} jogos`);
         }
@@ -529,6 +659,7 @@
       const pinSettingsMsg = document.getElementById("pinSettingsMsg");
 
       bindControls();
+      renderLeagues();
       renderMatches();
 
       function getActivePin() {
