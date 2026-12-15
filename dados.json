@@ -1,10 +1,97 @@
 {
   "matches": [
     {
+      "id": "cdr-15-zaragoza-barca",
+      "sport": "Futebol",
+      "league": "Taça do Rei de Espanha",
+      "country": "ESPANHA",
+      "home": "Real Zaragoza",
+      "away": "FC Barcelona",
+      "score": "0 - 0",
+      "minute": "Pré-Live",
+      "status": "UPCOMING",
+      "date": "2026-12-15",
+      "time": "20:00",
+      "sufoco": 86,
+      "trend": "↑",
+      "shots": "0 (0) - 0 (0)",
+      "corners": "0 - 0",
+      "posse": "50% - 50%",
+      "xg": "0.00 - 0.00",
+      "flanks": [36, 31, 33],
+      "xiSoon": true,
+      "newsFlags": ["Aguardar 11 inicial"],
+      "nextGoal": {
+        "team": "FC Barcelona",
+        "prob": 84,
+        "odd": 1.36,
+        "window": "1'-45'"
+      },
+      "markets": [
+        {
+          "name": "+1.5 Golos no Jogo",
+          "odd": 1.28,
+          "oldOdd": 1.35,
+          "prob": 86,
+          "betano": 1.28,
+          "betclic": 1.26,
+          "tag": "Banca Forte"
+        },
+        {
+          "name": "+0.5 Golos 1ª Parte",
+          "odd": 1.34,
+          "oldOdd": 1.40,
+          "prob": 82,
+          "betano": 1.34,
+          "betclic": 1.32,
+          "tag": "+EV Valor"
+        }
+      ]
+    },
+    {
+      "id": "cdr-15-cartagena-sevilla",
+      "sport": "Futebol",
+      "league": "Taça do Rei de Espanha",
+      "country": "ESPANHA",
+      "home": "FC Cartagena",
+      "away": "Sevilla FC",
+      "score": "0 - 0",
+      "minute": "Pré-Live",
+      "status": "UPCOMING",
+      "date": "2026-12-15",
+      "time": "20:00",
+      "sufoco": 82,
+      "trend": "↑",
+      "shots": "0 (0) - 0 (0)",
+      "corners": "0 - 0",
+      "posse": "50% - 50%",
+      "xg": "0.00 - 0.00",
+      "flanks": [34, 32, 34],
+      "xiSoon": true,
+      "newsFlags": ["Jogo de Taça · Confirmar 11"],
+      "nextGoal": {
+        "team": "Sevilla FC",
+        "prob": 81,
+        "odd": 1.48,
+        "window": "Pré-Live"
+      },
+      "markets": [
+        {
+          "name": "+0.5 Golos no Jogo",
+          "odd": 1.26,
+          "oldOdd": 1.31,
+          "prob": 85,
+          "betano": 1.26,
+          "betclic": 1.25,
+          "tag": "+EV Valor"
+        }
+      ]
+    },
+    {
       "id": "tp-16-vianense-mafra",
       "sport": "Futebol",
       "league": "Taça de Portugal",
-      "reliable": true,
+      "country": "PORTUGAL",
       "home": "SC Vianense",
       "away": "CD Mafra",
       "score": "0 - 0",
@@ -20,7 +107,13 @@
       "xg": "0.00 - 0.00",
       "flanks": [35, 31, 34],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": [],
+      "nextGoal": {
+        "team": "CD Mafra",
+        "prob": 81,
+        "odd": 1.52,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
           "name": "+0.5 Golos no Jogo",
@@ -37,7 +130,7 @@
       "id": "tp-16-maritimo-lusitania",
       "sport": "Futebol",
       "league": "Taça de Portugal",
-      "reliable": true,
+      "country": "PORTUGAL",
       "home": "CS Marítimo",
       "away": "Lusitânia de Lourosa",
       "score": "0 - 0",
@@ -53,7 +146,13 @@
       "xg": "0.00 - 0.00",
       "flanks": [34, 32, 34],
       "xiSoon": true,
-      "scorers": [],
+      "newsFlags": ["Aguardar 11 inicial"],
+      "nextGoal": {
+        "team": "CS Marítimo",
+        "prob": 82,
+        "odd": 1.45,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
           "name": "+0.5 Golos no Jogo",
@@ -70,7 +169,7 @@
       "id": "tp-16-sporting-atletico",
       "sport": "Futebol",
       "league": "Taça de Portugal",
-      "reliable": true,
+      "country": "PORTUGAL",
       "home": "Sporting CP",
       "away": "Atlético CP",
       "score": "0 - 0",
@@ -86,7 +185,13 @@
       "xg": "0.00 - 0.00",
       "flanks": [36, 32, 32],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": ["Favorito claro em Alvalade"],
+      "nextGoal": {
+        "team": "Sporting CP",
+        "prob": 87,
+        "odd": 1.24,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
           "name": "+1.5 Golos no Jogo",
@@ -100,43 +205,10 @@
       ]
     },
     {
-      "id": "cdr-16-girona-alaves",
-      "sport": "Futebol",
-      "league": "Taça do Rei de Espanha",
-      "reliable": true,
-      "home": "Girona FC",
-      "away": "Deportivo Alavés",
-      "score": "0 - 0",
-      "minute": "Pré-Live",
-      "status": "UPCOMING",
-      "date": "2026-12-16",
-      "time": "18:00",
-      "sufoco": 82,
-      "trend": "↑",
-      "shots": "0 (0) - 0 (0)",
-      "corners": "0 - 0",
-      "posse": "50% - 50%",
-      "xg": "0.00 - 0.00",
-      "flanks": [35, 31, 34],
-      "xiSoon": false,
-      "scorers": [],
-      "markets": [
-        {
-          "name": "+0.5 Golos no Jogo",
-          "odd": 1.29,
-          "oldOdd": 1.36,
-          "prob": 84,
-          "betano": 1.29,
-          "betclic": 1.27,
-          "tag": "+EV Valor"
-        }
-      ]
-    },
-    {
       "id": "cdr-16-arosa-atletico",
       "sport": "Futebol",
       "league": "Taça do Rei de Espanha",
-      "reliable": true,
+      "country": "ESPANHA",
       "home": "Arosa SC",
       "away": "Atlético de Madrid",
       "score": "0 - 0",
@@ -152,7 +224,13 @@
       "xg": "0.00 - 0.00",
       "flanks": [34, 33, 33],
       "xiSoon": true,
-      "scorers": [],
+      "newsFlags": ["Aguardar 11 inicial"],
+      "nextGoal": {
+        "team": "Atlético de Madrid",
+        "prob": 85,
+        "odd": 1.29,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
           "name": "+1.5 Golos no Jogo",
@@ -169,7 +247,7 @@
       "id": "tp-17-leiria-porto",
       "sport": "Futebol",
       "league": "Taça de Portugal",
-      "reliable": true,
+      "country": "PORTUGAL",
       "home": "UD Leiria",
       "away": "FC Porto",
       "score": "0 - 0",
@@ -185,7 +263,13 @@
       "xg": "0.00 - 0.00",
       "flanks": [37, 30, 33],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": [],
+      "nextGoal": {
+        "team": "FC Porto",
+        "prob": 84,
+        "odd": 1.35,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
           "name": "+1.5 Golos no Jogo",
@@ -202,7 +286,7 @@
       "id": "tp-17-benfica-tondela",
       "sport": "Futebol",
       "league": "Taça de Portugal",
-      "reliable": true,
+      "country": "PORTUGAL",
       "home": "SL Benfica",
       "away": "CD Tondela",
       "score": "0 - 0",
@@ -218,7 +302,13 @@
       "xg": "0.00 - 0.00",
       "flanks": [38, 29, 33],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": ["SuperOdds esperadas pré-jogo"],
+      "nextGoal": {
+        "team": "SL Benfica",
+        "prob": 88,
+        "odd": 1.22,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
           "name": "+1.5 Golos no Jogo",
@@ -235,32 +325,77 @@
       "id": "uecl-17-europa-01",
       "sport": "Futebol",
       "league": "Liga Conferência",
-      "reliable": true,
-      "home": "Clube Casa UECL",
-      "away": "Clube Fora UECL",
+      "country": "EUROPA",
+      "home": "Fiorentina",
+      "away": "LASK Linz",
       "score": "0 - 0",
       "minute": "Pré-Live",
       "status": "UPCOMING",
       "date": "2026-12-17",
       "time": "20:00",
-      "sufoco": 82,
+      "sufoco": 84,
       "trend": "↑",
       "shots": "0 (0) - 0 (0)",
       "corners": "0 - 0",
       "posse": "50% - 50%",
       "xg": "0.00 - 0.00",
-      "flanks": [34, 32, 34],
+      "flanks": [35, 32, 33],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": [],
+      "nextGoal": {
+        "team": "Fiorentina",
+        "prob": 83,
+        "odd": 1.38,
+        "window": "Pré-Live"
+      },
       "markets": [
         {
-          "name": "+0.5 Golos no Jogo",
-          "odd": 1.28,
-          "oldOdd": 1.34,
+          "name": "+1.5 Golos no Jogo",
+          "odd": 1.30,
+          "oldOdd": 1.36,
           "prob": 84,
-          "betano": 1.28,
-          "betclic": 1.26,
-          "tag": "Ritmo Alto"
+          "betano": 1.30,
+          "betclic": 1.28,
+          "tag": "+EV Valor"
+        }
+      ]
+    },
+    {
+      "id": "lp-19-benfica-estoril",
+      "sport": "Futebol",
+      "league": "Liga Portugal",
+      "country": "PORTUGAL",
+      "home": "SL Benfica",
+      "away": "Estoril Praia",
+      "score": "0 - 0",
+      "minute": "Pré-Live",
+      "status": "UPCOMING",
+      "date": "2026-12-19",
+      "time": "20:30",
+      "sufoco": 87,
+      "trend": "↑",
+      "shots": "0 (0) - 0 (0)",
+      "corners": "0 - 0",
+      "posse": "50% - 50%",
+      "xg": "0.00 - 0.00",
+      "flanks": [37, 30, 33],
+      "xiSoon": false,
+      "newsFlags": [],
+      "nextGoal": {
+        "team": "SL Benfica",
+        "prob": 85,
+        "odd": 1.26,
+        "window": "Pré-Live"
+      },
+      "markets": [
+        {
+          "name": "+1.5 Golos no Jogo",
+          "odd": 1.27,
+          "oldOdd": 1.33,
+          "prob": 87,
+          "betano": 1.27,
+          "betclic": 1.25,
+          "tag": "Banca Forte"
         }
       ]
     },
@@ -268,7 +403,7 @@
       "id": "ten-atp-16",
       "sport": "Ténis",
       "league": "ATP Tour",
-      "reliable": true,
+      "country": "INTERNACIONAL",
       "home": "Jannik Sinner",
       "away": "Carlos Alcaraz",
       "score": "0 - 0",
@@ -284,7 +419,8 @@
       "xg": "—",
       "flanks": [33, 34, 33],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": [],
+      "nextGoal": null,
       "markets": [
         {
           "name": "+0.5 Sets Vencidos (Favorito)",
@@ -301,7 +437,7 @@
       "id": "bsk-nba-16",
       "sport": "Basquetebol",
       "league": "NBA",
-      "reliable": true,
+      "country": "EUA",
       "home": "Boston Celtics",
       "away": "New York Knicks",
       "score": "0 - 0",
@@ -317,7 +453,8 @@
       "xg": "—",
       "flanks": [33, 34, 33],
       "xiSoon": false,
-      "scorers": [],
+      "newsFlags": [],
+      "nextGoal": null,
       "markets": [
         {
           "name": "Total Pontos Alternativo",
@@ -337,12 +474,15 @@
       "type": "banca_forte",
       "sport": "Futebol",
       "title": "SL Benfica vs CD Tondela · +1.5 Golos @1.25",
-      "detail": "Taça de Portugal (17.12 · 20:45) · +1.5 Golos no Jogo @1.25",
-      "tip": "Probabilidade 89% e leitura favorável para gestão de banca/Cascata.",
+      "detail": "Taça de Portugal (17.12 · 20:45) · Betano @1.25 | Betclic @1.24",
+      "tip": "Probabilidade 89% com leitura forte para gestão de banca/Cascata.",
       "odd": 1.25,
+      "oldOdd": 1.32,
       "prob": 89,
       "heat": 89,
-      "age": "Agora",
+      "betano": 1.25,
+      "betclic": 1.24,
+      "tag": "Banca Forte",
       "matchId": "tp-17-benfica-tondela",
       "severity": "critical"
     },
@@ -351,27 +491,33 @@
       "type": "sufoco",
       "sport": "Futebol",
       "title": "Sporting CP vs Atlético CP · +1.5 Golos @1.27",
-      "detail": "Taça de Portugal (16.12 · 20:45) · +1.5 Golos no Jogo @1.27",
-      "tip": "Probabilidade 88% com tendência ofensiva e odd em queda de @1.34 para @1.27.",
+      "detail": "Taça de Portugal (16.12 · 20:45) · Betano @1.27 | Betclic @1.26",
+      "tip": "Probabilidade 88% e queda de odd de @1.34 para @1.27.",
       "odd": 1.27,
+      "oldOdd": 1.34,
       "prob": 88,
       "heat": 88,
-      "age": "4m",
+      "betano": 1.27,
+      "betclic": 1.26,
+      "tag": "Sufoco",
       "matchId": "tp-16-sporting-atletico",
-      "severity": "value"
+      "severity": "critical"
     },
     {
-      "id": "al-cdr-16-atletico",
+      "id": "al-cdr-15-barca",
       "type": "odd_drop",
       "sport": "Futebol",
-      "title": "Arosa SC vs Atlético de Madrid · +1.5 Golos @1.26",
-      "detail": "Taça do Rei de Espanha (16.12 · 20:00) · +1.5 Golos no Jogo @1.26",
-      "tip": "Probabilidade 87% e queda de odd de @1.33 para @1.26.",
-      "odd": 1.26,
-      "prob": 87,
-      "heat": 87,
-      "age": "8m",
-      "matchId": "cdr-16-arosa-atletico",
+      "title": "Real Zaragoza vs FC Barcelona · +1.5 Golos @1.28",
+      "detail": "Taça do Rei (Hoje 15.12 · 20:00) · Confirmar 11 às 19:15",
+      "tip": "Probabilidade 86% com valor (+EV). Aguardar onze antes de validar.",
+      "odd": 1.28,
+      "oldOdd": 1.35,
+      "prob": 86,
+      "heat": 86,
+      "betano": 1.28,
+      "betclic": 1.26,
+      "tag": "+EV Valor",
+      "matchId": "cdr-15-zaragoza-barca",
       "severity": "value"
     },
     {
@@ -379,12 +525,15 @@
       "type": "banca_forte",
       "sport": "Futebol",
       "title": "UD Leiria vs FC Porto · +1.5 Golos @1.29",
-      "detail": "Taça de Portugal (17.12 · 19:00) · +1.5 Golos no Jogo @1.29",
+      "detail": "Taça de Portugal (17.12 · 19:00) · Betano @1.29 | Betclic @1.28",
       "tip": "Probabilidade 86% alinhada com linha alternativa de golos.",
       "odd": 1.29,
+      "oldOdd": 1.36,
       "prob": 86,
       "heat": 86,
-      "age": "12m",
+      "betano": 1.29,
+      "betclic": 1.28,
+      "tag": "Banca Forte",
       "matchId": "tp-17-leiria-porto",
       "severity": "value"
     }
