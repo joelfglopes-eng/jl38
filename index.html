@@ -32,8 +32,6 @@
       overflow-x: hidden;
     }
     button, input, select { font-family: inherit; }
-
-    /* HEADER */
     .topbar {
       position: sticky; top: 0; z-index: 40;
       background: rgba(9, 13, 11, 0.94);
@@ -52,7 +50,6 @@
     .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
     .dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
     .dot.warn { background: var(--amber); }
-
     .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .saldo-pill {
       background: var(--green-soft); border: 1px solid rgba(16,185,129,0.35);
@@ -68,21 +65,14 @@
       position: absolute; top: -5px; right: -5px; background: var(--red); color: #fff;
       font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 99px;
     }
-
-    /* CONTAINER */
     .wrap { max-width: 600px; margin: 0 auto; padding: 10px 12px; }
     .tab-view { display: none; }
     .tab-view.active { display: block; }
-
-    /* CARDS & CHIPS */
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 10px;
     }
-    .card.hot-pulse {
-      border-left: 4px solid var(--red);
-      box-shadow: 0 0 0 1px rgba(220,38,38,0.25);
-    }
+    .card.hot-pulse { border-left: 4px solid var(--red); box-shadow: 0 0 0 1px rgba(220,38,38,0.25); }
     .card.suggest-box {
       border-color: rgba(16, 185, 129, 0.38);
       background: linear-gradient(180deg, rgba(16,185,129,0.07) 0%, var(--card) 100%);
@@ -101,43 +91,30 @@
     }
     .chip.active { background: var(--red-soft); border-color: var(--red); color: #fff; }
     .chip.green-active { background: var(--green-soft); border-color: var(--green); color: #6ee7b7; }
-
-    /* SUFOCO METER */
     .sufoco-bar-bg { width: 100%; height: 6px; background: #1d2823; border-radius: 99px; overflow: hidden; margin: 6px 0; }
     .sufoco-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
-
-    /* 4-LINE LIVE MATCH CARD */
     .m-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .m-teams { font-size: 15px; font-weight: 800; }
     .m-score { color: #fff; background: #1f2b25; padding: 2px 7px; border-radius: 6px; margin: 0 4px; }
-    .m-live-tag {
-      font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 6px; white-space: nowrap;
-    }
+    .m-live-tag { font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
     .m-live-tag.live { background: var(--red); color: #fff; }
     .m-live-tag.up { background: #1d2823; color: var(--muted); }
     .m-stats-line { font-size: 12px; color: var(--muted); margin: 5px 0 8px; }
-
-    /* CLICKABLE ODD BOXES */
     .odd-box {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: var(--card2); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 10px; margin-bottom: 6px; cursor: pointer;
     }
-    .odd-box.selected {
-      border-color: var(--green); background: rgba(16, 185, 129, 0.12);
-    }
+    .odd-box.selected { border-color: var(--green); background: rgba(16, 185, 129, 0.12); }
     .odd-box-left { font-size: 12.5px; font-weight: 700; }
     .odd-box-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .odd-pill {
       background: #0d1411; border: 1px solid var(--border); padding: 4px 8px;
       border-radius: 8px; font-size: 12.5px; font-weight: 800; color: #6ee7b7; white-space: nowrap;
     }
-    .ev-tag {
-      font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-left: 4px;
-    }
+    .ev-tag { font-size: 10.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; margin-left: 4px; }
     .ev-pos { background: var(--green-soft); color: #6ee7b7; }
     .ev-neg { background: var(--amber-soft); color: #fcd34d; }
-
     .m-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .btn-sm {
       background: #18231e; border: 1px solid var(--border); color: var(--text);
@@ -146,8 +123,6 @@
     }
     .btn-sm.primary { background: var(--red); border-color: var(--red); color: #fff; }
     .btn-sm.green { background: var(--green-soft); border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
-
-    /* 7-DAY STRIP & LEAGUES */
     .day-strip {
       display: flex; gap: 6px; overflow-x: auto; padding: 6px 0 10px;
       border-bottom: 1px solid var(--border); margin-bottom: 10px; scrollbar-width: none;
@@ -166,8 +141,6 @@
     }
     .star-btn { font-size: 16px; margin-right: 8px; cursor: pointer; color: #526059; }
     .star-btn.fav { color: var(--amber); }
-
-    /* FORMS & INPUTS */
     .field { margin-bottom: 9px; }
     .field label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
     .input {
@@ -183,8 +156,6 @@
     .btn-red { background: var(--red); color: #fff; }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-dark { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
-
-    /* CASCADE STEPS */
     .step-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 8px 10px; border-radius: 9px; background: #0d1411;
@@ -192,8 +163,6 @@
     }
     .step-row.current { border-color: var(--green); background: rgba(16,185,129,0.1); }
     .step-row.done { opacity: 0.6; }
-
-    /* BOTTOM NAV */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
       background: rgba(9, 13, 11, 0.97); border-top: 1px solid var(--border);
@@ -206,8 +175,6 @@
     }
     .nav-item.active { color: var(--green); }
     .nav-item span.ico { font-size: 17px; }
-
-    /* MODALS / DRAWERS */
     .modal-bg {
       position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 60;
       display: none; align-items: flex-end; justify-content: center;
@@ -222,8 +189,6 @@
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
     }
-
-    /* LOCK SCREEN */
     #lockScreen {
       position: fixed; inset: 0; background: var(--bg); z-index: 100;
       display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
@@ -232,8 +197,6 @@
   </style>
 </head>
 <body>
-
-  <!-- ECRÃ DE BLOQUEIO PIN -->
   <div id="lockScreen">
     <img src="logo.jpg" alt="JL38" style="width:68px;height:68px;border-radius:50%;border:2px solid var(--red);margin-bottom:12px;" onerror="this.style.display='none'" />
     <h2 style="font-size:18px;margin-bottom:4px;">1904 RADAR · JL³⁸</h2>
@@ -245,7 +208,6 @@
     <p id="pinError" style="color:var(--red);font-size:12px;margin-top:8px;"></p>
   </div>
 
-  <!-- CABEÇALHO SUPERIOR -->
   <header class="topbar">
     <div class="brand" onclick="syncData(true)">
       <img src="logo.jpg" alt="JL38" onerror="this.style.display='none'" />
@@ -268,7 +230,6 @@
   </header>
 
   <main class="wrap">
-    <!-- 1. INÍCIO (COCKPIT 10 SEGUNDOS) -->
     <section id="tab-inicio" class="tab-view active">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -294,7 +255,6 @@
         </div>
       </div>
 
-      <!-- CASCATA RESUMO RÁPIDO -->
       <div class="card" onclick="switchTab('cascata')" style="cursor:pointer;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
@@ -308,13 +268,11 @@
         </div>
       </div>
 
-      <!-- EM CURSO (FIXADO NO TOPO) -->
       <div id="inPlayBlock" style="display:none;">
         <div class="sec-head"><span>🔴 Em Curso (Apostas Ativas)</span><span id="inPlayCount">0</span></div>
         <div id="inPlayList"></div>
       </div>
 
-      <!-- TOP 2 SINAIS MAIS QUENTES -->
       <div class="sec-head">
         <span>🔥 Top 2 Sinais Mais Quentes</span>
         <button class="btn-sm" style="padding:3px 8px;" onclick="syncData(true)">Atualizar</button>
@@ -322,7 +280,6 @@
       <div id="topSignalsList"></div>
     </section>
 
-    <!-- 2. RADAR (JOGOS AO VIVO — CARTÃO LIMPO 4 LINHAS) -->
     <section id="tab-radar" class="tab-view">
       <div class="chips">
         <button class="chip active" id="rf-all" onclick="setRadarFilter('all')">Todos</button>
@@ -335,7 +292,6 @@
       <div id="radarList"></div>
     </section>
 
-    <!-- 3. PRÓXIMOS (CALENDÁRIO 7 DIAS & LIGAS FAVORITAS EDITÁVEIS) -->
     <section id="tab-proximos" class="tab-view">
       <div class="chips">
         <button class="chip active" onclick="setSportFilter('Futebol', this)">⚽ Futebol</button>
@@ -344,13 +300,10 @@
         <button class="chip" onclick="setSportFilter('MotoGP', this)">🏍 MotoGP</button>
         <button class="chip" onclick="setSportFilter('Todos', this)">Todos</button>
       </div>
-
       <div class="day-strip" id="dayStrip"></div>
-
       <div class="field">
         <input id="searchInput" type="text" class="input" placeholder="🔍 Procurar liga, equipa ou jogo..." oninput="renderProximos()" />
       </div>
-
       <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px 10px;">
         <strong style="font-size:13px;">Todos os Jogos</strong>
         <div>
@@ -358,13 +311,10 @@
           <span id="proxTotalCount" style="background:var(--card2);padding:2px 8px;border-radius:6px;font-size:12px;font-weight:800;">0</span>
         </div>
       </div>
-
       <div id="leaguesContainer"></div>
     </section>
 
-    <!-- 4. CASCATA (SUGESTÕES + 100% EDITÁVEL + MÚLTIPLAS CASCATAS) -->
     <section id="tab-cascata" class="tab-view">
-      <!-- SUGESTÕES AUTOMÁTICAS DE CASCATA -->
       <div class="card suggest-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:13px;color:#6ee7b7;">🎯 Sugestões de Cascata (Plano Automático)</strong>
@@ -387,19 +337,16 @@
         <button class="btn-full btn-green" style="margin-top:6px;" onclick="applyCascadeSuggestion()">⚡ Aplicar esta Sugestão na Cascata</button>
       </div>
 
-      <!-- GESTÃO DA CASCATA ATIVA -->
       <div class="card">
         <div style="display:flex;gap:6px;margin-bottom:10px;">
           <select id="cascadeSelect" class="input" style="flex:1;" onchange="selectCascade(this.value)"></select>
           <button class="btn-sm green" style="padding:0 12px;" onclick="createNewCascade()">+ Nova</button>
           <button class="btn-sm" style="padding:0 10px;color:#fca5a5;" onclick="deleteCurrentCascade()">✕</button>
         </div>
-
         <div class="field">
           <label>Nome da Cascata</label>
           <input id="casName" type="text" class="input" onchange="updateCascadeField('name', this.value)" />
         </div>
-
         <div class="field">
           <label>Tipo de Cascata (Estratégia)</label>
           <select id="casPreset" class="input" onchange="setCascadePreset(this.value)">
@@ -409,7 +356,6 @@
             <option value="custom">Personalizada · Definir % Cofre</option>
           </select>
         </div>
-
         <div class="grid-2">
           <div class="field">
             <label>Stake Inicial (€)</label>
@@ -420,7 +366,6 @@
             <input id="casSteps" type="number" min="2" max="10" class="input" onchange="updateCascadeField('totalSteps', Math.max(2, Math.min(10, parseInt(this.value)||5)))" />
           </div>
         </div>
-
         <div class="grid-3">
           <div class="field">
             <label>Odd Alvo Média</label>
@@ -435,12 +380,10 @@
             <input id="casCurStep" type="number" min="1" max="10" class="input" onchange="updateCascadeField('currentStep', Math.max(1, parseInt(this.value)||1))" />
           </div>
         </div>
-
         <div class="field">
           <label>Valor Atual na Cascata (€) — Editável</label>
           <input id="casCurAmount" type="number" step="0.01" min="0" class="input" onchange="updateCascadeField('currentAmount', Math.max(0, parseFloat(this.value)||0))" />
         </div>
-
         <div style="background:#0d1411;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0;">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;gap:8px;">
             <span style="color:var(--muted);white-space:nowrap;">Jogo Atual:</span>
@@ -451,7 +394,6 @@
             <strong id="casVaultAmount" style="color:#6ee7b7;">0,00€</strong>
           </div>
         </div>
-
         <div class="grid-2" style="margin-bottom:8px;">
           <button class="btn-full btn-green" onclick="stepCascade(true)">✓ Degrau Ganho</button>
           <button class="btn-full btn-red" onclick="stepCascade(false)">✕ Perdeu (Reiniciar)</button>
@@ -463,7 +405,6 @@
       <div id="cascadeStepsList"></div>
     </section>
 
-    <!-- 5. ALERTAS (>= 81%) -->
     <section id="tab-alertas" class="tab-view">
       <div class="chips">
         <button class="chip active" id="af-all" onclick="setAlertFilter('all')">Todos ≥81%</button>
@@ -475,7 +416,6 @@
     </section>
   </main>
 
-  <!-- NAVEGAÇÃO INFERIOR (5 ECRÃS) -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-inicio" onclick="switchTab('inicio')"><span class="ico">⌂</span>Início</button>
     <button class="nav-item" id="nav-radar" onclick="switchTab('radar')"><span class="ico">◎</span>Radar</button>
@@ -484,14 +424,12 @@
     <button class="nav-item" id="nav-alertas" onclick="switchTab('alertas')"><span class="ico">🔔</span>Alertas</button>
   </nav>
 
-  <!-- MODAL A MINHA CAIXA -->
   <div id="modalCaixa" class="modal-bg" onclick="if(event.target===this)closeModal('modalCaixa')">
     <div class="modal-box">
       <div class="modal-head">
         <strong>A Minha Caixa · Gestão Financeira</strong>
         <button class="btn-sm" onclick="closeModal('modalCaixa')">Fechar</button>
       </div>
-
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div>
@@ -509,7 +447,6 @@
           <button class="btn-sm" onclick="adjustBankroll('set')">Definir Saldo</button>
         </div>
       </div>
-
       <div class="card">
         <div class="grid-3">
           <div class="field">
@@ -526,12 +463,10 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <div style="font-size:12px;font-weight:800;margin-bottom:8px;">📊 Win Rate por Estratégia</div>
         <div id="winRateStats" style="font-size:12px;color:var(--muted);">Sem apostas concluídas ainda.</div>
       </div>
-
       <div class="card">
         <div style="font-size:12px;font-weight:800;margin-bottom:8px;">⇄ Calculadora de Hedge / Cobertura</div>
         <div class="grid-3">
@@ -541,7 +476,6 @@
         </div>
         <div id="hgResult" style="font-size:12px;color:#6ee7b7;font-weight:700;">Preenche os 3 campos para calcular.</div>
       </div>
-
       <div class="grid-2" style="margin-bottom:10px;">
         <button class="btn-full btn-dark" onclick="exportBackup()">⬇ Exportar Backup</button>
         <label class="btn-full btn-dark" style="text-align:center;display:block;cursor:pointer;">
@@ -549,13 +483,11 @@
           <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
         </label>
       </div>
-
       <div class="sec-head"><span>Histórico de Registos</span></div>
       <div id="historyList"></div>
     </div>
   </div>
 
-  <!-- MODAL BOLETIM -->
   <div id="modalSlip" class="modal-bg" onclick="if(event.target===this)closeModal('modalSlip')">
     <div class="modal-box">
       <div class="modal-head">
@@ -586,14 +518,12 @@
     </div>
   </div>
 
-  <!-- MODAL DEFINIÇÕES -->
   <div id="modalSettings" class="modal-bg" onclick="if(event.target===this)closeModal('modalSettings')">
     <div class="modal-box">
       <div class="modal-head">
         <strong>Definições · 1904 RADAR</strong>
         <button class="btn-sm" onclick="closeModal('modalSettings')">Fechar</button>
       </div>
-
       <div class="card">
         <div class="field">
           <label>URL do Cloudflare Worker</label>
@@ -613,7 +543,6 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
           <strong style="font-size:12.5px;">★ Ordem das Competições Favoritas</strong>
@@ -621,7 +550,6 @@
         </div>
         <div id="favLeaguesEditor"></div>
       </div>
-
       <div class="grid-2">
         <button class="btn-full btn-dark" onclick="forceClearCache()">↻ Limpar Cache App</button>
         <button class="btn-full btn-red" onclick="hardResetZero()">⚠ Repor Tudo a Zero</button>
@@ -631,17 +559,9 @@
 
   <script>
     const STORAGE_KEY = "jl38_radar_state_v6";
-
     const DEFAULT_FAV_LEAGUES = [
-      "Liga Portugal",
-      "Taça de Portugal",
-      "Liga Portugal 2",
-      "Premier League",
-      "Taça do Rei de Espanha",
-      "Liga Conferência",
-      "La Liga",
-      "Serie A",
-      "Bundesliga"
+      "Liga Portugal", "Taça de Portugal", "Liga Portugal 2", "Premier League",
+      "Taça do Rei de Espanha", "Liga Conferência", "La Liga", "Serie A", "Bundesliga"
     ];
 
     function defaultState() {
@@ -651,52 +571,22 @@
         pinEnabled: false,
         pinCode: "1904",
         favLeagues: [...DEFAULT_FAV_LEAGUES],
-        bankroll: {
-          initial: 0,
-          current: 0,
-          stakeBase: 0,
-          stopLoss: 0,
-          stopWin: 0,
-          sessionDate: today,
-          todayPnl: 0
-        },
-        cascades: [
-          {
-            id: "cas-1",
-            name: "Cascata Principal",
-            preset: "rollover",
-            initialStake: 0,
-            currentAmount: 0,
-            totalSteps: 5,
-            currentStep: 1,
-            targetOdd: 1.30,
-            vaultPct: 0,
-            vault: 0,
-            matchLabel: "Nenhum selecionado",
-            plannedPicks: []
-          }
-        ],
+        bankroll: { initial: 0, current: 0, stakeBase: 0, stopLoss: 0, stopWin: 0, sessionDate: today, todayPnl: 0 },
+        cascades: [{
+          id: "cas-1", name: "Cascata Principal", preset: "rollover", initialStake: 0, currentAmount: 0,
+          totalSteps: 5, currentStep: 1, targetOdd: 1.30, vaultPct: 0, vault: 0,
+          matchLabel: "Nenhum selecionado", plannedPicks: []
+        }],
         activeCascadeId: "cas-1",
-        inPlay: [],
-        history: [],
-        slip: [],
-        cachedMatches: [],
-        cachedAlerts: [],
-        lastSync: ""
+        inPlay: [], history: [], slip: [], cachedMatches: [], cachedAlerts: [], lastSync: ""
       };
     }
 
     let state = loadState();
-    let radarFilter = "all";
-    let alertFilter = "all";
-    let sportFilter = "Futebol";
+    let radarFilter = "all", alertFilter = "all", sportFilter = "Futebol";
     let selectedDay = getLisbonDateStr(0);
-    let selectedMarketByMatch = {};
-    let expandedMatches = {};
-    let openLeagues = {};
-    let wakeLockObj = null;
-    let wakeLockWanted = false;
-    let lastBuiltSuggestion = null;
+    let selectedMarketByMatch = {}, expandedMatches = {}, openLeagues = {};
+    let wakeLockObj = null, wakeLockWanted = false, lastBuiltSuggestion = null;
 
     function loadState() {
       try {
@@ -705,8 +595,7 @@
         const parsed = JSON.parse(raw);
         const def = defaultState();
         const merged = {
-          ...def,
-          ...parsed,
+          ...def, ...parsed,
           bankroll: { ...def.bankroll, ...(parsed.bankroll || {}) },
           favLeagues: Array.isArray(parsed.favLeagues) ? parsed.favLeagues : def.favLeagues,
           cascades: Array.isArray(parsed.cascades) && parsed.cascades.length ? parsed.cascades : def.cascades
@@ -717,24 +606,17 @@
           merged.bankroll.todayPnl = 0;
         }
         return merged;
-      } catch (_) {
-        return defaultState();
-      }
+      } catch (_) { return defaultState(); }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function getLisbonDateStr(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Lisbon" }).format(d);
     }
-
     function fmtEur(v) {
       return (Number(v) || 0).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "€";
     }
-
     function switchTab(tab) {
       document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
@@ -742,23 +624,18 @@
       document.getElementById("nav-" + tab)?.classList.add("active");
       renderAll();
     }
-
     function openModal(id) {
       document.getElementById(id)?.classList.add("open");
       if (id === "modalCaixa") renderCaixa();
       if (id === "modalSlip") renderSlip();
       if (id === "modalSettings") renderSettings();
     }
-
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove("open");
-    }
+    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
 
     async function syncData(manual = false) {
       const dot = document.getElementById("connDot");
       const txt = document.getElementById("connText");
       if (manual) txt.textContent = "A atualizar...";
-
       const keepIds = state.inPlay.map(x => x.matchId).filter(Boolean).join(",");
       const baseWorker = (state.workerUrl || "").replace(/\/$/, "");
       const urls = [];
@@ -777,7 +654,6 @@
             const nowTime = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", hour: "2-digit", minute: "2-digit" }).format(new Date());
             state.lastSync = nowTime;
             saveState();
-
             dot.className = "dot ok";
             txt.textContent = (u.includes("workers.dev") ? "Worker · " : "GitHub · ") + nowTime;
             loaded = true;
@@ -785,7 +661,6 @@
           }
         } catch (_) {}
       }
-
       if (!loaded) {
         dot.className = "dot warn";
         txt.textContent = state.lastSync ? `Offline (${state.lastSync})` : "Sem ligação";
@@ -799,7 +674,6 @@
         timeZone: "Europe/Lisbon", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit"
       }).format(new Date()).replace(" ", "T");
       const nowMs = Date.parse(nowStr + ":00Z");
-
       return matches.filter(m => {
         if (activeMatchIds.has(m.id)) return true;
         if (m.status === "FINISHED") return false;
@@ -815,14 +689,9 @@
       const opts = [];
       if (m.nextGoal && m.nextGoal.prob >= 80) {
         opts.push({
-          kind: "nextGoal",
-          label: `⚽ Próx. Golo: ${m.nextGoal.team}`,
-          cleanMarket: `Próx. Golo: ${m.nextGoal.team}`,
-          prob: m.nextGoal.prob,
-          odd: m.nextGoal.odd,
-          bookie: "Live",
-          ev: +(((m.nextGoal.odd * m.nextGoal.prob) / 100 - 1) * 100).toFixed(1),
-          tag: "Próximo Golo"
+          kind: "nextGoal", label: `⚽ Próx. Golo: ${m.nextGoal.team}`, cleanMarket: `Próx. Golo: ${m.nextGoal.team}`,
+          prob: m.nextGoal.prob, odd: m.nextGoal.odd, bookie: "Live",
+          ev: +(((m.nextGoal.odd * m.nextGoal.prob) / 100 - 1) * 100).toFixed(1), tag: "Próximo Golo"
         });
       }
       (m.markets || []).forEach(mk => {
@@ -830,14 +699,8 @@
         const bookie = mk.bestBookie || ((mk.betano || 0) >= (mk.betclic || 0) ? "Betano" : "Betclic");
         const ev = mk.ev !== undefined ? mk.ev : +(((bestOdd * mk.prob) / 100 - 1) * 100).toFixed(1);
         opts.push({
-          kind: "market",
-          label: `🔥 ${mk.name}`,
-          cleanMarket: mk.name,
-          prob: mk.prob,
-          odd: bestOdd,
-          bookie,
-          ev,
-          tag: mk.tag || "Banca Forte"
+          kind: "market", label: `🔥 ${mk.name}`, cleanMarket: mk.name,
+          prob: mk.prob, odd: bestOdd, bookie, ev, tag: mk.tag || "Banca Forte"
         });
       });
       return opts;
@@ -849,7 +712,6 @@
       const isHot = (m.sufoco || 0) >= 85 && m.nextGoal && (m.nextGoal.prob || 0) >= 80;
       const barColor = m.sufoco >= 85 ? "var(--red)" : m.sufoco >= 80 ? "var(--amber)" : "var(--green)";
       const expanded = Boolean(expandedMatches[m.id]);
-
       const boxesHtml = opts.slice(0, 2).map((o, idx) => `
         <div class="odd-box ${selIdx === idx ? "selected" : ""}" onclick="selectMatchMarket('${m.id}', ${idx})">
           <div>
@@ -859,7 +721,6 @@
           <div class="odd-pill">@${Number(o.odd).toFixed(2)}</div>
         </div>
       `).join("");
-
       return `
         <div class="card ${isHot ? "hot-pulse" : ""}">
           <div class="m-top" onclick="toggleExpandMatch('${m.id}')" style="cursor:pointer;">
@@ -888,32 +749,16 @@
       `;
     }
 
-    function selectMatchMarket(matchId, idx) {
-      selectedMarketByMatch[matchId] = idx;
-      renderAll();
-    }
-
-    function toggleExpandMatch(matchId) {
-      expandedMatches[matchId] = !expandedMatches[matchId];
-      renderAll();
-    }
-
+    function selectMatchMarket(matchId, idx) { selectedMarketByMatch[matchId] = idx; renderAll(); }
+    function toggleExpandMatch(matchId) { expandedMatches[matchId] = !expandedMatches[matchId]; renderAll(); }
     function getSelectedPick(matchId) {
       const m = state.cachedMatches.find(x => x.id === matchId);
       if (!m) return null;
       const opts = getMatchOptions(m);
       const opt = opts[selectedMarketByMatch[matchId] || 0] || opts[0];
       if (!opt) return null;
-      return {
-        matchId: m.id,
-        game: `${m.home} vs ${m.away}`,
-        market: opt.cleanMarket,
-        odd: Number(opt.odd),
-        prob: Number(opt.prob),
-        tag: opt.tag
-      };
+      return { matchId: m.id, game: `${m.home} vs ${m.away}`, market: opt.cleanMarket, odd: Number(opt.odd), prob: Number(opt.prob), tag: opt.tag };
     }
-
     function sendToCascade(matchId) {
       const pick = getSelectedPick(matchId);
       if (!pick) return;
@@ -924,7 +769,6 @@
       saveState();
       switchTab("cascata");
     }
-
     function addToSlip(matchId) {
       const pick = getSelectedPick(matchId);
       if (!pick) return;
@@ -934,7 +778,6 @@
       updateHeaderBadges();
       openModal("modalSlip");
     }
-
     function startInPlay(matchId) {
       const pick = getSelectedPick(matchId);
       if (!pick) return;
@@ -942,41 +785,26 @@
       const raw = prompt(`Valor da entrada (€) para ${pick.game} @${pick.odd.toFixed(2)}:`, defStake);
       if (raw === null) return;
       const stake = Math.max(0, parseFloat(raw.replace(",", ".")) || 0);
-      state.inPlay.unshift({
-        id: "ip-" + Date.now(),
-        ...pick,
-        stake
-      });
+      state.inPlay.unshift({ id: "ip-" + Date.now(), ...pick, stake });
       saveState();
       renderAll();
       switchTab("inicio");
     }
-
     function settleInPlay(id, won) {
       const idx = state.inPlay.findIndex(x => x.id === id);
       if (idx === -1) return;
       const item = state.inPlay[idx];
       state.inPlay.splice(idx, 1);
-
       const pnl = won ? +(item.stake * (item.odd - 1)).toFixed(2) : -item.stake;
       state.bankroll.current = Math.max(0, +(state.bankroll.current + pnl).toFixed(2));
       state.bankroll.todayPnl = +(state.bankroll.todayPnl + pnl).toFixed(2));
-
       state.history.unshift({
-        id: "h-" + Date.now(),
-        date: getLisbonDateStr(0),
-        game: item.game,
-        market: item.market,
-        odd: item.odd,
-        stake: item.stake,
-        pnl,
-        won,
-        tag: item.tag || "Geral"
+        id: "h-" + Date.now(), date: getLisbonDateStr(0), game: item.game, market: item.market,
+        odd: item.odd, stake: item.stake, pnl, won, tag: item.tag || "Geral"
       });
       saveState();
       renderAll();
     }
-
     function copyPick(matchId) {
       const pick = getSelectedPick(matchId);
       if (!pick) return;
@@ -985,41 +813,28 @@
       alert("Copiado:\n" + txt);
     }
 
-    /* RADAR TAB */
     function setRadarFilter(f) {
       radarFilter = f;
-      ["all", "live", "sufoco", "goal", "ready"].forEach(k => {
-        document.getElementById("rf-" + k)?.classList.toggle("active", k === f);
-      });
+      ["all", "live", "sufoco", "goal", "ready"].forEach(k => document.getElementById("rf-" + k)?.classList.toggle("active", k === f));
       renderRadar();
     }
-
     function renderRadar() {
       let list = [...state.cachedMatches];
       if (radarFilter === "live") list = list.filter(m => m.status === "LIVE");
       if (radarFilter === "sufoco") list = list.filter(m => (m.sufoco || 0) >= 85);
       if (radarFilter === "goal") list = list.filter(m => m.nextGoal && (m.nextGoal.prob || 0) >= 80);
       if (radarFilter === "ready") list = list.filter(m => !m.xiSoon);
-
       const el = document.getElementById("radarList");
-      el.innerHTML = list.length
-        ? list.map(renderMatchCard).join("")
-        : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Sem jogos neste filtro no momento.</div>`;
+      el.innerHTML = list.length ? list.map(renderMatchCard).join("") : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Sem jogos neste filtro no momento.</div>`;
     }
 
-    /* PRÓXIMOS TAB (7 DIAS + LIGAS FAVORITAS EDITÁVEIS) */
     function setSportFilter(sp, btn) {
       sportFilter = sp;
       document.querySelectorAll("#tab-proximos .chips .chip").forEach(c => c.classList.remove("active"));
       btn?.classList.add("active");
       renderProximos();
     }
-
-    function setDayFilter(d) {
-      selectedDay = d;
-      renderProximos();
-    }
-
+    function setDayFilter(d) { selectedDay = d; renderProximos(); }
     function renderDayStrip() {
       const dias = ["DO", "SE", "TE", "QU", "QT", "SX", "SA"];
       let html = "";
@@ -1032,7 +847,6 @@
       }
       document.getElementById("dayStrip").innerHTML = html;
     }
-
     function toggleFavoriteLeague(league, ev) {
       ev.stopPropagation();
       const idx = state.favLeagues.indexOf(league);
@@ -1041,12 +855,7 @@
       saveState();
       renderProximos();
     }
-
-    function toggleLeagueAccordion(league) {
-      openLeagues[league] = !openLeagues[league];
-      renderProximos();
-    }
-
+    function toggleLeagueAccordion(league) { openLeagues[league] = !openLeagues[league]; renderProximos(); }
     function renderProximos() {
       renderDayStrip();
       const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
@@ -1056,23 +865,16 @@
         if (q && !`${m.league} ${m.home} ${m.away}`.toLowerCase().includes(q)) return false;
         return true;
       });
-
       const liveCount = matches.filter(m => m.status === "LIVE").length;
       const liveBadge = document.getElementById("proxLiveBadge");
       liveBadge.style.display = liveCount > 0 ? "inline-block" : "none";
       liveBadge.textContent = `${liveCount} AO VIVO`;
       document.getElementById("proxTotalCount").textContent = matches.length;
-
       const byLeague = {};
-      matches.forEach(m => {
-        if (!byLeague[m.league]) byLeague[m.league] = [];
-        byLeague[m.league].push(m);
-      });
-
+      matches.forEach(m => { if (!byLeague[m.league]) byLeague[m.league] = []; byLeague[m.league].push(m); });
       const allLeagueNames = Object.keys(byLeague);
       const favs = state.favLeagues.filter(l => allLeagueNames.includes(l));
       const others = allLeagueNames.filter(l => !state.favLeagues.includes(l)).sort();
-
       const buildGroup = (list) => list.map(lg => {
         const items = byLeague[lg];
         const isFav = state.favLeagues.includes(lg);
@@ -1095,29 +897,24 @@
           ${isOpen ? `<div style="padding-left:6px;margin-bottom:8px;">${items.map(renderMatchCard).join("")}</div>` : ""}
         `;
       }).join("");
-
       const container = document.getElementById("leaguesContainer");
       if (!allLeagueNames.length) {
         container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Sem jogos registados para este dia/modalidade.</div>`;
         return;
       }
-
       container.innerHTML = `
         ${favs.length ? `<div class="sec-head" style="color:var(--amber);"><span>★ Competições Favoritas</span></div>${buildGroup(favs)}` : ""}
         ${others.length ? `<div class="sec-head"><span>🌐 Outras Competições [A-Z]</span></div>${buildGroup(others)}` : ""}
       `;
     }
 
-    /* SUGESTÕES DE CASCATA */
     function renderCascadeSuggestions() {
       const amount = Math.max(0.5, parseFloat(document.getElementById("sugAmount")?.value) || 5);
       const profile = document.getElementById("sugProfile")?.value || "seguranca";
       const container = document.getElementById("sugListContainer");
       if (!container) return;
-
       const desiredSteps = profile === "rapida" ? 2 : profile === "equilibrada" ? 4 : 3;
       const minProb = profile === "seguranca" ? 85 : profile === "rapida" ? 86 : 82;
-
       const candidates = [];
       state.cachedMatches.forEach(m => {
         if (profile === "seguranca" && m.xiSoon) return;
@@ -1126,27 +923,18 @@
         opts.sort((a, b) => profile === "equilibrada" ? (b.ev - a.ev) : (b.prob - a.prob));
         const best = opts[0];
         candidates.push({
-          matchId: m.id,
-          game: `${m.home} vs ${m.away}`,
-          dateLabel: `${m.date.slice(5).replace("-", ".")} ${m.time}`,
-          market: best.cleanMarket,
-          odd: Number(best.odd),
-          prob: Number(best.prob),
-          bookie: best.bookie
+          matchId: m.id, game: `${m.home} vs ${m.away}`, dateLabel: `${m.date.slice(5).replace("-", ".")} ${m.time}`,
+          market: best.cleanMarket, odd: Number(best.odd), prob: Number(best.prob), bookie: best.bookie
         });
       });
-
       candidates.sort((a, b) => profile === "equilibrada" ? (b.odd * b.prob - a.odd * a.prob) : (b.prob - a.prob));
       const picked = candidates.slice(0, desiredSteps);
-
       if (!picked.length) {
         lastBuiltSuggestion = null;
         container.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:6px 0;">Sem jogos suficientes neste perfil agora. Atualiza o Radar ou escolhe "Equilibrada".</div>`;
         return;
       }
-
-      let cur = amount;
-      let combProb = 1;
+      let cur = amount, combProb = 1;
       const stepsPlan = picked.map((p, i) => {
         const nextVal = +(cur * p.odd).toFixed(2);
         const row = { ...p, step: i + 1, stakeIn: cur, returnOut: nextVal };
@@ -1154,20 +942,11 @@
         combProb *= (p.prob / 100);
         return row;
       });
-
       const avgOdd = +(picked.reduce((acc, p) => acc + p.odd, 0) / picked.length).toFixed(2);
       const totalReturn = stepsPlan[stepsPlan.length - 1].returnOut;
       const netProfit = +(totalReturn - amount).toFixed(2);
       const combProbPct = Math.round(combProb * 100);
-
-      lastBuiltSuggestion = {
-        amount,
-        profile,
-        totalSteps: stepsPlan.length,
-        avgOdd,
-        stepsPlan
-      };
-
+      lastBuiltSuggestion = { amount, profile, totalSteps: stepsPlan.length, avgOdd, stepsPlan };
       container.innerHTML = `
         ${stepsPlan.map(s => `
           <div class="step-row">
@@ -1189,101 +968,51 @@
     }
 
     function applyCascadeSuggestion() {
-      if (!lastBuiltSuggestion || !lastBuiltSuggestion.stepsPlan.length) {
-        alert("Não há sugestão disponível para aplicar.");
-        return;
-      }
-      const c = getActiveCascade();
-      const s = lastBuiltSuggestion;
-      const first = s.stepsPlan[0];
-      c.initialStake = s.amount;
-      c.currentAmount = s.amount;
-      c.totalSteps = s.totalSteps;
-      c.currentStep = 1;
-      c.targetOdd = first.odd;
-      c.plannedPicks = s.stepsPlan;
+      if (!lastBuiltSuggestion || !lastBuiltSuggestion.stepsPlan.length) { alert("Não há sugestão disponível."); return; }
+      const c = getActiveCascade(), s = lastBuiltSuggestion, first = s.stepsPlan[0];
+      c.initialStake = s.amount; c.currentAmount = s.amount; c.totalSteps = s.totalSteps;
+      c.currentStep = 1; c.targetOdd = first.odd; c.plannedPicks = s.stepsPlan;
       c.matchLabel = `${first.game} (${first.market} @${first.odd.toFixed(2)})`;
-      saveState();
-      renderCascade();
-      renderHome();
+      saveState(); renderCascade(); renderHome();
       alert(`Plano de ${fmtEur(s.amount)} aplicado em "${c.name}"!`);
     }
 
-    /* CASCATA TAB */
     function getActiveCascade() {
       let c = state.cascades.find(x => x.id === state.activeCascadeId);
-      if (!c) {
-        c = state.cascades[0];
-        state.activeCascadeId = c.id;
-      }
+      if (!c) { c = state.cascades[0]; state.activeCascadeId = c.id; }
       if (!Array.isArray(c.plannedPicks)) c.plannedPicks = [];
       return c;
     }
-
-    function selectCascade(id) {
-      state.activeCascadeId = id;
-      saveState();
-      renderCascade();
-    }
-
+    function selectCascade(id) { state.activeCascadeId = id; saveState(); renderCascade(); }
     function createNewCascade() {
       const name = prompt("Nome da nova cascata:", `Cascata #${state.cascades.length + 1}`);
       if (!name) return;
       const id = "cas-" + Date.now();
       state.cascades.push({
-        id,
-        name: name.trim(),
-        preset: "rollover",
-        initialStake: 0,
-        currentAmount: 0,
-        totalSteps: 5,
-        currentStep: 1,
-        targetOdd: 1.30,
-        vaultPct: 0,
-        vault: 0,
-        matchLabel: "Nenhum selecionado",
-        plannedPicks: []
+        id, name: name.trim(), preset: "rollover", initialStake: 0, currentAmount: 0,
+        totalSteps: 5, currentStep: 1, targetOdd: 1.30, vaultPct: 0, vault: 0,
+        matchLabel: "Nenhum selecionado", plannedPicks: []
       });
-      state.activeCascadeId = id;
-      saveState();
-      renderCascade();
+      state.activeCascadeId = id; saveState(); renderCascade();
     }
-
     function deleteCurrentCascade() {
-      if (state.cascades.length <= 1) {
-        alert("Tens de manter pelo menos 1 cascata.");
-        return;
-      }
+      if (state.cascades.length <= 1) { alert("Tens de manter pelo menos 1 cascata."); return; }
       state.cascades = state.cascades.filter(c => c.id !== state.activeCascadeId);
-      state.activeCascadeId = state.cascades[0].id;
-      saveState();
-      renderCascade();
+      state.activeCascadeId = state.cascades[0].id; saveState(); renderCascade();
     }
-
     function setCascadePreset(preset) {
-      const c = getActiveCascade();
-      c.preset = preset;
+      const c = getActiveCascade(); c.preset = preset;
       if (preset === "rollover") c.vaultPct = 0;
       if (preset === "protected") c.vaultPct = 30;
       if (preset === "conservative") c.vaultPct = 50;
-      saveState();
-      renderCascade();
+      saveState(); renderCascade();
     }
-
     function updateCascadeField(field, val) {
-      const c = getActiveCascade();
-      c[field] = val;
-      if (field === "initialStake" && c.currentStep === 1) {
-        c.currentAmount = val;
-      }
-      if (field === "vaultPct") {
-        c.preset = val === 0 ? "rollover" : val === 30 ? "protected" : val === 50 ? "conservative" : "custom";
-      }
-      saveState();
-      renderCascade();
-      renderHome();
+      const c = getActiveCascade(); c[field] = val;
+      if (field === "initialStake" && c.currentStep === 1) c.currentAmount = val;
+      if (field === "vaultPct") c.preset = val === 0 ? "rollover" : val === 30 ? "protected" : val === 50 ? "conservative" : "custom";
+      saveState(); renderCascade(); renderHome();
     }
-
     function stepCascade(won) {
       const c = getActiveCascade();
       if (won) {
@@ -1292,60 +1021,35 @@
         const gross = +(c.currentAmount * oddUsed).toFixed(2);
         const profit = Math.max(0, +(gross - c.currentAmount).toFixed(2));
         const toVault = +(profit * (c.vaultPct / 100)).toFixed(2);
-        const nextStake = +(gross - toVault).toFixed(2);
         c.vault = +(c.vault + toVault).toFixed(2);
-        c.currentAmount = nextStake;
+        c.currentAmount = +(gross - toVault).toFixed(2);
         c.currentStep = Math.min(c.totalSteps, c.currentStep + 1);
         const nextPick = c.plannedPicks[c.currentStep - 1];
-        if (nextPick) {
-          c.targetOdd = nextPick.odd;
-          c.matchLabel = `${nextPick.game} (${nextPick.market} @${nextPick.odd.toFixed(2)})`;
-        }
+        if (nextPick) { c.targetOdd = nextPick.odd; c.matchLabel = `${nextPick.game} (${nextPick.market} @${nextPick.odd.toFixed(2)})`; }
       } else {
-        c.currentStep = 1;
-        c.currentAmount = c.initialStake;
+        c.currentStep = 1; c.currentAmount = c.initialStake;
         const firstPick = c.plannedPicks[0];
-        if (firstPick) {
-          c.targetOdd = firstPick.odd;
-          c.matchLabel = `${firstPick.game} (${firstPick.market} @${firstPick.odd.toFixed(2)})`;
-        }
+        if (firstPick) { c.targetOdd = firstPick.odd; c.matchLabel = `${firstPick.game} (${firstPick.market} @${firstPick.odd.toFixed(2)})`; }
       }
-      saveState();
-      renderCascade();
-      renderHome();
+      saveState(); renderCascade(); renderHome();
     }
-
     function transferVaultToBankroll() {
       const c = getActiveCascade();
-      if (c.vault <= 0) {
-        alert("O cofre desta cascata está a 0,00€.");
-        return;
-      }
+      if (c.vault <= 0) { alert("O cofre desta cascata está a 0,00€."); return; }
       const val = c.vault;
       state.bankroll.current = +(state.bankroll.current + val).toFixed(2);
-      state.bankroll.todayPnl = +(state.bankroll.todayPnl + val).toFixed(2));
+      state.bankroll.todayPnl = +(state.bankroll.todayPnl + val).toFixed(2);
       c.vault = 0;
       state.history.unshift({
-        id: "h-" + Date.now(),
-        date: getLisbonDateStr(0),
-        game: `Cofre ${c.name}`,
-        market: "Transferência Cascata → Caixa",
-        odd: c.targetOdd,
-        stake: val,
-        pnl: val,
-        won: true,
-        tag: "Cascata"
+        id: "h-" + Date.now(), date: getLisbonDateStr(0), game: `Cofre ${c.name}`,
+        market: "Transferência Cascata → Caixa", odd: c.targetOdd, stake: val, pnl: val, won: true, tag: "Cascata"
       });
-      saveState();
-      renderAll();
-      alert(`Transferidos ${fmtEur(val)} para a tua Caixa!`);
+      saveState(); renderAll(); alert(`Transferidos ${fmtEur(val)} para a tua Caixa!`);
     }
-
     function renderCascade() {
       renderCascadeSuggestions();
       const sel = document.getElementById("cascadeSelect");
       sel.innerHTML = state.cascades.map(c => `<option value="${c.id}" ${c.id === state.activeCascadeId ? "selected" : ""}>${c.name}</option>`).join("");
-
       const c = getActiveCascade();
       document.getElementById("casName").value = c.name;
       document.getElementById("casPreset").value = c.preset;
@@ -1357,9 +1061,7 @@
       document.getElementById("casCurAmount").value = c.currentAmount;
       document.getElementById("casMatchLabel").textContent = c.matchLabel || "Nenhum selecionado";
       document.getElementById("casVaultAmount").textContent = fmtEur(c.vault);
-
-      let simStake = c.currentStep === 1 ? c.initialStake : c.currentAmount;
-      let stepsHtml = "";
+      let simStake = c.currentStep === 1 ? c.initialStake : c.currentAmount, stepsHtml = "";
       for (let s = 1; s <= c.totalSteps; s++) {
         const pPick = c.plannedPicks[s - 1];
         const stepOdd = pPick ? pPick.odd : c.targetOdd;
@@ -1384,15 +1086,11 @@
       document.getElementById("cascadeStepsList").innerHTML = stepsHtml;
     }
 
-    /* ALERTAS TAB */
     function setAlertFilter(f) {
       alertFilter = f;
-      ["all", "crit", "ev", "ready"].forEach(k => {
-        document.getElementById("af-" + k)?.classList.toggle("active", k === f);
-      });
+      ["all", "crit", "ev", "ready"].forEach(k => document.getElementById("af-" + k)?.classList.toggle("active", k === f));
       renderAlerts();
     }
-
     function renderAlerts() {
       let list = [...state.cachedAlerts];
       if (alertFilter === "crit") list = list.filter(a => (a.prob || 0) >= 85);
@@ -1401,7 +1099,6 @@
         const readyIds = new Set(state.cachedMatches.filter(m => !m.xiSoon).map(m => m.id));
         list = list.filter(a => !a.matchId || readyIds.has(a.matchId));
       }
-
       const el = document.getElementById("alertsList");
       el.innerHTML = list.length ? list.map(a => `
         <div class="card ${a.prob >= 85 ? "hot-pulse" : ""}">
@@ -1424,67 +1121,49 @@
       `).join("") : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">Sem alertas ≥81% neste filtro.</div>`;
     }
 
-    /* CAIXA & BACKUP */
     function adjustBankroll(type) {
       const label = type === "deposit" ? "Valor a depositar (€):" : type === "withdraw" ? "Valor a levantar (€):" : "Definir saldo exato (€):";
       const raw = prompt(label, "0");
       if (raw === null) return;
       const val = Math.max(0, parseFloat(raw.replace(",", ".")) || 0);
-      if (type === "deposit") {
-        state.bankroll.initial = +(state.bankroll.initial + val).toFixed(2);
-        state.bankroll.current = +(state.bankroll.current + val).toFixed(2);
-      } else if (type === "withdraw") {
-        state.bankroll.current = Math.max(0, +(state.bankroll.current - val).toFixed(2));
-      } else {
-        state.bankroll.initial = val;
-        state.bankroll.current = val;
-      }
-      saveState();
-      renderAll();
-      renderCaixa();
+      if (type === "deposit") { state.bankroll.initial = +(state.bankroll.initial + val).toFixed(2); state.bankroll.current = +(state.bankroll.current + val).toFixed(2); }
+      else if (type === "withdraw") { state.bankroll.current = Math.max(0, +(state.bankroll.current - val).toFixed(2)); }
+      else { state.bankroll.initial = val; state.bankroll.current = val; }
+      saveState(); renderAll(); renderCaixa();
     }
-
     function saveBankrollSettings() {
       state.bankroll.stakeBase = Math.max(0, parseFloat(document.getElementById("cxStake").value) || 0);
       state.bankroll.stopLoss = Math.max(0, parseFloat(document.getElementById("cxStopLoss").value) || 0);
       state.bankroll.stopWin = Math.max(0, parseFloat(document.getElementById("cxStopWin").value) || 0);
-      saveState();
-      renderHome();
+      saveState(); renderHome();
     }
-
     function renderCaixa() {
       document.getElementById("cxBalance").textContent = fmtEur(state.bankroll.current);
       const totalPnl = +(state.bankroll.current - state.bankroll.initial).toFixed(2);
       const pnlEl = document.getElementById("cxTotalProfit");
       pnlEl.textContent = (totalPnl >= 0 ? "+" : "") + fmtEur(totalPnl);
       pnlEl.style.color = totalPnl >= 0 ? "var(--green)" : "var(--red)";
-
       document.getElementById("cxStake").value = state.bankroll.stakeBase;
       document.getElementById("cxStopLoss").value = state.bankroll.stopLoss;
       document.getElementById("cxStopWin").value = state.bankroll.stopWin;
-
       const byTag = {};
       state.history.forEach(h => {
         const t = h.tag || "Geral";
         if (!byTag[t]) byTag[t] = { won: 0, total: 0 };
-        byTag[t].total++;
-        if (h.won) byTag[t].won++;
+        byTag[t].total++; if (h.won) byTag[t].won++;
       });
       const tags = Object.keys(byTag);
       document.getElementById("winRateStats").innerHTML = tags.length
         ? tags.map(t => `<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>${t}</span><strong>${Math.round((byTag[t].won / byTag[t].total) * 100)}% (${byTag[t].won}/${byTag[t].total})</strong></div>`).join("")
         : "Sem apostas concluídas ainda.";
-
       document.getElementById("historyList").innerHTML = state.history.length
         ? state.history.slice(0, 30).map(h => `
           <div class="step-row">
             <div><strong>${h.game}</strong><div style="font-size:11px;color:var(--muted);">${h.market} @${Number(h.odd).toFixed(2)}</div></div>
             <strong style="color:${h.won ? "var(--green)" : "var(--red)"};">${h.pnl >= 0 ? "+" : ""}${fmtEur(h.pnl)}</strong>
           </div>
-        `).join("")
-        : `<div style="font-size:12px;color:var(--muted);">Histórico vazio.</div>`;
+        `).join("") : `<div style="font-size:12px;color:var(--muted);">Histórico vazio.</div>`;
     }
-
     function calcHedge() {
       const o1 = parseFloat(document.getElementById("hgOdd1").value);
       const s1 = parseFloat(document.getElementById("hgStake1").value);
@@ -1495,14 +1174,11 @@
       document.getElementById("hgResult").textContent = `Apostar ${fmtEur(s2)} na cobertura → Lucro garantido: ${fmtEur(profit)}`;
     }
 
-    /* BOLETIM */
     function renderSlip() {
-      const box = document.getElementById("slipItems");
-      const sum = document.getElementById("slipSummary");
+      const box = document.getElementById("slipItems"), sum = document.getElementById("slipSummary");
       if (!state.slip.length) {
         box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">O teu boletim está vazio.</div>`;
-        sum.style.display = "none";
-        return;
+        sum.style.display = "none"; return;
       }
       sum.style.display = "block";
       box.innerHTML = state.slip.map((s, i) => `
@@ -1511,33 +1187,18 @@
           <div><strong>@${s.odd.toFixed(2)}</strong> <button class="btn-sm" style="margin-left:6px;" onclick="removeFromSlip(${i})">✕</button></div>
         </div>
       `).join("");
-
       const totalOdd = state.slip.reduce((acc, s) => acc * s.odd, 1);
       const combProb = Math.round(state.slip.reduce((acc, s) => acc * (s.prob / 100), 1) * 100);
       const stakeInput = document.getElementById("slipStakeInput");
       if (!stakeInput.value) stakeInput.value = state.bankroll.stakeBase || 0;
       const stake = parseFloat(stakeInput.value) || 0;
-
       document.getElementById("slipTotalOdd").textContent = "@" + totalOdd.toFixed(2);
       document.getElementById("slipCombProb").textContent = combProb + "%";
       document.getElementById("slipEstReturn").textContent = fmtEur(stake * totalOdd);
       document.getElementById("slipProbWarn").style.display = combProb < 70 ? "block" : "none";
     }
-
-    function removeFromSlip(i) {
-      state.slip.splice(i, 1);
-      saveState();
-      updateHeaderBadges();
-      renderSlip();
-    }
-
-    function clearSlip() {
-      state.slip = [];
-      saveState();
-      updateHeaderBadges();
-      renderSlip();
-    }
-
+    function removeFromSlip(i) { state.slip.splice(i, 1); saveState(); updateHeaderBadges(); renderSlip(); }
+    function clearSlip() { state.slip = []; saveState(); updateHeaderBadges(); renderSlip(); }
     function confirmSlip() {
       if (!state.slip.length) return;
       const stake = Math.max(0, parseFloat(document.getElementById("slipStakeInput").value) || 0);
@@ -1545,30 +1206,17 @@
       const combProb = Math.round(state.slip.reduce((acc, s) => acc * (s.prob / 100), 1) * 100);
       const title = state.slip.length === 1 ? state.slip[0].game : `Múltipla (${state.slip.length} jogos)`;
       const mkt = state.slip.map(s => s.market).join(" + ");
-
       state.inPlay.unshift({
-        id: "ip-" + Date.now(),
-        matchId: state.slip[0].matchId,
-        game: title,
-        market: mkt,
-        odd: totalOdd,
-        prob: combProb,
-        stake,
-        tag: state.slip.length > 1 ? "Múltipla" : state.slip[0].tag
+        id: "ip-" + Date.now(), matchId: state.slip[0].matchId, game: title, market: mkt,
+        odd: totalOdd, prob: combProb, stake, tag: state.slip.length > 1 ? "Múltipla" : state.slip[0].tag
       });
-      state.slip = [];
-      saveState();
-      closeModal("modalSlip");
-      renderAll();
-      switchTab("inicio");
+      state.slip = []; saveState(); closeModal("modalSlip"); renderAll(); switchTab("inicio");
     }
 
-    /* DEFINIÇÕES & PIN LOCK */
     function renderSettings() {
       document.getElementById("setWorkerUrl").value = state.workerUrl;
       document.getElementById("setPinEnabled").value = String(state.pinEnabled);
       document.getElementById("setPinCode").value = state.pinCode;
-
       document.getElementById("favLeaguesEditor").innerHTML = state.favLeagues.map((lg, i) => `
         <div class="step-row">
           <span>★ ${lg}</span>
@@ -1580,160 +1228,97 @@
         </div>
       `).join("");
     }
-
     function moveFavoriteLeague(idx, dir) {
       if (dir === 0) state.favLeagues.splice(idx, 1);
       else if (idx + dir >= 0 && idx + dir < state.favLeagues.length) {
-        const tmp = state.favLeagues[idx];
-        state.favLeagues[idx] = state.favLeagues[idx + dir];
-        state.favLeagues[idx + dir] = tmp;
+        const tmp = state.favLeagues[idx]; state.favLeagues[idx] = state.favLeagues[idx + dir]; state.favLeagues[idx + dir] = tmp;
       }
-      saveState();
-      renderSettings();
-      renderProximos();
+      saveState(); renderSettings(); renderProximos();
     }
-
     function addFavoriteLeaguePrompt() {
       const lg = prompt("Nome exato da competição favorita:");
       if (!lg || !lg.trim()) return;
       if (!state.favLeagues.includes(lg.trim())) state.favLeagues.unshift(lg.trim());
-      saveState();
-      renderSettings();
-      renderProximos();
+      saveState(); renderSettings(); renderProximos();
     }
-
     function saveSettings() {
       state.workerUrl = document.getElementById("setWorkerUrl").value.trim();
       state.pinEnabled = document.getElementById("setPinEnabled").value === "true";
       state.pinCode = document.getElementById("setPinCode").value.trim() || "1904";
-      saveState();
-      updateHeaderBadges();
+      saveState(); updateHeaderBadges();
     }
-
     function lockNow() {
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinError").textContent = "";
+      document.getElementById("pinInput").value = ""; document.getElementById("pinError").textContent = "";
       document.getElementById("lockScreen").classList.add("active");
     }
-
     function unlockPin() {
-      const val = document.getElementById("pinInput").value;
-      if (val === state.pinCode) {
-        document.getElementById("pinInput").value = "";
-        document.getElementById("pinError").textContent = "";
+      if (document.getElementById("pinInput").value === state.pinCode) {
+        document.getElementById("pinInput").value = ""; document.getElementById("pinError").textContent = "";
         document.getElementById("lockScreen").classList.remove("active");
-      } else {
-        document.getElementById("pinError").textContent = "PIN incorreto.";
-      }
+      } else { document.getElementById("pinError").textContent = "PIN incorreto."; }
     }
-
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `jl38-backup-${getLisbonDateStr(0)}.json`;
-      a.click();
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `jl38-backup-${getLisbonDateStr(0)}.json`; a.click();
     }
-
     function importBackup(ev) {
       const file = ev.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try {
-          state = { ...defaultState(), ...JSON.parse(reader.result) };
-          saveState();
-          renderAll();
-          alert("Backup restaurado com sucesso!");
-        } catch (_) {
-          alert("Ficheiro inválido.");
-        }
+        try { state = { ...defaultState(), ...JSON.parse(reader.result) }; saveState(); renderAll(); alert("Backup restaurado!"); }
+        catch (_) { alert("Ficheiro inválido."); }
       };
       reader.readAsText(file);
     }
-
     async function forceClearCache() {
-      if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
-      }
+      if ("caches" in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
       location.reload(true);
     }
-
     function hardResetZero() {
-      if (!confirm("Tens a certeza? Vai repor banca, cascatas e histórico tudo a 0,00€.")) return;
-      localStorage.removeItem(STORAGE_KEY);
-      state = defaultState();
-      saveState();
-      renderAll();
-      closeModal("modalSettings");
+      if (!confirm("Repor banca, cascatas e histórico tudo a 0,00€?")) return;
+      localStorage.removeItem(STORAGE_KEY); state = defaultState(); saveState(); renderAll(); closeModal("modalSettings");
     }
 
-    /* WAKE LOCK (ECRÃ SEMPRE LIGADO) */
     async function requestWakeLockInternal() {
       const btn = document.getElementById("wakeBtn");
       try {
         if ("wakeLock" in navigator) {
           wakeLockObj = await navigator.wakeLock.request("screen");
-          if (btn) {
-            btn.classList.add("green-active");
-            btn.textContent = "☀ Ecrã Ativo";
-          }
+          if (btn) { btn.classList.add("green-active"); btn.textContent = "☀ Ecrã Ativo"; }
           wakeLockObj.addEventListener("release", () => {
             wakeLockObj = null;
-            if (!wakeLockWanted && btn) {
-              btn.classList.remove("green-active");
-              btn.textContent = "☀ Ecrã Ligado";
-            }
+            if (!wakeLockWanted && btn) { btn.classList.remove("green-active"); btn.textContent = "☀ Ecrã Ligado"; }
           });
         }
-      } catch (_) {
-        wakeLockWanted = false;
-        alert("O navegador não permitiu manter o ecrã ligado.");
-      }
+      } catch (_) { wakeLockWanted = false; alert("O navegador não permitiu manter o ecrã ligado."); }
     }
-
     async function toggleWakeLock() {
       const btn = document.getElementById("wakeBtn");
-      if (!wakeLockWanted) {
-        wakeLockWanted = true;
-        await requestWakeLockInternal();
-      } else {
+      if (!wakeLockWanted) { wakeLockWanted = true; await requestWakeLockInternal(); }
+      else {
         wakeLockWanted = false;
-        if (wakeLockObj) {
-          await wakeLockObj.release();
-          wakeLockObj = null;
-        }
-        if (btn) {
-          btn.classList.remove("green-active");
-          btn.textContent = "☀ Ecrã Ligado";
-        }
+        if (wakeLockObj) { await wakeLockObj.release(); wakeLockObj = null; }
+        if (btn) { btn.classList.remove("green-active"); btn.textContent = "☀ Ecrã Ligado"; }
       }
     }
-
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && wakeLockWanted && !wakeLockObj) {
-        requestWakeLockInternal();
-      }
+      if (document.visibilityState === "visible" && wakeLockWanted && !wakeLockObj) requestWakeLockInternal();
     });
 
-    /* HOME RENDER */
     function renderHome() {
       document.getElementById("homeBalance").textContent = fmtEur(state.bankroll.current);
-      const tp = state.bankroll.todayPnl;
-      const tpEl = document.getElementById("homeTodayPnl");
+      const tp = state.bankroll.todayPnl, tpEl = document.getElementById("homeTodayPnl");
       tpEl.textContent = (tp >= 0 ? "+" : "") + fmtEur(tp);
       tpEl.style.color = tp >= 0 ? "var(--green)" : "var(--red)";
-
       document.getElementById("zeroStartPrompt").style.display = state.bankroll.current === 0 ? "block" : "none";
       document.getElementById("homeStopLoss").textContent = fmtEur(state.bankroll.stopLoss);
       document.getElementById("homeStopWin").textContent = fmtEur(state.bankroll.stopWin);
-
       const cas = getActiveCascade();
       document.getElementById("homeCascadeTitle").textContent = `${cas.name} · Degrau ${cas.currentStep}/${cas.totalSteps}`;
       document.getElementById("homeCascadeStake").textContent = `Stake: ${fmtEur(cas.currentAmount)}`;
       document.getElementById("homeCascadeVault").textContent = `Cofre: ${fmtEur(cas.vault)}`;
-
       const ipBlock = document.getElementById("inPlayBlock");
       ipBlock.style.display = state.inPlay.length ? "block" : "none";
       document.getElementById("inPlayCount").textContent = state.inPlay.length;
@@ -1750,13 +1335,8 @@
           </div>
         </div>
       `).join("");
-
-      const top2 = [...state.cachedMatches]
-        .sort((a, b) => (b.sufoco || 0) - (a.sufoco || 0))
-        .slice(0, 2);
-      document.getElementById("topSignalsList").innerHTML = top2.length
-        ? top2.map(renderMatchCard).join("")
-        : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">A carregar sinais...</div>`;
+      const top2 = [...state.cachedMatches].sort((a, b) => (b.sufoco || 0) - (a.sufoco || 0)).slice(0, 2);
+      document.getElementById("topSignalsList").innerHTML = top2.length ? top2.map(renderMatchCard).join("") : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">A carregar sinais...</div>`;
     }
 
     function updateHeaderBadges() {
@@ -1769,25 +1349,12 @@
     }
 
     function renderAll() {
-      updateHeaderBadges();
-      renderHome();
-      renderRadar();
-      renderProximos();
-      renderCascade();
-      renderAlerts();
+      updateHeaderBadges(); renderHome(); renderRadar(); renderProximos(); renderCascade(); renderAlerts();
     }
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-
-    if (state.pinEnabled) {
-      lockNow();
-    }
-
-    renderAll();
-    syncData(false);
-    setInterval(() => syncData(false), 30000);
+    if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(() => {}); }
+    if (state.pinEnabled) lockNow();
+    renderAll(); syncData(false); setInterval(() => syncData(false), 30000);
   </script>
 </body>
 </html>
