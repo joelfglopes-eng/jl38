@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0e0d" />
+  <title>1904 RADAR · JL³⁸</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
+  <style>
+    :root {
+      --bg: #090d0c;
+      --surface: #111816;
+      --surface-2: #16201d;
+      --border: #22312c;
+      --border-green: #1f6f50;
+      --green: #10b981;
+      --green-bright: #22c55e;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --red: #dc2626;
+      --red-bright: #ef4444;
+      --red-bg: rgba(220, 38, 38, 0.16);
+      --text: #f3f6f5;
+      --muted: #8fa39c;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 12, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--red);
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      line-height: 1.1;
+    }
+
+    .brand-title span { color: var(--red-bright); }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-btn.active {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green-bright);
+    }
+
+    .bank-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 10px;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .bank-box small { display: block; font-size: 9px; color: var(--muted); }
+    .bank-box strong { font-size: 12px; color: var(--green-bright); }
+
+    /* CONTAINER & SECTIONS */
+    .container {
+      padding: 12px 14px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* RADAR PANEL */
+    .radar-card {
+      background: linear-gradient(180deg, #0f1a16 0%, #0b110f 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .radar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .radar-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green);
+      letter-spacing: 0.8px;
+    }
+
+    .live-badge {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .radar-visual {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin: 4px auto 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      background:
+        radial-gradient(circle, rgba(16,185,129,0.12) 0%, transparent 70%),
+        repeating-radial-gradient(circle, transparent 0, transparent 23px, rgba(16,185,129,0.18) 24px);
+      overflow: hidden;
+    }
+
+    .radar-visual::before, .radar-visual::after {
+      content: "";
+      position: absolute;
+      background: rgba(16, 185, 129, 0.22);
+    }
+    .radar-visual::before { left: 50%; top: 0; width: 1px; height: 100%; }
+    .radar-visual::after { top: 50%; left: 0; height: 1px; width: 100%; }
+
+    .radar-sweep {
+      position: absolute;
+      inset: 0;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.45) 0deg, transparent 75deg);
+      animation: spin 4s linear infinite;
+      border-radius: 50%;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .radar-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 8px var(--green-bright);
+      transform: translate(-50%, -50%);
+    }
+
+    .radar-controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .radar-controls select {
+      flex: 1;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* MULTI-MODALIDADE GRID (SEM CORTAR BOTÕES) */
+    .sports-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .sport-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sport-chip.active {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--text);
+    }
+
+    /* EVENT CARDS (ESTILO MOCKUP) */
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .event-card.banca-forte {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+    }
+
+    .event-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .badge-minute {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid var(--red);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 10px;
+    }
+
+    .badge-time {
+      background: var(--green-bg);
+      color: var(--green-bright);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .team-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+    }
+
+    .team-box img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+      padding: 2px;
+    }
+
+    .team-name {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .score-box {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .score-box small {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* PRESSURE BAR */
+    .pressure-wrap { margin: 8px 0 10px; }
+
+    .pressure-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-bright);
+      margin-bottom: 5px;
+    }
+
+    .pressure-bar {
+      height: 8px;
+      background: #232d2a;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .pressure-fill {
+      background: linear-gradient(90deg, #059669, #34d399);
+      height: 100%;
+    }
+
+    .stats-mini {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .stat-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .stat-line strong { color: var(--text); }
+
+    .tip-pill {
+      margin-top: 10px;
+      background: var(--green-bg);
+      border: 1px solid var(--border-green);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-bright);
+    }
+
+    .banca-tag {
+      background: var(--green);
+      color: #052e16;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* DAY TABS (HOJE / AMANHÃ / SEXTA) */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .day-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 6px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .day-tab.active {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--text);
+    }
+
+    /* ACCURACY RING */
+    .acc-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: var(--green-bright);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* MOTOR DE BUSCA & CASCATA */
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #059669, #10b981);
+      color: #042116;
+      border: none;
+      border-radius: 11px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .steps-track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0;
+      position: relative;
+    }
+
+    .step-node {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 2;
+    }
+
+    .step-node.done {
+      background: var(--green);
+      color: #042116;
+      border-color: var(--green-bright);
+    }
+
+    .step-node.current {
+      border-color: var(--green-bright);
+      color: var(--green-bright);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+    }
+
+    /* BOLETIM COMPARADOR BETANO VS BETCLIC */
+    .odds-compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .bookie-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .bookie-box.best {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .bookie-box small { display: block; font-size: 10px; color: var(--muted); }
+    .bookie-box strong { font-size: 20px; font-weight: 900; color: var(--green-bright); }
+
+    /* MODAL DETALHE DO EVENTO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: #0d1311;
+      border-top: 1.5px solid var(--green);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .tip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+
+    .tip-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .tip-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tip-actions button {
+      flex: 1;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-add-slip {
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: var(--green-bright);
+    }
+
+    .btn-add-casc {
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+    }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 13, 12, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-item.active { color: var(--green-bright); }
+    .nav-item span.ico { font-size: 17px; }
+
+    .nav-badge {
+      position: absolute;
+      top: -2px;
+      right: 18%;
+      background: var(--red);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+
+    .footer-status {
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      margin: 14px 0 6px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #042116;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 900;
+      z-index: 90;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.jpg" alt="JL38" onerror="this.style.display='none'" />
+      <div>
+        <div class="brand-title">1904 RADAR · <span>JL³⁸</span></div>
+        <div class="brand-sub" id="liveSubtitle">RADAR AO VIVO · 45S</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn" id="btnTopLeagues" onclick="toggleTopLeagues()">★ Top Ligas</button>
+      <div class="bank-box" onclick="editBankroll()">
+        <small>Banca</small>
+        <strong id="bankDisplay">100,00 €</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- MULTI-MODALIDADE (TODAS VISÍVEIS EM 2 FILAS) -->
+    <div class="sports-grid" id="sportsGrid">
+      <button class="sport-chip active" data-sport="Todos">Todos</button>
+      <button class="sport-chip" data-sport="Futebol">⚽ Futebol</button>
+      <button class="sport-chip" data-sport="Futebol Fem">⚽ Fem</button>
+      <button class="sport-chip" data-sport="Ténis">🎾 Ténis</button>
+      <button class="sport-chip" data-sport="Basquetebol">🏀 Basket</button>
+      <button class="sport-chip" data-sport="Lutas">🥊 Lutas</button>
+      <button class="sport-chip" data-sport="Hóquei">🏒 Hóquei</button>
+      <button class="sport-chip" data-sport="Andebol">🤾 Andebol</button>
+    </div>
+
+    <!-- VIEW 1: RADAR AO VIVO -->
+    <section class="view active" id="view-radar">
+      <div class="radar-card">
+        <div class="radar-head">
+          <span class="radar-label">JL³⁸ RADAR · SONAR AO VIVO</span>
+          <span class="live-badge" id="liveCountBadge">0 AO VIVO</span>
+        </div>
+        <div class="radar-visual" id="radarVisual">
+          <div class="radar-sweep"></div>
+        </div>
+        <div class="radar-controls">
+          <select id="minuteFilter" onchange="renderAll()">
+            <option value="all">Minutos: Todos (1' - 90+')</option>
+            <option value="ht">1.ª Parte (1' - 45')</option>
+            <option value="late">Reta Final (65' - 90+')</option>
+            <option value="strong">Só BANCA FORTE (75%+ Pressão)</option>
+          </select>
+          <button class="icon-btn" onclick="loadData(true)" title="Atualizar agora">↻</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>Ao Vivo Pressão</span>
+        <span style="font-size:11px; color:var(--muted)" id="liveFilterHint">Toca num jogo para ver dicas</span>
+      </div>
+      <div id="liveList"></div>
+    </section>
+
+    <!-- VIEW 2: PRÓXIMOS JOGOS (HOJE / AMANHÃ / SEXTA) -->
+    <section class="view" id="view-upcoming">
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="section-title">
+        <span>Alertas Próximos 80%</span>
+        <span style="font-size:11px; color:var(--green-bright)" id="upcomingCount">0 jogos</span>
+      </div>
+      <div id="upcomingList"></div>
+    </section>
+
+    <!-- VIEW 3: MOTOR DE BUSCA & PROJETOS CASCATA -->
+    <section class="view" id="view-cascata">
+      <div class="panel-box">
+        <div class="section-title" style="margin-top:0">
+          <span>Motor de Busca por Odd Alvo</span>
+          <span class="acc-badge">Multi-Desporto</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Odd Alvo</label>
+            <input type="number" step="0.1" id="targetOddInput" value="3.00" onchange="renderSearchEngine()" />
+          </div>
+          <div class="field">
+            <label>Stake (€)</label>
+            <input type="number" step="0.5" id="targetStakeInput" value="2.00" onchange="renderSearchEngine()" />
+          </div>
+          <div class="field">
+            <label>Acerto Mín.</label>
+            <select id="targetAccInput" onchange="renderSearchEngine()">
+              <option value="70">70%+</option>
+              <option value="75" selected>75%+</option>
+              <option value="80">80%+</option>
+            </select>
+          </div>
+        </div>
+        <div id="searchEngineResults"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="section-title" style="margin-top:0">
+          <span>Projeto Cascata · Risco Zero</span>
+          <span class="banca-tag" id="cascataStepBadge">Passo 1/5</span>
+        </div>
+
+        <div class="steps-track" id="cascataTrack"></div>
+
+        <div class="stat-line" style="margin-bottom:6px">
+          <span>Banca Inicial:</span><strong id="cascInitDisp">1,00 €</strong>
+        </div>
+        <div class="stat-line" style="margin-bottom:6px">
+          <span>Banca Atual Cascata:</span><strong style="color:var(--green-bright)" id="cascCurrDisp">1,00 €</strong>
+        </div>
+        <div class="stat-line" style="margin-bottom:10px">
+          <span>Proteção Capital (Risco Zero):</span>
+          <strong style="color:var(--gold)" id="cascProtectDisp">Retirar 1,00 € ao atingir 3,00 €</strong>
+        </div>
+
+        <div id="cascataSelectionBox"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px">
+          <button class="primary-btn" onclick="advanceCascata()">✓ Confirmar Passo Ganho</button>
+          <button class="secondary-btn" style="margin-top:0" onclick="resetCascata()">↺ Reiniciar (1,00 €)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BOLETIM RÁPIDO & COMPARAÇÃO BETANO VS BETCLIC -->
+    <section class="view" id="view-boletim">
+      <div class="panel-box">
+        <div class="section-title" style="margin-top:0">
+          <span>Boletim (<span id="slipCountTitle">0</span> Seleções)</span>
+          <span class="acc-badge" id="slipAccBadge">0% Acerto</span>
+        </div>
+
+        <div class="odds-compare">
+          <div class="bookie-box best" id="betanoBox">
+            <small>Betano Odd</small>
+            <strong id="betanoTotalOdd">1.00</strong>
+          </div>
+          <span style="font-size:11px; font-weight:900; color:var(--muted)">VS</span>
+          <div class="bookie-box" id="betclicBox">
+            <small>Betclic Odd</small>
+            <strong id="betclicTotalOdd">1.00</strong>
+          </div>
+        </div>
+
+        <div id="slipItemsList"></div>
+
+        <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-top:10px">
+          <div class="field">
+            <label>Simular Stake (€)</label>
+            <input type="number" step="0.5" id="slipStake" value="2.00" oninput="renderSlip()" />
+          </div>
+          <div class="field">
+            <label>Retorno Estimado</label>
+            <input type="text" id="slipReturn" readonly value="2,00 €" style="color:var(--green-bright)" />
+          </div>
+        </div>
+
+        <button class="primary-btn" onclick="copySlipSummary()">📋 Copiar Resumo (Betano / Betclic)</button>
+        <button class="secondary-btn" onclick="sendSlipToCascata()">↗ Enviar Seleção para Cascata</button>
+        <button class="secondary-btn" style="color:#fca5a5" onclick="clearSlip()">Limpar Boletim</button>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ALERTAS & HISTÓRICO -->
+    <section class="view" id="view-alertas">
+      <div class="panel-box">
+        <div class="section-title" style="margin-top:0">
+          <span>Histórico & Banca JL³⁸</span>
+          <span class="banca-tag">Memória Local Ativa</span>
+        </div>
+        <div class="stat-line" style="margin-bottom:8px">
+          <span>Lucro Acumulado Cascatas:</span>
+          <strong style="color:var(--green-bright)" id="profitDisp">+0,00 €</strong>
+        </div>
+        <div class="stat-line" style="margin-bottom:8px">
+          <span>Jogos Monitorizados (3 Dias):</span>
+          <strong id="totalEventsStat">0 eventos</strong>
+        </div>
+        <div class="stat-line">
+          <span>Pedidos API Restantes Hoje:</span>
+          <strong id="quotaStat">—</strong>
+        </div>
+      </div>
+
+      <div class="section-title"><span>Alertas BANCA FORTE & 80%+</span></div>
+      <div id="alertsFeed"></div>
+    </section>
+
+    <div class="footer-status" id="footerStatus">
+      A sincronizar radar em tempo real...
+    </div>
+  </main>
+
+  <!-- MODAL DETALHE DO EVENTO + DICAS -->
+  <div class="modal-backdrop" id="eventModal" onclick="closeModal(event)">
+    <div class="modal-sheet" id="modalContent"></div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="radar" onclick="switchView('radar', this)">
+      <span class="ico">📡</span><span>Radar</span>
+    </button>
+    <button class="nav-item" data-view="upcoming" onclick="switchView('upcoming', this)">
+      <span class="ico">📅</span><span>Próximos</span>
+    </button>
+    <button class="nav-item" data-view="cascata" onclick="switchView('cascata', this)">
+      <span class="ico">📈</span><span>Cascata</span>
+    </button>
+    <button class="nav-item" data-view="boletim" onclick="switchView('boletim', this)">
+      <span class="ico">🧾</span><span>Boletim</span>
+      <span class="nav-badge" id="navSlipBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-view="alertas" onclick="switchView('alertas', this)">
+      <span class="ico">🔔</span><span>Alertas</span>
+    </button>
+  </nav>
+
+  <script>
+    const WORKER_URL = "https://jl38-api-proxy.joelfglopes.workers.dev";
+    const TOP_LEAGUE_KEYWORDS = [
+      "primeira liga", "taça de portugal", "champions league", "europa league",
+      "premier league", "la liga", "serie a", "bundesliga", "ligue 1", "eredivisie"
+    ];
+
+    let state = {
+      events: [],
+      dates: [],
+      selectedSport: "Todos",
+      selectedDayIndex: 0,
+      topLeaguesOnly: false,
+      bankroll: Number(localStorage.getItem("jl38_bank") || 100),
+      profit: Number(localStorage.getItem("jl38_profit") || 0),
+      slip: JSON.parse(localStorage.getItem("jl38_slip") || "[]"),
+      cascata: JSON.parse(localStorage.getItem("jl38_cascata") || JSON.stringify({
+        step: 1,
+        initial: 1.00,
+        current: 1.00,
+        protected: false,
+        pick: null
+      })),
+      remaining: "—",
+      alertedIds: new Set()
+    };
+
+    // 1. ARRANQUE INSTANTÂNEO (MEMÓRIA LOCAL PRIMEIRO + ATUALIZAÇÃO SILENCIOSA)
+    function init() {
+      updateBankDisplay();
+      const cached = localStorage.getItem("jl38_events_cache");
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          state.events = parsed.events || [];
+          state.dates = parsed.dates || getFallbackDates();
+          state.remaining = parsed.remaining || "—";
+          renderAll();
+        } catch (e) {}
+      } else {
+        state.dates = getFallbackDates();
+        renderDayTabs();
+      }
+
+      loadData(false);
+      setInterval(() => loadData(false), 45000);
+    }
+
+    function getFallbackDates() {
+      const now = new Date();
+      return [0, 1, 2].map(d => new Date(now.getTime() + d * 86400000).toISOString().split("T")[0]);
+    }
+
+    async function loadData(manual = false, attempt = 1) {
+      const footer = document.getElementById("footerStatus");
+      if (manual) footer.textContent = "A atualizar dados em tempo real...";
+
+      try {
+        const res = await fetch(`${WORKER_URL}/radar${manual ? "?refresh=1" : ""}`);
+        const data = await res.json();
+
+        if (data.ok && Array.isArray(data.events)) {
+          state.events = data.events;
+          state.dates = data.dates && data.dates.length ? data.dates : getFallbackDates();
+          state.remaining = data.remaining || "—";
+
+          localStorage.setItem("jl38_events_cache", JSON.stringify({
+            events: state.events,
+            dates: state.dates,
+            remaining: state.remaining
+          }));
+
+          checkStrongAlerts();
+          renderAll();
+
+          const liveCount = state.events.filter(e => e.isLive).length;
+          const timeStr = new Date().toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          footer.textContent = `↻ Atualizado às ${timeStr} · ${liveCount} Ao Vivo · ${state.events.length} Eventos · Cota API: ${state.remaining}`;
+          if (manual) showToast("Radar atualizado!");
+        } else if (attempt < 3) {
+          setTimeout(() => loadData(false, attempt + 1), 1800);
+        }
+      } catch (err) {
+        if (attempt < 3) {
+          setTimeout(() => loadData(false, attempt + 1), 2000);
+        } else {
+          footer.textContent = "Modo offline ativo · A aguardar ligação ao servidor";
+        }
+      }
+    }
+
+    function checkStrongAlerts() {
+      const strong = state.events.filter(e => e.isLive && e.maxPressure >= 80 && !state.alertedIds.has(e.id));
+      if (strong.length > 0) {
+        strong.forEach(e => state.alertedIds.add(e.id));
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+        showToast(`🔥 BANCA FORTE: ${strong[0].home.name} vs ${strong[0].away.name}`);
+      }
+    }
+
+    // FILTROS DE MODALIDADE E TOP LIGAS
+    document.getElementById("sportsGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sport-chip");
+      if (!btn) return;
+      document.querySelectorAll(".sport-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.selectedSport = btn.dataset.sport;
+      renderAll();
+    });
+
+    function toggleTopLeagues() {
+      state.topLeaguesOnly = !state.topLeaguesOnly;
+      document.getElementById("btnTopLeagues").classList.toggle("active", state.topLeaguesOnly);
+      renderAll();
+    }
+
+    function filterEvents(list) {
+      return list.filter(ev => {
+        if (state.selectedSport !== "Todos" && ev.sport !== state.selectedSport) return false;
+        if (state.topLeaguesOnly) {
+          const l = (ev.league || "").toLowerCase();
+          if (!TOP_LEAGUE_KEYWORDS.some(k => l.includes(k))) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      renderDayTabs();
+      renderLiveList();
+      renderUpcomingList();
+      renderSearchEngine();
+      renderCascata();
+      renderSlip();
+      renderAlertsFeed();
+      document.getElementById("totalEventsStat").textContent = `${state.events.length} eventos`;
+      document.getElementById("quotaStat").textContent = state.remaining;
+    }
+
+    // RENDER AO VIVO
+    function renderLiveList() {
+      const minFilter = document.getElementById("minuteFilter").value;
+      let live = filterEvents(state.events.filter(e => e.isLive));
+
+      if (minFilter === "ht") live = live.filter(e => e.elapsed <= 45);
+      if (minFilter === "late") live = live.filter(e => e.elapsed >= 65);
+      if (minFilter === "strong") live = live.filter(e => e.bancaForte);
+
+      live.sort((a, b) => b.maxPressure - a.maxPressure);
+
+      document.getElementById("liveCountBadge").textContent = `${live.length} AO VIVO`;
+      const container = document.getElementById("liveList");
+
+      if (live.length === 0) {
+        container.innerHTML = `
+          <div class="panel-box" style="text-align:center; color:var(--muted); font-size:13px;">
+            Sem jogos ao vivo neste filtro agora.<br/>
+            <button class="secondary-btn" style="margin-top:10px" onclick="switchView('upcoming', document.querySelector('[data-view=upcoming]'))">
+              Ver Jogos de Hoje, Amanhã e Sexta →
+            </button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = live.map(ev => renderEventCard(ev)).join("");
+    }
+
+    // RENDER PRÓXIMOS (HOJE / AMANHÃ / SEXTA)
+    function renderDayTabs() {
+      const tabsEl = document.getElementById("dayTabs");
+      const labels = ["Hoje", "Amanhã", "Sexta-feira"];
+      tabsEl.innerHTML = state.dates.map((d, idx) => {
+        const shortDate = d.slice(5).split("-").reverse().join("/");
+        return `<button class="day-tab ${state.selectedDayIndex === idx ? "active" : ""}" onclick="selectDay(${idx})">
+          ${labels[idx] || shortDate}<br/><small style="font-weight:600; opacity:0.8">${shortDate}</small>
+        </button>`;
+      }).join("");
+    }
+
+    function selectDay(idx) {
+      state.selectedDayIndex = idx;
+      renderDayTabs();
+      renderUpcomingList();
+    }
+
+    function renderUpcomingList() {
+      const targetDate = state.dates[state.selectedDayIndex] || "";
+      let list = filterEvents(state.events.filter(e => !e.isLive && (e.date || "").startsWith(targetDate)));
+      list.sort((a, b) => b.accuracy - a.accuracy);
+
+      document.getElementById("upcomingCount").textContent = `${list.length} jogos`;
+      const container = document.getElementById("upcomingList");
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="panel-box" style="text-align:center; color:var(--muted); font-size:13px;">
+          Sem eventos neste filtro para esta data. Toca em <strong>Todos</strong> ou desativa <strong>★ Top Ligas</strong>.
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = list.slice(0, 60).map(ev => renderEventCard(ev)).join("");
+    }
+
+    function renderEventCard(ev) {
+      const mainTip = ev.tips[0];
+      const kickTime = ev.date ? new Date(ev.date).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) : "--:--";
+      const timeBadge = ev.isLive
+        ? `<span class="badge-minute">AO VIVO · ${ev.elapsed}'</span>`
+        : `<span class="badge-time">${kickTime} WET</span>`;
+
+      return `
+        <div class="event-card ${ev.bancaForte ? "banca-forte" : ""}" onclick="openEventModal(${ev.id})">
+          <div class="event-meta">
+            <span>${ev.league}</span>
+            ${timeBadge}
+          </div>
+
+          <div class="match-row">
+            <div class="team-box">
+              <img src="${ev.home.logo}" alt="" onerror="this.style.visibility='hidden'" />
+              <div class="team-name">${ev.home.name}</div>
+            </div>
+
+            <div class="score-box">
+              ${ev.isLive ? `${ev.home.goals} - ${ev.away.goals}` : "VS"}
+              <small>${ev.accuracy}% Acerto</small>
+            </div>
+
+            <div class="team-box">
+              <img src="${ev.away.logo}" alt="" onerror="this.style.visibility='hidden'" />
+              <div class="team-name">${ev.away.name}</div>
+            </div>
+          </div>
+
+          <div class="pressure-wrap">
+            <div class="pressure-label">${ev.dominantSide} ${ev.maxPressure}% Pressão</div>
+            <div class="pressure-bar">
+              <div class="pressure-fill" style="width:${ev.home.pressure}%"></div>
+            </div>
+          </div>
+
+          ${ev.isLive ? `
+            <div class="stats-mini">
+              <div class="stat-line"><span>Ataques Perigosos:</span><strong>${ev.home.dangerous} Casa · ${ev.away.dangerous} Fora</strong></div>
+              <div class="stat-line"><span>Remates à Baliza:</span><strong>${ev.home.shotsOnTarget} Casa · ${ev.away.shotsOnTarget} Fora</strong></div>
+              <div class="stat-line"><span>Cantos:</span><strong>${ev.home.corners} Casa · ${ev.away.corners} Fora</strong></div>
+            </div>
+          ` : ""}
+
+          <div class="tip-pill">
+            <span>⚽ ${mainTip.market} @ ${mainTip.odd.toFixed(2)}</span>
+            ${ev.bancaForte ? `<span class="banca-tag">BANCA FORTE</span>` : `<span style="font-size:11px">Ver Dicas →</span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // MODAL DETALHE DO EVENTO + DICAS INTERNAS
+    function openEventModal(id) {
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+
+      const kickStr = ev.date ? new Date(ev.date).toLocaleString("pt-PT", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      const barsHtml = ev.last10.series.map(v =>
+        `<div style="flex:1; background:var(--green); height:${Math.max(18, v)}%; border-radius:4px 4px 0 0; opacity:0.85"></div>`
+      ).join("");
+
+      const tipsHtml = ev.tips.map((t, idx) => `
+        <div class="tip-card">
+          <div class="tip-card-head">
+            <strong style="font-size:13px">✓ ${t.market}</strong>
+            <span class="acc-badge">${t.prob}% · @ ${t.odd.toFixed(2)}</span>
+          </div>
+          <p style="font-size:11px; color:var(--muted); line-height:1.4">${t.reason}</p>
+          <div class="tip-actions">
+            <button class="btn-add-slip" onclick="addTipToSlip(${ev.id}, ${idx})">+ Boletim (@ ${t.odd.toFixed(2)})</button>
+            <button class="btn-add-casc" onclick="addTipToCascata(${ev.id}, ${idx})">+ Cascata</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("modalContent").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+          <span style="font-size:11px; color:var(--green-bright); font-weight:800">${ev.league} · ${kickStr}</span>
+          <button class="icon-btn" onclick="document.getElementById('eventModal').classList.remove('open')">✕</button>
+        </div>
+
+        <div class="match-row" style="background:var(--surface); padding:12px; border-radius:14px; border:1px solid var(--border)">
+          <div class="team-box">
+            <img src="${ev.home.logo}" alt="" />
+            <div class="team-name">${ev.home.name}</div>
+          </div>
+          <div class="score-box">
+            ${ev.isLive ? `${ev.home.goals} - ${ev.away.goals}` : "VS"}
+            <small>${ev.isLive ? `${ev.elapsed}' AO VIVO` : "Pré-Jogo"}</small>
+          </div>
+          <div class="team-box">
+            <img src="${ev.away.logo}" alt="" />
+            <div class="team-name">${ev.away.name}</div>
+          </div>
+        </div>
+
+        ${ev.isLive ? `
+          <div class="panel-box" style="margin-top:10px">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+              <strong style="font-size:12px">Últimos 10 Min · Pico ${ev.last10.dominance}% Domínio</strong>
+              ${ev.bancaForte ? `<span class="banca-tag">BANCA FORTE</span>` : ""}
+            </div>
+            <div style="display:flex; gap:12px; font-size:12px; margin-bottom:10px">
+              <span style="color:#fca5a5; font-weight:800">🔥 +${ev.last10.attacks} Ataques Perigosos</span>
+              <span style="color:var(--green-bright); font-weight:800">🎯 +${ev.last10.shots} Remates Baliza</span>
+            </div>
+            <div style="height:48px; display:flex; align-items:flex-end; gap:5px; padding-top:6px; border-bottom:1px solid var(--border)">
+              ${barsHtml}
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="section-title">
+          <span>Dicas & Mercados Sugeridos</span>
+          <span class="acc-badge">★ ${ev.accuracy}% Acerto</span>
+        </div>
+        ${tipsHtml}
+      `;
+
+      document.getElementById("eventModal").classList.add("open");
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "eventModal") {
+        document.getElementById("eventModal").classList.remove("open");
+      }
+    }
+
+    // MOTOR DE BUSCA POR ODD ALVO
+    function renderSearchEngine() {
+      const targetOdd = Number(document.getElementById("targetOddInput").value || 3.0);
+      const stake = Number(document.getElementById("targetStakeInput").value || 2.0);
+      const minAcc = Number(document.getElementById("targetAccInput").value || 75);
+
+      const candidates = state.events.filter(e => e.accuracy >= minAcc).slice(0, 12);
+      const container = document.getElementById("searchEngineResults");
+
+      if (candidates.length < 2) {
+        container.innerHTML = `<p style="font-size:12px; color:var(--muted)">A aguardar mais eventos com ${minAcc}%+ de acerto.</p>`;
+        return;
+      }
+
+      const combos = [];
+      for (let i = 0; i < candidates.length - 1 && combos.length < 3; i++) {
+        const a = candidates[i];
+        const b = candidates[i + 1];
+        const combOdd = Number((a.tips[0].odd * b.tips[0].odd).toFixed(2));
+        const avgAcc = Math.round((a.accuracy + b.accuracy) / 2);
+        combos.push({ a, b, combOdd, avgAcc });
+      }
+
+      container.innerHTML = combos.map(c => `
+        <div class="tip-card">
+          <div class="tip-card-head">
+            <strong style="font-size:12px">${c.a.home.name} + ${c.b.home.name}</strong>
+            <span class="acc-badge">${c.avgAcc}% · @ ${c.combOdd.toFixed(2)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted)">
+            • ${c.a.tips[0].market} (@ ${c.a.tips[0].odd.toFixed(2)})<br/>
+            • ${c.b.tips[0].market} (@ ${c.b.tips[0].odd.toFixed(2)})<br/>
+            Retorno p/ ${stake.toFixed(2)} €: <strong style="color:var(--green-bright)">${(stake * c.combOdd).toFixed(2)} €</strong> (Alvo: @ ${targetOdd.toFixed(2)})
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // PROJETO CASCATA
+    function renderCascata() {
+      const c = state.cascata;
+      document.getElementById("cascataStepBadge").textContent = `Passo ${c.step}/5`;
+      document.getElementById("cascInitDisp").textContent = `${c.initial.toFixed(2)} €`;
+      document.getElementById("cascCurrDisp").textContent = `${c.current.toFixed(2)} €`;
+
+      const track = document.getElementById("cascataTrack");
+      track.innerHTML = [1, 2, 3, 4, 5].map(n => {
+        const cls = n < c.step ? "done" : (n === c.step ? "current" : "");
+        return `<div class="step-node ${cls}">${n < c.step ? "✓" : n}</div>`;
+      }).join("");
+
+      const box = document.getElementById("cascataSelectionBox");
+      if (c.pick) {
+        box.innerHTML = `
+          <div class="tip-card">
+            <div class="tip-card-head">
+              <strong>${c.pick.match}</strong>
+              <span class="acc-badge">@ ${c.pick.odd.toFixed(2)}</span>
+            </div>
+            <div style="font-size:11px; color:var(--muted)">
+              Mercado: ${c.pick.market} · Retorno Estimado: <strong style="color:var(--green-bright)">${(c.current * c.pick.odd).toFixed(2)} €</strong>
+            </div>
+          </div>`;
+      } else {
+        box.innerHTML = `<p style="font-size:11px; color:var(--muted)">Abre qualquer jogo e toca em <strong>+ Cascata</strong> para definir a próxima entrada.</p>`;
+      }
+    }
+
+    function addTipToCascata(evId, tipIdx) {
+      const ev = state.events.find(e => e.id === evId);
+      if (!ev) return;
+      const tip = ev.tips[tipIdx];
+      state.cascata.pick = {
+        match: `${ev.home.name} vs ${ev.away.name}`,
+        market: tip.market,
+        odd: tip.odd
+      };
+      localStorage.setItem("jl38_cascata", JSON.stringify(state.cascata));
+      renderCascata();
+      document.getElementById("eventModal").classList.remove("open");
+      showToast("Enviado para o Projeto Cascata!");
+    }
+
+    function advanceCascata() {
+      const odd = state.cascata.pick ? state.cascata.pick.odd : 1.30;
+      state.cascata.current = Number((state.cascata.current * odd).toFixed(2));
+      if (state.cascata.current >= 3.00 && !state.cascata.protected) {
+        state.cascata.current = Number((state.cascata.current - state.cascata.initial).toFixed(2));
+        state.cascata.protected = true;
+        showToast("🛡️ Banca inicial retirada! Risco Zero ativo.");
+      } else {
+        showToast("Passo ganho registado!");
+      }
+      if (state.cascata.step < 5) {
+        state.cascata.step += 1;
+      } else {
+        const profitWon = Number((state.cascata.current).toFixed(2));
+        state.profit = Number((state.profit + profitWon).toFixed(2));
+        localStorage.setItem("jl38_profit", state.profit);
+        showToast(`🏆 Cascata concluída! +${profitWon.toFixed(2)} €`);
+        resetCascata(false);
+        return;
+      }
+      localStorage.setItem("jl38_cascata", JSON.stringify(state.cascata));
+      renderCascata();
+      renderAlertsFeed();
+    }
+
+    function resetCascata(notify = true) {
+      state.cascata = { step: 1, initial: 1.00, current: 1.00, protected: false, pick: null };
+      localStorage.setItem("jl38_cascata", JSON.stringify(state.cascata));
+      renderCascata();
+      if (notify) showToast("Cascata reiniciada em 1,00 €");
+    }
+
+    // BOLETIM & COMPARAÇÃO BETANO VS BETCLIC
+    function addTipToSlip(evId, tipIdx) {
+      const ev = state.events.find(e => e.id === evId);
+      if (!ev) return;
+      const tip = ev.tips[tipIdx];
+      state.slip = state.slip.filter(s => s.evId !== evId);
+      state.slip.push({
+        evId,
+        match: `${ev.home.name} vs ${ev.away.name}`,
+        market: tip.market,
+        betanoOdd: tip.odd,
+        betclicOdd: tip.betclicOdd,
+        prob: tip.prob
+      });
+      localStorage.setItem("jl38_slip", JSON.stringify(state.slip));
+      renderSlip();
+      document.getElementById("eventModal").classList.remove("open");
+      showToast("Adicionado ao Boletim!");
+    }
+
+    function renderSlip() {
+      const badge = document.getElementById("navSlipBadge");
+      badge.textContent = state.slip.length;
+      badge.style.display = state.slip.length ? "block" : "none";
+      document.getElementById("slipCountTitle").textContent = state.slip.length;
+
+      const listEl = document.getElementById("slipItemsList");
+      if (state.slip.length === 0) {
+        listEl.innerHTML = `<p style="font-size:12px; color:var(--muted); text-align:center; padding:12px 0">Boletim vazio. Toca num jogo e escolhe <strong>+ Boletim</strong>.</p>`;
+        document.getElementById("betanoTotalOdd").textContent = "1.00";
+        document.getElementById("betclicTotalOdd").textContent = "1.00";
+        document.getElementById("slipAccBadge").textContent = "0% Acerto";
+        document.getElementById("slipReturn").value = "0,00 €";
+        return;
+      }
+
+      let betanoTotal = 1;
+      let betclicTotal = 1;
+      let probSum = 0;
+
+      listEl.innerHTML = state.slip.map((item, idx) => {
+        betanoTotal *= item.betanoOdd;
+        betclicTotal *= item.betclicOdd;
+        probSum += item.prob;
+        return `
+          <div class="tip-card" style="display:flex; justify-content:space-between; align-items:center">
+            <div>
+              <strong style="font-size:12px">${item.match}</strong>
+              <div style="font-size:11px; color:var(--green-bright)">${item.market} · @ ${item.betanoOdd.toFixed(2)}</div>
+            </div>
+            <button class="icon-btn" onclick="removeSlipItem(${idx})">✕</button>
+          </div>`;
+      }).join("");
+
+      const avgAcc = Math.round(probSum / state.slip.length);
+      const stake = Number(document.getElementById("slipStake").value || 2);
+      const bestOdd = Math.max(betanoTotal, betclicTotal);
+
+      document.getElementById("betanoTotalOdd").textContent = betanoTotal.toFixed(2);
+      document.getElementById("betclicTotalOdd").textContent = betclicTotal.toFixed(2);
+      document.getElementById("slipAccBadge").textContent = `${avgAcc}% Acerto`;
+      document.getElementById("slipReturn").value = `${(stake * bestOdd).toFixed(2)} €`;
+    }
+
+    function removeSlipItem(idx) {
+      state.slip.splice(idx, 1);
+      localStorage.setItem("jl38_slip", JSON.stringify(state.slip));
+      renderSlip();
+    }
+
+    function clearSlip() {
+      state.slip = [];
+      localStorage.setItem("jl38_slip", "[]");
+      renderSlip();
+    }
+
+    function copySlipSummary() {
+      if (!state.slip.length) return showToast("Boletim vazio");
+      const lines = state.slip.map(s => `• ${s.match} → ${s.market} (@ ${s.betanoOdd.toFixed(2)})`);
+      const text = `1904 RADAR · JL³⁸\n${lines.join("\n")}\nOdd Total Betano: ${document.getElementById("betanoTotalOdd").textContent}`;
+      navigator.clipboard?.writeText(text);
+      showToast("📋 Resumo copiado para colar!");
+    }
+
+    function sendSlipToCascata() {
+      if (!state.slip.length) return showToast("Adiciona uma seleção primeiro");
+      const first = state.slip[0];
+      state.cascata.pick = { match: first.match, market: first.market, odd: first.betanoOdd };
+      localStorage.setItem("jl38_cascata", JSON.stringify(state.cascata));
+      renderCascata();
+      switchView("cascata", document.querySelector('[data-view="cascata"]'));
+      showToast("Seleção enviada para Cascata!");
+    }
+
+    // ALERTAS & HISTÓRICO
+    function renderAlertsFeed() {
+      document.getElementById("profitDisp").textContent = `+${state.profit.toFixed(2)} €`;
+      const high = state.events.filter(e => e.bancaForte || e.accuracy >= 82).slice(0, 15);
+      const feed = document.getElementById("alertsFeed");
+      if (!high.length) {
+        feed.innerHTML = `<p style="font-size:12px; color:var(--muted)">Sem alertas ativos neste momento.</p>`;
+        return;
+      }
+      feed.innerHTML = high.map(ev => `
+        <div class="tip-card" onclick="openEventModal(${ev.id})" style="cursor:pointer">
+          <div class="tip-card-head">
+            <strong style="font-size:12px">${ev.home.name} vs ${ev.away.name}</strong>
+            <span class="acc-badge">${ev.accuracy}%</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted)">${ev.league} · ${ev.tips[0].market} (@ ${ev.tips[0].odd.toFixed(2)})</div>
+        </div>
+      `).join("");
+    }
+
+    // NAVEGAÇÃO & UTILITÁRIOS
+    function switchView(viewName, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function editBankroll() {
+      const val = prompt("Define o valor da tua Banca atual (€):", state.bankroll);
+      if (val !== null && !isNaN(Number(val)) && Number(val) >= 0) {
+        state.bankroll = Number(val);
+        localStorage.setItem("jl38_bank", state.bankroll);
+        updateBankDisplay();
+      }
+    }
+
+    function updateBankDisplay() {
+      document.getElementById("bankDisplay").textContent = `${state.bankroll.toFixed(2).replace(".", ",")} €`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    init();
+  </script>
+</body>
+</html>
