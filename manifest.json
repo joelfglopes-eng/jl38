@@ -1,0 +1,24 @@
+{
+  "name": "1904 RADAR · JL³⁸",
+  "short_name": "1904 RADAR",
+  "start_url": "https://joelfglopes-eng.github.io/jl38/",
+  "scope": "https://joelfglopes-eng.github.io/jl38/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b0a",
+  "theme_color": "#070b0a",
+  "icons": [
+    {
+      "src": "https://joelfglopes-eng.github.io/jl38/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://joelfglopes-eng.github.io/jl38/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
