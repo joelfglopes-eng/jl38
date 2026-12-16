@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="1904 RADAR" />
+  <title>1904 RADAR · JL³⁸</title>
+  <link id="dynamic-manifest" rel="manifest" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <style>
+    :root {
+      --bg: #070b0a;
+      --card: #0e1413;
+      --card-2: #141c1a;
+      --accent: #dc2626;
+      --accent-dark: #7f1d1d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --border: rgba(220, 38, 38, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #070b0a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.4s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .crest-wrap {
+      width: 124px; height: 124px; border-radius: 28px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.35);
+      margin-bottom: 18px;
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(220, 38, 38, 0.3); }
+      50% { transform: scale(1.03); box-shadow: 0 0 48px rgba(220, 38, 38, 0.55); }
+    }
+    .splash-title { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: var(--accent); }
+    .splash-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .splash-bar-bg {
+      width: 210px; height: 6px; background: #18181b; border-radius: 99px;
+      overflow: hidden; margin-top: 22px; border: 1px solid var(--border);
+    }
+    .splash-bar-fill {
+      height: 100%; width: 15%; background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 11, 10, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.5px; }
+    .brand-badge {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; color: var(--accent); background: rgba(220,38,38,0.12);
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .bankroll-pill {
+      background: rgba(220, 38, 38, 0.14); border: 1px solid var(--border);
+      color: #fca5a5; padding: 5px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer;
+    }
+    .icon-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .spin { animation: spin 0.7s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    #alert-toast {
+      position: fixed; top: 58px; left: 12px; right: 12px; z-index: 900;
+      background: #111827; border: 2px solid var(--green); border-radius: 14px;
+      padding: 10px 12px; display: none; align-items: center; gap: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+    }
+    #alert-toast.show { display: flex; animation: slideDown 0.25s ease; }
+    @keyframes slideDown { from { transform: translateY(-16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    #alert-toast img { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+
+    .slb-strip {
+      margin: 10px 12px 0; padding: 7px 12px; border-radius: 10px;
+      background: linear-gradient(90deg, rgba(220,38,38,0.22), rgba(14,20,19,0.9));
+      border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px;
+    }
+
+    .view { display: none; padding: 12px; }
+    .view.active { display: block; }
+
+    .radar-box {
+      position: relative; width: 250px; height: 250px; margin: 6px auto 14px;
+      border-radius: 50%; border: 2px solid var(--accent);
+      background: radial-gradient(circle, rgba(220,38,38,0.16) 0%, rgba(7,11,10,0.95) 72%);
+      box-shadow: 0 0 28px rgba(220,38,38,0.2); overflow: hidden;
+    }
+    .radar-ring {
+      position: absolute; border: 1px solid rgba(220,38,38,0.28); border-radius: 50%;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+    }
+    .radar-sweep {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(220,38,38,0.42), transparent 55deg);
+      animation: sweep 4s linear infinite;
+    }
+    @keyframes sweep { 100% { transform: rotate(360deg); } }
+    .heat-dot {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      transform: translate(-50%, -50%); cursor: pointer;
+      box-shadow: 0 0 10px currentColor;
+      animation: blip 1.6s infinite ease-in-out;
+    }
+    @keyframes blip { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.35); } }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .match-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 11px 12px; margin-bottom: 9px; position: relative;
+    }
+    .match-card.banca-forte { border-color: var(--green); box-shadow: inset 0 0 14px rgba(16,185,129,0.08); }
+    .match-card.slb-card { border-color: var(--accent); background: linear-gradient(145deg, #190d0d, var(--card)); }
+    .mc-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+    .mc-body { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mc-teams { flex: 1; min-width: 0; }
+    .team-row { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin: 2px 0; }
+    .team-row img { width: 18px; height: 18px; object-fit: contain; }
+    .dom-green { color: var(--green) !important; }
+    .dom-orange { color: var(--orange) !important; }
+    .mc-right { display: flex; align-items: center; gap: 8px; }
+    .score-box { text-align: right; }
+    .score-num { font-size: 16px; font-weight: 900; }
+    .badge-pill {
+      display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-top: 3px;
+    }
+    .badge-green { background: rgba(16,185,129,0.18); color: var(--green); border: 1px solid var(--green); }
+    .badge-orange { background: rgba(245,158,11,0.18); color: var(--orange); border: 1px solid var(--orange); }
+    .mc-footer {
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    }
+    .add-btn {
+      background: var(--card-2); border: 1px solid var(--accent); color: var(--text);
+      padding: 5px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .star-btn { background: none; border: none; font-size: 17px; cursor: pointer; color: #52525b; }
+    .star-btn.fav { color: #fbbf24; }
+
+    .sport-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .sport-btn {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 4px; text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
+    }
+    .sport-btn.active { border-color: var(--accent); background: rgba(220,38,38,0.18); color: #fff; }
+    .sport-btn span { display: block; font-size: 20px; margin-bottom: 3px; }
+    .league-group { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+    .league-head {
+      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700; cursor: pointer; background: var(--card-2);
+    }
+    .odds-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .odd-pill {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+      padding: 6px 4px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .odd-pill.best { background: rgba(16,185,129,0.2); border-color: var(--green); color: #a7f3d0; }
+
+    .detail-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px;
+    }
+    .dh-teams { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 900; }
+    .dh-teams img { width: 26px; height: 26px; object-fit: contain; }
+    .rhythm-banner {
+      padding: 9px 12px; border-radius: 10px; margin-bottom: 10px;
+      background: rgba(220,38,38,0.16); border: 1px solid var(--accent);
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+    }
+    .win-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .win-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 7px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .win-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px; text-align: center;
+    }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-vals { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 900; }
+    .stat-vals img { width: 20px; height: 20px; object-fit: contain; }
+    .mini-charts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .mc-chart {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px; text-align: center;
+    }
+    .mc-chart svg { width: 100%; height: 32px; display: block; }
+    .mc-chart span { font-size: 10px; color: var(--muted); display: block; margin-top: 3px; }
+    .section-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+    .sec-title { font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+    .prob-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+    }
+    .prob-row:last-child { border-bottom: none; }
+    .quick-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .q-link {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 4px; border-radius: 9px; font-size: 11px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer;
+    }
+
+    .sim-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .inp-group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .inp-group label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+    .inp-group input, .inp-group select {
+      width: 100%; background: transparent; border: none; color: #fff; font-size: 15px; font-weight: 800; outline: none;
+    }
+    .risk-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .risk-pill { padding: 7px; border-radius: 8px; text-align: center; font-size: 11px; font-weight: 800; border: 1px solid transparent; cursor: pointer; background: var(--card); }
+    .risk-pill.green.active { background: rgba(16,185,129,0.22); border-color: var(--green); color: var(--green); }
+    .risk-pill.orange.active { background: rgba(245,158,11,0.22); border-color: var(--orange); color: var(--orange); }
+    .risk-pill.red.active { background: rgba(239,68,68,0.22); border-color: var(--red); color: var(--red); }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(7, 11, 10, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-item {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; position: relative;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-item span.ico { font-size: 18px; }
+    .nav-badge {
+      position: absolute; top: -2px; right: 24%; background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 99px;
+    }
+
+    .set-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px;
+    }
+    .btn-full {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--accent);
+      background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 8px;
+    }
+    .btn-sec {
+      width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splash">
+    <div class="crest-wrap" id="splash-crest"></div>
+    <div class="splash-title">1904 RADAR · JL³⁸</div>
+    <div class="splash-sub" id="splash-status">A sincronizar feeds ao vivo...</div>
+    <div class="splash-bar-bg"><div class="splash-bar-fill" id="splash-bar"></div></div>
+  </div>
+
+  <div id="alert-toast" onclick="openToastMatch()">
+    <img id="toast-logo" src="" alt="" />
+    <div style="flex:1; min-width:0;">
+      <div id="toast-title" style="font-size:12px; font-weight:900; color:#10b981;"></div>
+      <div id="toast-body" style="font-size:11px; color:#e5e7eb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand" onclick="switchTab('radar')">
+      <div class="brand-badge">JL³⁸</div>
+      <span>1904 RADAR</span>
+    </div>
+    <div class="header-actions">
+      <div class="bankroll-pill" id="header-bankroll" onclick="editBankroll()">30,00 €</div>
+      <button class="icon-btn" id="wake-btn" title="Manter ecrã ligado" onclick="toggleWakeLock()">☀️</button>
+      <button class="icon-btn" id="refresh-btn" title="Atualizar agora" onclick="manualRefresh()">↻</button>
+      <button class="icon-btn" title="Definições" onclick="switchTab('settings')">⚙️</button>
+    </div>
+  </header>
+
+  <div class="slb-strip" id="slb-banner">
+    <span>🦅 <strong>Mística 1904:</strong> A procurar próximo jogo do SL Benfica...</span>
+    <span style="color:var(--accent); font-weight:800;">★ FIXO</span>
+  </div>
+
+  <section id="view-radar" class="view active">
+    <div class="radar-box" id="radar-sonar">
+      <div class="radar-ring" style="width:72%; height:72%;"></div>
+      <div class="radar-ring" style="width:44%; height:44%;"></div>
+      <div class="radar-sweep"></div>
+    </div>
+
+    <div class="chip-row">
+      <button class="chip active" onclick="setRadarFilter('all', this)">Todos Ao Vivo</button>
+      <button class="chip" onclick="setRadarFilter('banca', this)">⚡ Banca Forte (≥85%)</button>
+      <button class="chip" onclick="setRadarFilter('fav', this)">★ Meus Favoritos</button>
+      <button class="chip" onclick="setRadarFilter('min60', this)">⏱️ 60' - 90+'</button>
+    </div>
+
+    <div id="radar-list"></div>
+  </section>
+
+  <section id="view-upcoming" class="view">
+    <div class="sport-grid">
+      <button class="sport-btn active" onclick="setSport('soccer', this)"><span>⚽</span>Futebol</button>
+      <button class="sport-btn" onclick="setSport('basketball', this)"><span>🏀</span>Basquete</button>
+      <button class="sport-btn" onclick="setSport('tennis', this)"><span>🎾</span>Ténis</button>
+      <button class="sport-btn" onclick="setSport('mma', this)"><span>🥊</span>Lutas</button>
+    </div>
+
+    <div class="chip-row">
+      <button class="chip active" onclick="setUpFilter('all', this)">Todos (24h)</button>
+      <button class="chip" onclick="setUpFilter('tier2', this)">8 Segundas Divisões</button>
+      <button class="chip" onclick="setUpFilter('fav', this)">★ Favoritos</button>
+    </div>
+
+    <div id="upcoming-list"></div>
+  </section>
+
+  <section id="view-detail" class="view">
+    <div id="detail-content"></div>
+  </section>
+
+  <section id="view-sim" class="view">
+    <div class="chip-row">
+      <button class="chip active" onclick="setSimMode('target', this)">🎯 Odd Alvo (ex: 20.00)</button>
+      <button class="chip" onclick="setSimMode('return', this)">🛡️ Retorno / Risco</button>
+      <button class="chip" onclick="setSimMode('slip', this)">🧾 Boletim (<span id="slip-chip-count">0</span>)</button>
+    </div>
+
+    <div id="sim-body"></div>
+  </section>
+
+  <section id="view-settings" class="view">
+    <div class="section-card">
+      <div class="sec-title">🎯 Caçador Automático (Auto-Radar)</div>
+      <div class="set-row">
+        <span>Ativar Alerta Automático</span>
+        <input type="checkbox" id="cfg-autoradar" checked onchange="saveSettings()" />
+      </div>
+      <div class="sim-inputs" style="margin-top:8px;">
+        <div class="inp-group">
+          <label>Probabilidade Mínima (%)</label>
+          <input type="number" id="cfg-minprob" value="85" min="60" max="99" onchange="saveSettings()" />
+        </div>
+        <div class="inp-group">
+          <label>Odd Mínima (&gt;)</label>
+          <input type="number" id="cfg-minodd" value="1.20" step="0.05" min="1.05" onchange="saveSettings()" />
+        </div>
+      </div>
+      <div class="set-row">
+        <span>Alertar em todos os jogos (não só ★)</span>
+        <input type="checkbox" id="cfg-allgames" checked onchange="saveSettings()" />
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-title">🔊 Toques & Ficheiros do Telemóvel</div>
+      <div class="set-row">
+        <span>⚽ Golo (Trombeta / Estádio)</span>
+        <div style="display:flex; gap:6px;">
+          <button class="add-btn" onclick="playAlertSound('goal')">Testar</button>
+          <label class="add-btn" style="cursor:pointer;">📁 Som<input type="file" accept="audio/*" hidden onchange="uploadCustomSound('goal', this)" /></label>
+        </div>
+      </div>
+      <div class="set-row">
+        <span>🔥 Sufoco / Banca Forte (15')</span>
+        <div style="display:flex; gap:6px;">
+          <button class="add-btn" onclick="playAlertSound('pressure')">Testar</button>
+          <label class="add-btn" style="cursor:pointer;">📁 Som<input type="file" accept="audio/*" hidden onchange="uploadCustomSound('pressure', this)" /></label>
+        </div>
+      </div>
+      <div class="set-row">
+        <span>🎯 Auto-Radar (≥85% & Odd)</span>
+        <div style="display:flex; gap:6px;">
+          <button class="add-btn" onclick="playAlertSound('auto')">Testar</button>
+          <label class="add-btn" style="cursor:pointer;">📁 Som<input type="file" accept="audio/*" hidden onchange="uploadCustomSound('auto', this)" /></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-title">🎨 Ambiente Visual & Cores</div>
+      <div class="set-row">
+        <span>Cor Principal (Bordas / Radar)</span>
+        <input type="color" id="cfg-accent" value="#dc2626" onchange="applyTheme(true)" />
+      </div>
+      <div class="set-row">
+        <span>Cor de Fundo</span>
+        <input type="color" id="cfg-bg" value="#070b0a" onchange="applyTheme(true)" />
+      </div>
+      <div class="set-row">
+        <span>Cor das Letras</span>
+        <input type="color" id="cfg-text" value="#f3f4f6" onchange="applyTheme(true)" />
+      </div>
+      <button class="btn-sec" onclick="resetTheme()">Repor Vermelho Escuro 1904</button>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-title">💾 Sistema, Cache & Backup</div>
+      <button class="btn-full" onclick="manualRefresh()">↻ Atualizar Dados Agora</button>
+      <button class="btn-sec" onclick="clearAppCache()">🧹 Limpar Cache da App</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+        <button class="btn-sec" onclick="exportBackup()">📤 Exportar Backup</button>
+        <button class="btn-sec" onclick="importBackup()">📥 Importar Backup</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-radar" onclick="switchTab('radar')">
+      <span class="ico">📡</span>Radar
+    </button>
+    <button class="nav-item" id="nav-upcoming" onclick="switchTab('upcoming')">
+      <span class="ico">📅</span>Próximos
+    </button>
+    <button class="nav-item" id="nav-sim" onclick="switchTab('sim')">
+      <span class="ico">📊</span>Simulador
+      <span class="nav-badge" id="nav-slip-badge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+      <span class="ico">⚙️</span>Definições
+    </button>
+  </nav>
+
+<script>
+const WORKER_URL = 'https://jl38-api-proxy.joelfglopes.workers.dev';
+
+let STATE = {
+  matches: [],
+  favorites: JSON.parse(localStorage.getItem('jl38_favs') || '[]'),
+  slip: JSON.parse(localStorage.getItem('jl38_slip') || '[]'),
+  history: JSON.parse(localStorage.getItem('jl38_hist') || '[]'),
+  bankroll: parseFloat(localStorage.getItem('jl38_bank') || '30.00'),
+  settings: JSON.parse(localStorage.getItem('jl38_cfg') || '{"autoRadar":true,"minProb":85,"minOdd":1.20,"allGames":true,"accent":"#dc2626","bg":"#070b0a","text":"#f3f4f6"}'),
+  radarFilter: 'all',
+  sport: 'soccer',
+  upFilter: 'all',
+  simMode: 'target',
+  selectedMatchId: null,
+  detailWindow: 15,
+  toastMatchId: null,
+  lastScores: {},
+  notifiedKeys: new Set(),
+  wakeLock: null
+};
+
+function buildCrestCanvas(size = 512) {
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#070b0a';
+  ctx.fillRect(0, 0, size, size);
+
+  const cx = size / 2, cy = size / 2, r = size * 0.36;
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = size * 0.032;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(220,38,38,0.45)';
+  ctx.lineWidth = size * 0.014;
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.stroke();
+
+  ctx.fillStyle = '#dc2626';
+  ctx.font = `900 ${Math.round(size * 0.22)}px system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('JL³⁸', cx, cy + size * 0.01);
+
+  ctx.fillStyle = '#9ca3af';
+  ctx.font = `800 ${Math.round(size * 0.065)}px system-ui, sans-serif`;
+  ctx.fillText('1904', cx, cy + r * 0.56);
+  return c.toDataURL('image/png');
+}
+
+function setupPWA() {
+  const iconData = buildCrestCanvas(512);
+  document.getElementById('splash-crest').innerHTML = `<img src="${iconData}" style="width:100%;height:100%;border-radius:28px;" alt="JL38"/>`;
+  document.getElementById('dynamic-apple-icon').href = iconData;
+
+  const manifest = {
+    name: '1904 RADAR · JL³⁸',
+    short_name: '1904 RADAR',
+    start_url: 'https://joelfglopes-eng.github.io/jl38/',
+    scope: 'https://joelfglopes-eng.github.io/jl38/',
+    display: 'standalone',
+    background_color: '#070b0a',
+    theme_color: '#070b0a',
+    icons: [
+      { src: iconData, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: iconData, sizes: '512x512', type: 'image/png', purpose: 'any' }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      for (const r of regs) r.unregister();
+    });
+  }
+
+  if ('Notification' in window && Notification.permission === 'default') {
+    document.body.addEventListener('click', () => Notification.requestPermission(), { once: true });
+  }
+}
+
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+document.addEventListener('touchstart', ensureAudio, { passive: true });
+
+function uploadCustomSound(type, input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      localStorage.setItem('jl38_snd_' + type, reader.result);
+      alert('Som personalizado guardado com sucesso!');
+    } catch {
+      alert('Ficheiro demasiado grande. Escolhe um toque curto (até 5 segundos).');
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function playAlertSound(type) {
+  const custom = localStorage.getItem('jl38_snd_' + type);
+  if (custom) {
+    const a = new Audio(custom);
+    a.play().catch(() => playSynth(type));
+    setTimeout(() => { a.pause(); }, 4500);
+    return;
+  }
+  playSynth(type);
+}
+
+function playSynth(type) {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const notes = type === 'goal'
+      ? [523.25, 659.25, 783.99, 1046.5]
+      : type === 'pressure'
+        ? [880, 1108.73]
+        : [1046.5, 1318.5];
+
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type === 'goal' ? 'sawtooth' : 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.14);
+      gain.gain.setValueAtTime(0.14, now + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.14);
+      osc.stop(now + i * 0.14 + 0.36);
+    });
+    if (navigator.vibrate) navigator.vibrate(type === 'goal' ? [250, 100, 250, 100, 400] : [180, 80, 180]);
+  } catch {}
+}
+
+async function fetchMatches(force = false, isBoot = false) {
+  if (document.hidden && !force && !isBoot) return;
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spin');
+
+  try {
+    const url = `${WORKER_URL}?t=${Date.now()}${force ? '&nocache=1' : ''}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (Array.isArray(data.matches)) {
+      processAlerts(data.matches);
+      STATE.matches = data.matches;
+      localStorage.setItem('jl38_cache_matches', JSON.stringify(data.matches));
+    }
+  } catch {
+    const cached = localStorage.getItem('jl38_cache_matches');
+    if (cached && !STATE.matches.length) STATE.matches = JSON.parse(cached);
+  } finally {
+    btn.classList.remove('spin');
+    renderAll();
+  }
+}
+
+function processAlerts(newMatches) {
+  for (const m of newMatches) {
+    const isFav = m.isBenfica || STATE.favorites.includes(m.id);
+    const scoreKey = `${m.home.score}-${m.away.score}`;
+    const prevScore = STATE.lastScores[m.id];
+
+    if (m.state === 'in' && prevScore && prevScore !== scoreKey && isFav) {
+      triggerAlert(m, 'goal', `⚽ GOLO! ${m.home.name} ${scoreKey} ${m.away.name} (${m.minute}')`, m.mainMarket);
+    }
+    STATE.lastScores[m.id] = scoreKey;
+
+    const canAlert = STATE.settings.allGames || isFav;
+    if (STATE.settings.autoRadar && canAlert && m.state === 'in') {
+      if (m.probMain >= STATE.settings.minProb && m.suggestedOdd >= STATE.settings.minOdd) {
+        const key = `auto_${m.id}_${m.mainMarket}`;
+        if (!STATE.notifiedKeys.has(key)) {
+          STATE.notifiedKeys.add(key);
+          triggerAlert(m, 'auto', `🎯 ${m.probMain}% PROB · @${m.suggestedOdd}`, `${m.home.name} vs ${m.away.name} · ${m.mainMarket}`);
+        }
+      }
+    }
+  }
+}
+
+function triggerAlert(match, type, title, body) {
+  const domTeam = match.dominantSide === 'home' ? match.home : match.away;
+  const logo = domTeam.logo || buildCrestCanvas(128);
+
+  STATE.toastMatchId = match.id;
+  document.getElementById('toast-logo').src = logo;
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-body').textContent = body;
+  const toast = document.getElementById('alert-toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 6500);
+
+  playAlertSound(type);
+
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification(title, { body, icon: logo, badge: buildCrestCanvas(96) });
+  }
+}
+
+function openToastMatch() {
+  if (STATE.toastMatchId) openDetail(STATE.toastMatchId);
+}
+
+function renderAll() {
+  updateBankrollUI();
+  updateSlbBanner();
+  renderRadar();
+  renderUpcoming();
+  if (STATE.selectedMatchId) renderDetail();
+  renderSimulator();
+  updateSlipBadge();
+}
+
+function updateSlbBanner() {
+  const slb = STATE.matches.find((m) => m.isBenfica);
+  const el = document.getElementById('slb-banner');
+  if (!slb) {
+    el.innerHTML = `<span>🦅 <strong>Mística 1904:</strong> SL Benfica em destaque permanente</span><span style="color:var(--accent);font-weight:800;">★ ATIVO</span>`;
+    return;
+  }
+  const timeStr = slb.state === 'in'
+    ? `AO VIVO ${slb.minute}' · ${slb.home.score}-${slb.away.score}`
+    : new Date(slb.date).toLocaleString('pt-PT', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  el.innerHTML = `<span onclick="openDetail('${slb.id}')" style="cursor:pointer;">🦅 <strong>${slb.home.abbr} vs ${slb.away.abbr}</strong> · ${timeStr}</span><span style="color:var(--green);font-weight:800;">${slb.probMain}%</span>`;
+}
+
+function renderRadar() {
+  const live = STATE.matches.filter((m) => m.state === 'in');
+  const sonar = document.getElementById('radar-sonar');
+  sonar.querySelectorAll('.heat-dot').forEach((d) => d.remove());
+
+  live.slice(0, 12).forEach((m, idx) => {
+    const angle = (idx * 137.5) * (Math.PI / 180);
+    const dist = Math.max(18, 100 - m.probMain) * 1.15;
+    const x = 125 + Math.cos(angle) * dist;
+    const y = 125 + Math.sin(angle) * dist;
+    const dot = document.createElement('div');
+    dot.className = 'heat-dot';
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.style.color = m.bancaForte ? '#10b981' : '#f59e0b';
+    dot.style.background = m.bancaForte ? '#10b981' : '#f59e0b';
+    dot.onclick = () => openDetail(m.id);
+    sonar.appendChild(dot);
+  });
+
+  let filtered = live;
+  if (STATE.radarFilter === 'banca') filtered = live.filter((m) => m.bancaForte);
+  if (STATE.radarFilter === 'fav') filtered = live.filter((m) => m.isBenfica || STATE.favorites.includes(m.id));
+  if (STATE.radarFilter === 'min60') filtered = live.filter((m) => m.minute >= 60);
+
+  const container = document.getElementById('radar-list');
+  if (!filtered.length) {
+    container.innerHTML = `<div class="section-card" style="text-align:center;color:var(--muted);">Sem jogos neste filtro neste momento.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((m) => renderMatchCard(m)).join('');
+}
+
+function renderMatchCard(m) {
+  const isFav = m.isBenfica || STATE.favorites.includes(m.id);
+  const homeCls = m.dominantSide === 'home' ? (m.bancaForte ? 'dom-green' : 'dom-orange') : '';
+  const awayCls = m.dominantSide === 'away' ? (m.bancaForte ? 'dom-green' : 'dom-orange') : '';
+  const timeLabel = m.state === 'in'
+    ? `${m.home.score} - ${m.away.score} (${m.minute}')`
+    : new Date(m.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+
+  return `
+    <div class="match-card ${m.bancaForte ? 'banca-forte' : ''} ${m.isBenfica ? 'slb-card' : ''}">
+      <div class="mc-top">
+        <span>${m.flag} ${m.leagueName} ${m.isBenfica ? '· 🦅 1904' : ''}</span>
+        <button class="star-btn ${isFav ? 'fav' : ''}" onclick="toggleFav('${m.id}')">${isFav ? '★' : '☆'}</button>
+      </div>
+      <div class="mc-body" onclick="openDetail('${m.id}')" style="cursor:pointer;">
+        <div class="mc-teams">
+          <div class="team-row ${homeCls}"><img src="${m.home.logo}" onerror="this.style.display='none'"/><span>${m.home.name}</span></div>
+          <div class="team-row ${awayCls}"><img src="${m.away.logo}" onerror="this.style.display='none'"/><span>${m.away.name}</span></div>
+        </div>
+        <div class="mc-right">
+          <div class="score-box">
+            <div class="score-num">${timeLabel}</div>
+            <span class="badge-pill ${m.bancaForte ? 'badge-green' : 'badge-orange'}">
+              ${m.bancaForte ? '⚡ BANCA FORTE' : 'RADAR'} · ${m.probMain}%
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="mc-footer">
+        <span style="color:${m.bancaForte ? 'var(--green)' : 'var(--orange)'}; font-weight:700;">
+          ⚡ ${m.mainMarket} @ ${m.suggestedOdd.toFixed(2)}
+        </span>
+        <button class="add-btn" onclick="addToSlip('${m.id}', '${m.mainMarket.replace(/'/g, '')}', ${m.suggestedOdd}, ${m.probMain})">+ Boletim</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderUpcoming() {
+  let list = STATE.matches.filter((m) => m.sport === STATE.sport && m.state === 'pre');
+  if (STATE.upFilter === 'tier2') list = list.filter((m) => m.tier === 2);
+  if (STATE.upFilter === 'fav') list = list.filter((m) => m.isBenfica || STATE.favorites.includes(m.id));
+
+  const groups = {};
+  for (const m of list) {
+    const key = `${m.flag} ${m.country} · ${m.leagueName}`;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(m);
+  }
+
+  const container = document.getElementById('upcoming-list');
+  const keys = Object.keys(groups);
+  if (!keys.length) {
+    container.innerHTML = `<div class="section-card" style="text-align:center;color:var(--muted);">Sem eventos agendados nesta modalidade para as próximas 24h.</div>`;
+    return;
+  }
+
+  container.innerHTML = keys.map((k, idx) => `
+    <div class="league-group">
+      <div class="league-head" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <span>${k} (${groups[k].length})</span><span>▾</span>
+      </div>
+      <div style="padding:8px; display:${idx < 3 ? 'block' : 'none'};">
+        ${groups[k].map((m) => `
+          <div class="match-card" style="margin-bottom:8px;">
+            <div class="mc-top">
+              <span>🕒 ${new Date(m.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })} · Sugestão (${m.probMain}%): ${m.mainMarket}</span>
+              <button class="star-btn ${STATE.favorites.includes(m.id) || m.isBenfica ? 'fav' : ''}" onclick="toggleFav('${m.id}')">★</button>
+            </div>
+            <div style="font-weight:800; font-size:13px;" onclick="openDetail('${m.id}')">${m.home.name} vs ${m.away.name}</div>
+            <div class="odds-row">
+              <div class="odd-pill ${m.dominantSide === 'home' ? 'best' : ''}" onclick="addToSlip('${m.id}', 'Vitória ${m.home.name}', ${m.odds.home}, ${m.probMain})">[1] ${m.odds.home.toFixed(2)}</div>
+              <div class="odd-pill" onclick="addToSlip('${m.id}', 'Empate', ${m.odds.draw}, 45)">[X] ${m.odds.draw.toFixed(2)}</div>
+              <div class="odd-pill ${m.dominantSide === 'away' ? 'best' : ''}" onclick="addToSlip('${m.id}', 'Vitória ${m.away.name}', ${m.odds.away}, ${m.probMain})">[2] ${m.odds.away.toFixed(2)}</div>
+              <div class="odd-pill" onclick="addToSlip('${m.id}', 'Over 1.5 Golos', ${m.odds.over15}, 78)">+1.5 · ${m.odds.over15.toFixed(2)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function openDetail(id) {
+  STATE.selectedMatchId = id;
+  STATE.detailWindow = 15;
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.getElementById('view-detail').classList.add('active');
+  renderDetail();
+
+  const m = STATE.matches.find((x) => x.id === id);
+  if (m && !m.fetchedRoster) {
+    m.fetchedRoster = true;
+    try {
+      const res = await fetch(`${WORKER_URL}/match?sport=${m.sport}&league=${m.leagueCode}&id=${m.id}`);
+      const d = await res.json();
+      if (d.players?.length) {
+        m.lineupScorers = d.players.slice(0, 2);
+        renderDetail();
+      }
+    } catch {}
+  }
+}
+
+function setDetailWindow(w) {
+  STATE.detailWindow = w;
+  renderDetail();
+}
+
+function renderDetail() {
+  const m = STATE.matches.find((x) => x.id === STATE.selectedMatchId);
+  if (!m) return;
+  const mult = STATE.detailWindow / 15;
+  const hAtt = Math.round(m.w15.homeAtt * mult);
+  const aAtt = Math.round(m.w15.awayAtt * mult);
+  const hSh = Math.round(m.w15.homeShots * mult);
+  const aSh = Math.round(m.w15.awayShots * mult);
+  const hCor = Math.round(m.w15.homeCorners * mult);
+  const aCor = Math.round(m.w15.awayCorners * mult);
+
+  const scorers = m.lineupScorers || (m.scorers.length ? m.scorers.slice(0, 2) : [
+    { name: `Avançado ${m.home.abbr}`, team: m.home.abbr },
+    { name: `Avançado ${m.away.abbr}`, team: m.away.abbr }
+  ]);
+
+  const fsQuery = encodeURIComponent(`${m.home.fullName} ${m.away.fullName} flashscore`);
+  const tvInfo = m.broadcast || 'Sport TV / BTV / DAZN (Consultar guia oficial)';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <button class="icon-btn" onclick="switchTab('radar')">←</button>
+      <div class="dh-teams">
+        <img src="${m.home.logo}" onerror="this.style.display='none'"/>
+        <span>${m.home.abbr} ${m.home.score} - ${m.away.score} ${m.away.abbr} (${m.minute}')</span>
+        <img src="${m.away.logo}" onerror="this.style.display='none'"/>
+      </div>
+      <button class="star-btn ${STATE.favorites.includes(m.id) || m.isBenfica ? 'fav' : ''}" onclick="toggleFav('${m.id}'); renderDetail();">★</button>
+    </div>
+
+    <div class="rhythm-banner">
+      <span>🔥</span>
+      <span>${m.bancaForte ? 'ALTA INTENSIDADE' : 'RITMO CONTROLADO'} · +${(m.xg15 * mult).toFixed(2)} xG/${STATE.detailWindow}' · Pressão ${m.dominantSide === 'home' ? m.home.abbr : m.away.abbr}</span>
+    </div>
+
+    <div class="win-tabs">
+      ${[5, 10, 15, 20].map((w) => `<button class="win-btn ${STATE.detailWindow === w ? 'active' : ''}" onclick="setDetailWindow(${w})">${w}' ${w === 15 ? 'ATIVO' : ''}</button>`).join('')}
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">Ataques Perigosos (${STATE.detailWindow}')</div>
+        <div class="stat-vals"><img src="${m.home.logo}"/><span>${hAtt}</span><span style="font-size:11px;color:var(--muted);">vs</span><span>${aAtt}</span><img src="${m.away.logo}"/></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Remates (${STATE.detailWindow}')</div>
+        <div class="stat-vals"><img src="${m.home.logo}"/><span>${hSh}</span><span style="font-size:11px;color:var(--muted);">vs</span><span>${aSh}</span><img src="${m.away.logo}"/></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Cantos (${STATE.detailWindow}')</div>
+        <div class="stat-vals"><img src="${m.home.logo}"/><span>${hCor}</span><span style="font-size:11px;color:var(--muted);">vs</span><span>${aCor}</span><img src="${m.away.logo}"/></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Substituições ⇄</div>
+        <div class="stat-vals"><img src="${m.home.logo}"/><span>${m.home.subs}</span><span style="font-size:11px;color:var(--muted);">vs</span><span>${m.away.subs}</span><img src="${m.away.logo}"/></div>
+      </div>
+    </div>
+
+    <div class="mini-charts">
+      <div class="mc-chart">
+        <svg viewBox="0 0 60 30"><polyline fill="none" stroke="#dc2626" stroke-width="2.5" points="2,24 18,20 34,12 58,4"/></svg>
+        <span>Pressão</span>
+      </div>
+      <div class="mc-chart">
+        <svg viewBox="0 0 60 30"><polyline fill="none" stroke="#10b981" stroke-width="2.5" points="2,26 20,22 40,14 58,6"/></svg>
+        <span>xG Golo</span>
+      </div>
+      <div class="mc-chart">
+        <svg viewBox="0 0 60 30"><rect x="6" y="16" width="8" height="12" fill="#dc2626"/><rect x="22" y="10" width="8" height="18" fill="#dc2626"/><rect x="38" y="6" width="8" height="22" fill="#10b981"/></svg>
+        <span>Remates</span>
+      </div>
+      <div class="mc-chart">
+        <svg viewBox="0 0 60 30"><polyline fill="none" stroke="#f59e0b" stroke-width="2.5" points="2,25 25,25 25,14 45,14 45,6 58,6"/></svg>
+        <span>Cantos</span>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-title">🎯 Possíveis Marcadores (Plantel Atual)</div>
+      ${scorers.map((s, idx) => `
+        <div class="prob-row">
+          <span>${s.name} <small style="color:var(--muted);">(${s.team})</small></span>
+          <span style="color:var(--green);font-weight:800;">${56 - idx * 11}% · @${(2.15 + idx * 0.45).toFixed(2)}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="section-card">
+      <div class="sec-title">⚡ Top Probabilidades do Evento</div>
+      ${m.topMarkets.map((tm, i) => `
+        <div class="prob-row">
+          <span>${i + 1}. ${tm.label} <strong>@${tm.odd.toFixed(2)}</strong> <small style="color:var(--green);">(${tm.prob}%)</small></span>
+          <button class="add-btn" onclick="addToSlip('${m.id}', '${tm.label.replace(/'/g, '')}', ${tm.odd}, ${tm.prob})">+</button>
+        </div>
+      `).join('')}
+      <div class="quick-links">
+        <button class="q-link" onclick="alert('📺 Transmissão Oficial:\\n${tvInfo}')">📺 Onde Passa</button>
+        <a class="q-link" href="https://www.betano.pt" target="_blank">Betano ↗</a>
+        <a class="q-link" href="https://www.betclic.pt" target="_blank">Betclic ↗</a>
+        <a class="q-link" href="https://www.google.com/search?q=${fsQuery}" target="_blank">Flashscore ↗</a>
+      </div>
+    </div>
+  `;
+}
+
+function renderSimulator() {
+  const box = document.getElementById('sim-body');
+  if (STATE.simMode === 'slip') {
+    const totalOdd = STATE.slip.reduce((acc, s) => acc * s.odd, 1);
+    const stake = parseFloat(localStorage.getItem('jl38_stake') || '2.00');
+    const ret = (stake * totalOdd).toFixed(2);
+
+    box.innerHTML = `
+      <div class="section-card">
+        <div class="sec-title">🧾 Boletim Ativo (${STATE.slip.length} seleções)</div>
+        ${STATE.slip.length ? STATE.slip.map((s, i) => `
+          <div class="prob-row">
+            <div><strong>${s.matchName}</strong><br><small style="color:var(--green);">${s.market} @ ${s.odd.toFixed(2)}</small></div>
+            <button class="icon-btn" onclick="removeSlip(${i})">✕</button>
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:12px;">Adiciona jogos com "+ Boletim".</p>'}
+        <div class="inp-group" style="margin-top:8px;">
+          <label>Valor da Aposta (Stake €)</label>
+          <input type="number" value="${stake}" step="0.5" onchange="localStorage.setItem('jl38_stake', this.value); renderSimulator();" />
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px;">
+          <span>Odd Combinada: <strong>${STATE.slip.length ? totalOdd.toFixed(2) : '0.00'}</strong></span>
+          <span>Retorno: <strong style="color:var(--green);">${STATE.slip.length ? ret : '0.00'} €</strong></span>
+        </div>
+        <button class="btn-full" onclick="registerTicket(${stake}, ${totalOdd})">⚡ Registar Entrada na Banca</button>
+        <button class="btn-sec" onclick="STATE.slip=[]; saveSlip(); renderSimulator();">Limpar Boletim</button>
+      </div>
+
+      <div class="section-card">
+        <div class="sec-title">📒 Histórico Rápido de Entradas</div>
+        ${STATE.history.length ? STATE.history.map((h, idx) => `
+          <div class="prob-row">
+            <div>
+              <strong>${h.count} Jogos @ ${h.odd.toFixed(2)}</strong><br>
+              <small style="color:var(--muted);">Stake: ${h.stake.toFixed(2)} € → Retorno: ${h.ret.toFixed(2)} €</small>
+            </div>
+            ${h.status === 'open' ? `
+              <div style="display:flex;gap:4px;">
+                <button class="add-btn" style="border-color:var(--green);" onclick="resolveTicket(${idx}, true)">✅ Bateu</button>
+                <button class="add-btn" onclick="resolveTicket(${idx}, false)">❌ Red</button>
+              </div>
+            ` : `<span style="font-weight:800;color:${h.status === 'win' ? 'var(--green)' : 'var(--red)'};">${h.status === 'win' ? 'BATEU' : 'RED'}</span>`}
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:12px;">Sem entradas registadas.</p>'}
+      </div>
+    `;
+    return;
+  }
+
+  const isTarget = STATE.simMode === 'target';
+  const stake = parseFloat(localStorage.getItem('jl38_sim_stake') || (isTarget ? '1.00' : '5.00'));
+  const targetVal = parseFloat(localStorage.getItem('jl38_sim_goal') || (isTarget ? '20.00' : '8.00'));
+  const reqOdd = isTarget ? targetVal : +(targetVal / Math.max(0.1, stake)).toFixed(2);
+  const riskLevel = reqOdd <= 1.75 ? 'green' : reqOdd <= 4.5 ? 'orange' : 'red';
+
+  const candidates = [...STATE.matches]
+    .filter((m) => m.state !== 'post')
+    .sort((a, b) => b.probMain - a.probMain)
+    .slice(0, 8);
+
+  box.innerHTML = `
+    <div class="sim-inputs">
+      <div class="inp-group">
+        <label>Stake (€)</label>
+        <input type="number" value="${stake}" step="0.5" onchange="localStorage.setItem('jl38_sim_stake', this.value); renderSimulator();" />
+      </div>
+      <div class="inp-group">
+        <label>${isTarget ? 'Odd Alvo (ex: 20.00)' : 'Retorno Desejado (€)'}</label>
+        <input type="number" value="${targetVal}" step="0.5" onchange="localStorage.setItem('jl38_sim_goal', this.value); renderSimulator();" />
+      </div>
+    </div>
+
+    <div class="risk-bar">
+      <div class="risk-pill green ${riskLevel === 'green' ? 'active' : ''}">🟢 BAIXO RISCO</div>
+      <div class="risk-pill orange ${riskLevel === 'orange' ? 'active' : ''}">🟠 RISCO MÉDIO</div>
+      <div class="risk-pill red ${riskLevel === 'red' ? 'active' : ''}">🔴 ALTO RISCO (20+)</div>
+    </div>
+
+    <div class="section-card">
+      <div class="sec-title">Odd Necessária: ${reqOdd.toFixed(2)} · Melhores Escolhas Sugeridas</div>
+      ${candidates.map((m) => `
+        <div class="prob-row">
+          <div>
+            <strong>${m.home.name} vs ${m.away.name}</strong> ${m.suspensionRisk ? '<small style="color:var(--orange);">🔒 Risco Suspensão</small>' : ''}<br>
+            <small style="color:var(--green);">${m.mainMarket} @ ${m.suggestedOdd.toFixed(2)} (${m.probMain}% Prob)</small>
+          </div>
+          <button class="add-btn" onclick="addToSlip('${m.id}', '${m.mainMarket.replace(/'/g, '')}', ${m.suggestedOdd}, ${m.probMain})">+ Escolher</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+}
+
+function setRadarFilter(f, btn) {
+  STATE.radarFilter = f;
+  btn.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderRadar();
+}
+
+function setSport(s, btn) {
+  STATE.sport = s;
+  btn.parentElement.querySelectorAll('.sport-btn').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderUpcoming();
+}
+
+function setUpFilter(f, btn) {
+  STATE.upFilter = f;
+  btn.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderUpcoming();
+}
+
+function setSimMode(m, btn) {
+  STATE.simMode = m;
+  btn.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderSimulator();
+}
+
+function toggleFav(id) {
+  if (STATE.favorites.includes(id)) STATE.favorites = STATE.favorites.filter((x) => x !== id);
+  else STATE.favorites.push(id);
+  localStorage.setItem('jl38_favs', JSON.stringify(STATE.favorites));
+  renderRadar(); renderUpcoming();
+}
+
+function addToSlip(id, market, odd, prob) {
+  const m = STATE.matches.find((x) => x.id === id);
+  const matchName = m ? `${m.home.abbr} vs ${m.away.abbr}` : 'Jogo';
+  STATE.slip.push({ id, matchName, market, odd, prob });
+  saveSlip();
+  updateSlipBadge();
+}
+
+function removeSlip(i) {
+  STATE.slip.splice(i, 1);
+  saveSlip();
+  renderSimulator();
+  updateSlipBadge();
+}
+
+function saveSlip() { localStorage.setItem('jl38_slip', JSON.stringify(STATE.slip)); }
+
+function updateSlipBadge() {
+  const b = document.getElementById('nav-slip-badge');
+  const c = document.getElementById('slip-chip-count');
+  if (c) c.textContent = STATE.slip.length;
+  if (STATE.slip.length) { b.style.display = 'inline-block'; b.textContent = STATE.slip.length; }
+  else b.style.display = 'none';
+}
+
+function registerTicket(stake, odd) {
+  if (!STATE.slip.length) return;
+  STATE.bankroll = +(STATE.bankroll - stake).toFixed(2);
+  STATE.history.unshift({ count: STATE.slip.length, stake, odd, ret: +(stake * odd).toFixed(2), status: 'open' });
+  STATE.slip = [];
+  localStorage.setItem('jl38_bank', STATE.bankroll);
+  saveSlip();
+  localStorage.setItem('jl38_hist', JSON.stringify(STATE.history));
+  updateBankrollUI();
+  renderSimulator();
+}
+
+function resolveTicket(idx, won) {
+  const t = STATE.history[idx];
+  if (!t || t.status !== 'open') return;
+  t.status = won ? 'win' : 'loss';
+  if (won) STATE.bankroll = +(STATE.bankroll + t.ret).toFixed(2);
+  localStorage.setItem('jl38_bank', STATE.bankroll);
+  localStorage.setItem('jl38_hist', JSON.stringify(STATE.history));
+  updateBankrollUI();
+  renderSimulator();
+}
+
+function editBankroll() {
+  const val = prompt('Define a tua banca atual (€):', STATE.bankroll.toFixed(2));
+  if (val !== null && !isNaN(parseFloat(val))) {
+    STATE.bankroll = parseFloat(val);
+    localStorage.setItem('jl38_bank', STATE.bankroll);
+    updateBankrollUI();
+  }
+}
+
+function updateBankrollUI() {
+  document.getElementById('header-bankroll').textContent = `${STATE.bankroll.toFixed(2).replace('.', ',')} €`;
+}
+
+async function toggleWakeLock() {
+  const btn = document.getElementById('wake-btn');
+  if (STATE.wakeLock) {
+    await STATE.wakeLock.release();
+    STATE.wakeLock = null;
+    btn.classList.remove('active');
+    return;
+  }
+  try {
+    if ('wakeLock' in navigator) {
+      STATE.wakeLock = await navigator.wakeLock.request('screen');
+      btn.classList.add('active');
+    }
+  } catch {}
+}
+
+function saveSettings() {
+  STATE.settings.autoRadar = document.getElementById('cfg-autoradar').checked;
+  STATE.settings.minProb = parseInt(document.getElementById('cfg-minprob').value, 10) || 85;
+  STATE.settings.minOdd = parseFloat(document.getElementById('cfg-minodd').value) || 1.20;
+  STATE.settings.allGames = document.getElementById('cfg-allgames').checked;
+  localStorage.setItem('jl38_cfg', JSON.stringify(STATE.settings));
+}
+
+function applyTheme(save = false) {
+  if (save) {
+    STATE.settings.accent = document.getElementById('cfg-accent').value;
+    STATE.settings.bg = document.getElementById('cfg-bg').value;
+    STATE.settings.text = document.getElementById('cfg-text').value;
+    localStorage.setItem('jl38_cfg', JSON.stringify(STATE.settings));
+  }
+  document.documentElement.style.setProperty('--accent', STATE.settings.accent);
+  document.documentElement.style.setProperty('--bg', STATE.settings.bg);
+  document.documentElement.style.setProperty('--text', STATE.settings.text);
+  document.documentElement.style.setProperty('--border', STATE.settings.accent + '66');
+}
+
+function resetTheme() {
+  STATE.settings.accent = '#dc2626';
+  STATE.settings.bg = '#070b0a';
+  STATE.settings.text = '#f3f4f6';
+  document.getElementById('cfg-accent').value = '#dc2626';
+  document.getElementById('cfg-bg').value = '#070b0a';
+  document.getElementById('cfg-text').value = '#f3f4f6';
+  applyTheme(true);
+}
+
+function manualRefresh() { fetchMatches(true, false); }
+
+function clearAppCache() {
+  localStorage.removeItem('jl38_cache_matches');
+  STATE.notifiedKeys.clear();
+  fetchMatches(true, false);
+  alert('Cache limpa e feeds atualizados!');
+}
+
+function exportBackup() {
+  const data = JSON.stringify({ favs: STATE.favorites, bank: STATE.bankroll, cfg: STATE.settings, hist: STATE.history });
+  navigator.clipboard?.writeText(data);
+  prompt('Copia este código de backup:', data);
+}
+
+function importBackup() {
+  const raw = prompt('Cola aqui o código de backup:');
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    if (d.favs) localStorage.setItem('jl38_favs', JSON.stringify(d.favs));
+    if (d.bank) localStorage.setItem('jl38_bank', d.bank);
+    if (d.cfg) localStorage.setItem('jl38_cfg', JSON.stringify(d.cfg));
+    if (d.hist) localStorage.setItem('jl38_hist', JSON.stringify(d.hist));
+    location.reload();
+  } catch { alert('Código de backup inválido.'); }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  setupPWA();
+  applyTheme(false);
+  document.getElementById('cfg-autoradar').checked = STATE.settings.autoRadar;
+  document.getElementById('cfg-minprob').value = STATE.settings.minProb;
+  document.getElementById('cfg-minodd').value = STATE.settings.minOdd;
+  document.getElementById('cfg-allgames').checked = STATE.settings.allGames;
+  document.getElementById('cfg-accent').value = STATE.settings.accent;
+  document.getElementById('cfg-bg').value = STATE.settings.bg;
+  document.getElementById('cfg-text').value = STATE.settings.text;
+
+  const bar = document.getElementById('splash-bar');
+  setTimeout(() => { bar.style.width = '55%'; }, 400);
+
+  await Promise.race([
+    fetchMatches(true, true),
+    new Promise((r) => setTimeout(r, 3000))
+  ]);
+
+  bar.style.width = '100%';
+  setTimeout(() => document.getElementById('splash').classList.add('hide'), 300);
+
+  setInterval(() => fetchMatches(false, false), 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) fetchMatches(false, false);
+  });
+});
+</script>
+</body>
+</html>
