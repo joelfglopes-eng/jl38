@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="1904 RADAR" />
+  <title>1904 RADAR · JL³⁸</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #070b0a;
+      --card: #0e1413;
+      --card-2: #141c1a;
+      --accent: #dc2626;
+      --accent-dark: #7f1d1d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --border: rgba(220, 38, 38, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh; padding-bottom: 80px; overflow-x: hidden;
+    }
+
+    #splash {
+      position: fixed; inset: 0; z-index: 9999; background: #070b0a;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.4s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .crest-wrap {
+      width: 120px; height: 120px; border-radius: 26px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 40px rgba(220, 38, 38, 0.4); margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .splash-title { font-size: 24px; font-weight: 900; letter-spacing: 3px; color: var(--accent); }
+    .splash-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .splash-bar-bg {
+      width: 210px; height: 6px; background: #18181b; border-radius: 99px;
+      overflow: hidden; margin-top: 20px; border: 1px solid var(--border);
+    }
+    .splash-bar-fill { height: 100%; width: 18%; background: linear-gradient(90deg, var(--accent-dark), var(--accent)); transition: width 0.25s ease; }
+
+    #toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(16, 185, 129, 0.96); color: #062118; font-weight: 900; font-size: 12px;
+      padding: 8px 16px; border-radius: 99px; z-index: 999; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    header {
+      position: sticky; top: 0; z-index: 50; background: rgba(7, 11, 10, 0.95);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .brand { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .brand-badge {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--accent);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 10px; font-weight: 900; color: var(--accent); background: rgba(220,38,38,0.12);
+    }
+    .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-year {
+      font-size: 18px; font-weight: 900; letter-spacing: 1px;
+      color: var(--accent); text-shadow: 0 0 12px rgba(220,38,38,0.45);
+    }
+    .header-actions { display: flex; align-items: center; gap: 5px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 800; color: var(--green);
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35);
+      padding: 4px 7px; border-radius: 99px;
+    }
+    .status-pill.offline { color: var(--orange); border-color: var(--orange); background: rgba(245,158,11,0.14); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 1.2s infinite; }
+    .status-pill.offline .status-dot { background: var(--orange); animation: none; }
+    .time-pill {
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      padding: 4px 6px; border-radius: 99px;
+    }
+    .bankroll-wrap {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(220, 38, 38, 0.14); border: 1px solid var(--border);
+      color: #fca5a5; padding: 4px 8px; border-radius: 99px; font-size: 12px; font-weight: 800;
+    }
+    .bankroll-val { cursor: pointer; }
+    .eye-btn {
+      background: none; border: none; color: var(--muted); font-size: 12px; cursor: pointer; padding: 0 1px;
+    }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; cursor: pointer;
+    }
+    .spin { animation: spin 0.7s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    @keyframes blink { 50% { opacity: 0.25; } }
+
+    .view { display: none; padding: 12px; }
+    .view.active { display: block; }
+
+    /* RADAR TÁTICO CONTÍNUO (SEM CÍRCULO VERMELHO FINO À VOLTA) */
+    .radar-box {
+      position: relative; width: 100%; max-width: 420px; height: 290px; margin: -4px auto 8px;
+      border-radius: 18px; border: none;
+      background: radial-gradient(circle at 50% 50%, rgba(220,38,38,0.22) 0%, rgba(16,10,10,0.92) 48%, rgba(7,11,10,1) 82%);
+      overflow: hidden;
+    }
+    .radar-ring {
+      position: absolute; border: 1px solid rgba(220,38,38,0.20); border-radius: 50%;
+      top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none;
+    }
+    .radar-ring-lbl {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 8px; font-weight: 900; color: rgba(252,165,165,0.68); letter-spacing: 0.6px; pointer-events: none;
+    }
+    .radar-cross-h { position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(220,38,38,0.14); pointer-events: none; }
+    .radar-cross-v { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(220,38,38,0.14); pointer-events: none; }
+    .radar-sweep {
+      position: absolute; top: 50%; left: 50%; width: 420px; height: 420px;
+      transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+      background: conic-gradient(from 0deg, rgba(220,38,38,0.34), rgba(220,38,38,0.06) 28deg, transparent 58deg);
+      animation: sweep 4.2s linear infinite;
+    }
+    .radar-core {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 12px var(--accent); pointer-events: none;
+    }
+    @keyframes sweep { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+    .radar-blips { position: absolute; inset: 0; z-index: 4; }
+    .radar-blip {
+      position: absolute; transform: translate(-50%, -50%);
+      width: 38px; height: 38px; border-radius: 50%;
+      background: rgba(14, 20, 19, 0.72);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; cursor: pointer;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.8));
+      transition: transform 0.15s ease;
+    }
+    .radar-blip:active { transform: translate(-50%, -50%) scale(0.92); }
+    .radar-blip.hot { filter: drop-shadow(0 0 9px rgba(245,158,11,0.85)); }
+    .radar-blip.slb-main { width: 50px; height: 50px; background: rgba(24,8,8,0.85); filter: drop-shadow(0 0 12px rgba(220,38,38,0.9)); z-index: 6; }
+    .radar-blip.slb-main img, .radar-blip.slb-other img { width: 82%; height: 82%; object-fit: contain; }
+    .slb-stars {
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%);
+      font-size: 10px; color: #fbbf24; letter-spacing: 1px; white-space: nowrap;
+      text-shadow: 0 1px 4px #000;
+    }
+    .blip-badge {
+      position: absolute; bottom: -2px; right: -2px;
+      min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px;
+      background: var(--accent); color: #fff; font-size: 9px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid #070b0a;
+    }
+    .blip-tier {
+      position: absolute; top: -2px; left: -2px;
+      background: #18181b; color: #fde047; font-size: 8px; font-weight: 900;
+      padding: 1px 3px; border-radius: 4px; border: 1px solid #fbbf24;
+    }
+    .radar-hint { text-align: center; font-size: 10px; color: var(--muted); margin: -2px 0 8px; }
+
+    .search-bar {
+      width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; color: var(--text); font-size: 13px; margin-bottom: 8px; outline: none;
+    }
+    .seg-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px;
+      background: var(--card); padding: 4px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 12px; font-weight: 800;
+      padding: 7px 6px; border-radius: 9px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+
+    .interval-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 99px;
+      padding: 5px 12px; margin-bottom: 8px; font-size: 11px; font-weight: 800; color: var(--muted);
+    }
+    .interval-pill button { background: var(--card-2); border: 1px solid var(--border); color: var(--text); width: 24px; height: 24px; border-radius: 50%; font-weight: 900; cursor: pointer; }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 7px; margin-bottom: 5px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* CAIXA DE SUB-FILTROS DO 🔥 OURO */
+    .gold-box {
+      background: linear-gradient(145deg, rgba(245,158,11,0.12), var(--card));
+      border: 1px solid rgba(251,191,36,0.45);
+      border-radius: 12px; padding: 9px; margin-bottom: 9px;
+    }
+    .gold-box-title {
+      font-size: 10px; font-weight: 900; color: #fde047; letter-spacing: 0.5px;
+      margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .group-sep {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.7px; color: var(--muted);
+      padding: 6px 2px 4px; text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+    }
+    .group-sep.live { color: #fca5a5; }
+
+    .match-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; cursor: pointer; }
+    .match-card.banca-forte { border-color: var(--green); }
+    .match-card.gold-card { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251,191,36,0.18); }
+    .match-card.slb-card { border-color: var(--accent); background: linear-gradient(145deg, #190d0d, var(--card)); }
+    .mc-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 6px; gap: 6px; }
+    .mc-body { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mc-teams { flex: 1; min-width: 0; }
+    .team-row { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; margin: 2px 0; }
+    .score-box { text-align: right; }
+    .score-num { font-size: 15px; font-weight: 900; }
+    .crest-mini {
+      width: 20px; height: 20px; border-radius: 50%; background: #141c1a;
+      display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 9px; font-weight: 900; color: #fff; flex-shrink: 0;
+    }
+    .crest-mini img { width: 100%; height: 100%; object-fit: contain; }
+
+    .badge-pill { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-top: 3px; }
+    .badge-green { background: rgba(16,185,129,0.18); color: var(--green); border: 1px solid var(--green); }
+    .badge-orange { background: rgba(245,158,11,0.18); color: var(--orange); border: 1px solid var(--orange); }
+    .badge-gold { background: rgba(251,191,36,0.18); color: #fde047; border: 1px solid #fbbf24; }
+    .badge-red { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--red); }
+    .badge-muted { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid rgba(255,255,255,0.12); }
+
+    .sufoco-wrap { margin: 8px 0 6px; }
+    .sufoco-track { height: 7px; background: #1c2422; border-radius: 99px; overflow: hidden; }
+    .sufoco-fill { height: 100%; background: linear-gradient(90deg, #10b981 0%, #f59e0b 65%, #ef4444 100%); border-radius: 99px; transition: width 0.35s ease; }
+    .mini-stats-line { font-size: 10px; color: var(--muted); margin: 5px 0 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+
+    .form-dots { display: inline-flex; gap: 4px; align-items: center; }
+    .fdot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .fdot-V { background: #10b981; }
+    .fdot-E { background: #f59e0b; }
+    .fdot-D { background: #ef4444; }
+
+    .tips-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .tip-box {
+      padding: 7px 8px; border-radius: 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .tip-box.safe { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.55); color: #a7f3d0; }
+    .tip-box.risk { background: rgba(220,38,38,0.14); border: 1px solid rgba(220,38,38,0.55); color: #fca5a5; }
+    .tip-box small { font-size: 9px; opacity: 0.85; font-weight: 700; }
+
+    .odds-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 7px; }
+    .odd-pill { background: var(--card-2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .odd-pill.best { background: rgba(16,185,129,0.16); border-color: var(--green); color: #a7f3d0; }
+
+    .star-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: #52525b; padding: 0 2px; }
+    .star-btn.fav { color: #fbbf24; }
+    .add-btn { background: var(--card-2); border: 1px solid var(--accent); color: var(--text); padding: 6px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; text-align: center; }
+
+    .action-bar { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 6px; margin-top: 8px; }
+    .btn-bookie { padding: 6px 4px; border-radius: 8px; font-size: 11px; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; border: none; color: #fff; }
+    .btn-betano { background: #ea580c; }
+    .btn-betclic { background: #dc2626; }
+
+    .sport-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    .sport-btn { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 9px 2px; text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .sport-btn.active { border-color: var(--accent); background: rgba(220,38,38,0.18); color: #fff; }
+    .sport-btn span { display: block; font-size: 18px; margin-bottom: 3px; }
+
+    .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+    .sec-title { font-size: 11px; font-weight: 800; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .prob-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; gap: 6px; }
+    .sim-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .inp-group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .inp-group label { display: block; font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+    .inp-group input, .inp-group select { width: 100%; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: 800; outline: none; }
+    .inp-group select option { background: #0e1413; color: #fff; }
+
+    .mkt-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+    .mkt-tab {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.08); color: var(--muted);
+      padding: 6px 4px; border-radius: 8px; font-size: 10px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .mkt-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .mkt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mkt-card {
+      background: var(--card-2); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+      padding: 8px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .mkt-card .m-name { font-size: 11px; font-weight: 700; color: var(--text); }
+    .mkt-card .m-odd { font-size: 15px; font-weight: 900; color: #fff; }
+    .mkt-card .m-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 2px; }
+    .mkt-mini-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      font-size: 9px; font-weight: 800; padding: 4px 2px; border-radius: 6px; cursor: pointer;
+    }
+
+    .momentum-chart {
+      display: flex; align-items: center; gap: 2px; height: 54px; padding: 4px 0;
+      background: rgba(0,0,0,0.28); border-radius: 8px; margin-bottom: 8px; overflow: hidden;
+    }
+    .mom-bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .mom-up { width: 100%; background: var(--accent); border-radius: 2px 2px 0 0; align-self: flex-end; }
+    .mom-down { width: 100%; background: #64748b; border-radius: 0 0 2px 2px; }
+    .heatmap-pitch {
+      position: relative; width: 100%; height: 92px; border-radius: 8px;
+      background: linear-gradient(90deg, #0d261b 0%, #103323 50%, #0d261b 100%);
+      border: 1px solid rgba(16,185,129,0.35); overflow: hidden; margin-bottom: 8px;
+    }
+    .heatmap-pitch::before {
+      content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.22);
+    }
+    .heatmap-pitch::after {
+      content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+      width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22);
+    }
+    .heat-blob { position: absolute; border-radius: 50%; filter: blur(10px); pointer-events: none; }
+
+    .ev-grid-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+    .ev-stat-box { background: var(--card-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 7px 4px; text-align: center; }
+    .ev-stat-box small { display: block; font-size: 9px; color: var(--muted); }
+    .ev-stat-box strong { font-size: 12px; font-weight: 800; }
+    .h2h-row { display: flex; justify-content: space-between; font-size: 11px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+
+    .c-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .c-sum-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 9px; padding: 7px 4px; text-align: center; }
+    .c-sum-box small { display: block; font-size: 9px; color: var(--muted); margin-bottom: 2px; }
+    .c-sum-box strong { font-size: 12px; font-weight: 900; }
+    .step-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
+    .step-card.done { border-color: var(--green); background: rgba(16,185,129,0.12); }
+    .step-card.red { border-color: var(--red); background: rgba(239,68,68,0.1); }
+    .step-card.locked { border-color: #fbbf24; }
+    .step-odd-inp { width: 58px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; color: #fff; padding: 4px; text-align: center; font-weight: 800; font-size: 12px; }
+    .step-note-inp {
+      width: 100%; background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px; color: var(--text); padding: 5px 8px; font-size: 11px; margin-top: 6px; outline: none;
+    }
+    .step-actions { display: flex; align-items: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+    .btn-sec { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-weight: 700; font-size: 12px; cursor: pointer; margin-top: 6px; }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 220;
+      background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(4px);
+      align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border-top: 2px solid var(--accent);
+      border-radius: 18px 18px 0 0; padding: 14px 14px 28px;
+    }
+
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
+    .toggle-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); }
+    .sound-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(7, 11, 10, 0.98); backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      display: grid; grid-template-columns: repeat(6, 1fr);
+      padding: 6px 0 calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-item {
+      background: none; border: none; color: #71717a;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 40px; cursor: pointer; position: relative;
+    }
+    .nav-item::before {
+      content: ""; position: absolute; top: -6px; left: 26%; right: 26%; height: 2px;
+      background: transparent; border-radius: 99px;
+    }
+    .nav-item.active::before { background: var(--accent); }
+    .nav-item.active { color: #f3f4f6; }
+    .nav-1904 { font-size: 13px; font-weight: 900; letter-spacing: 0.4px; color: var(--accent); }
+    .nav-cal {
+      width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid #71717a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; color: #a1a1aa; background: #0e1413;
+    }
+    .nav-item.active .nav-cal { border-color: var(--accent); color: #fff; background: rgba(220,38,38,0.2); }
+    .nav-flame { font-size: 20px; filter: drop-shadow(0 0 6px rgba(220,38,38,0.45)); }
+    .nav-dollar {
+      font-size: 20px; font-weight: 900; color: #71717a; font-family: system-ui, sans-serif;
+    }
+    .nav-item.active .nav-dollar { color: var(--accent); }
+    .nav-badge {
+      position: absolute; top: 3px; right: 18%; background: var(--accent); color: #fff;
+      font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 99px;
+    }
+    .nav-dot {
+      position: absolute; top: 6px; right: 26%; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 6px var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splash">
+    <div class="crest-wrap"><img src="./icon.png" style="width:100%;height:100%;object-fit:cover;" alt="JL38"/></div>
+    <div class="splash-title">1904</div>
+    <div class="splash-sub">A sincronizar ligas e odds ao vivo...</div>
+    <div class="splash-bar-bg"><div class="splash-bar-fill" id="splash-bar"></div></div>
+  </div>
+
+  <div id="toast">✓ Adicionado ao Boletim</div>
+
+  <header>
+    <div class="brand" onclick="switchTab('radar')">
+      <div class="brand-badge"><img src="./icon.png" alt="JL38" onerror="this.remove();this.parentNode.textContent='JL³⁸';" /></div>
+      <span class="brand-year">1904</span>
+    </div>
+    <div class="header-actions">
+      <span class="status-pill" id="live-status"><span class="status-dot"></span><span id="live-status-txt">LIVE</span></span>
+      <span class="time-pill" id="last-sync">--:--</span>
+      <div class="bankroll-wrap">
+        <span class="bankroll-val" id="header-bankroll" onclick="openBankrollModal()">30,00 €</span>
+        <button class="eye-btn" onclick="toggleHideBankroll()" title="Ocultar/Mostrar saldo" id="eye-bank-btn">👁</button>
+      </div>
+      <button class="icon-btn" id="refresh-btn" onclick="fetchMatches(true)">↻</button>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 1. RADAR -->
+  <section id="view-radar" class="view active">
+    <div class="radar-box">
+      <div class="radar-ring" style="width:94%; height:94%;"></div>
+      <div class="radar-ring" style="width:68%; height:68%;"></div>
+      <div class="radar-ring" style="width:42%; height:42%;"></div>
+      <span class="radar-ring-lbl" style="top:4%;">4H+</span>
+      <span class="radar-ring-lbl" style="top:16%;">2H</span>
+      <span class="radar-ring-lbl" style="top:30%;">LIVE</span>
+      <div class="radar-cross-h"></div>
+      <div class="radar-cross-v"></div>
+      <div class="radar-sweep"></div>
+      <div class="radar-core"></div>
+      <div class="radar-blips" id="radar-blips"></div>
+    </div>
+    <div class="radar-hint" id="radar-hint">1 bandeira por liga · Mais perto do centro = ao vivo ou a começar em breve</div>
+
+    <input type="text" id="radar-search" class="search-bar" placeholder="🔎 Procurar equipa, liga ou país..." oninput="renderRadar()" />
+
+    <div class="seg-toggle">
+      <button class="seg-btn active" id="seg-live" onclick="setRadarMode('live')">🔴 AO VIVO</button>
+      <button class="seg-btn" id="seg-pre" onclick="setRadarMode('pre')">🕒 PRÓXIMOS</button>
+    </div>
+
+    <div class="interval-pill" id="radar-interval-bar">
+      <button onclick="cycleMinuteRange(-1)">−</button>
+      <span id="interval-label">TODOS (1' - 90+')</span>
+      <button onclick="cycleMinuteRange(1)">+</button>
+    </div>
+
+    <div class="chip-row">
+      <button class="chip active" onclick="setRadarFilter('all', this)">Todos</button>
+      <button class="chip" onclick="setRadarFilter('fav', this)">★ Favoritos</button>
+      <button class="chip" onclick="setRadarFilter('gold', this)">🔥 Ouro</button>
+      <button class="chip" onclick="setRadarFilter('odddrop', this)">📉 Queda Odd</button>
+      <button class="chip" onclick="setRadarFilter('soccer', this)">⚽ Futebol</button>
+      <button class="chip" onclick="setRadarFilter('basketball', this)">🏀 Basquete</button>
+      <button class="chip" onclick="setRadarFilter('tennis', this)">🎾 Ténis</button>
+    </div>
+
+    <div id="gold-subbox" style="display:none;" class="gold-box">
+      <div class="gold-box-title">
+        <span>🔥 OURO · OPORTUNIDADES QUENTES</span>
+        <span id="gold-count" style="color:var(--muted);">0</span>
+      </div>
+      <div class="chip-row" style="margin-bottom:0;padding-bottom:0;">
+        <button class="chip active" onclick="setGoldSubFilter('all', this)">Todas</button>
+        <button class="chip" onclick="setGoldSubFilter('live', this)">🔴 Ao Vivo Quente</button>
+        <button class="chip" onclick="setGoldSubFilter('pre', this)">📅 Próximos</button>
+        <button class="chip" onclick="setGoldSubFilter('odds', this)">💎 Odds Quentes</button>
+        <button class="chip" onclick="setGoldSubFilter('banca', this)">⚡ Banca Forte</button>
+      </div>
+    </div>
+
+    <div id="radar-list"></div>
+  </section>
+
+  <!-- 2. CALENDÁRIO / PRÓXIMOS -->
+  <section id="view-upcoming" class="view">
+    <div class="sport-grid">
+      <button class="sport-btn active" onclick="setSport('soccer', this)"><span>⚽</span>Futebol</button>
+      <button class="sport-btn" onclick="setSport('basketball', this)"><span>🏀</span>Basquete</button>
+      <button class="sport-btn" onclick="setSport('softball', this)"><span>🥎</span>Softbol</button>
+      <button class="sport-btn" onclick="setSport('tennis', this)"><span>🎾</span>Ténis</button>
+      <button class="sport-btn" onclick="setSport('mma', this)"><span>🥊</span>Lutas</button>
+    </div>
+
+    <input type="text" id="up-search" class="search-bar" placeholder="🔎 Procurar equipa, liga ou país..." oninput="renderUpcoming()" />
+
+    <div class="chip-row">
+      <button class="chip active" onclick="setUpFilter('all', this)">Todas</button>
+      <button class="chip" onclick="setUpFilter('today', this)">Hoje</button>
+      <button class="chip" onclick="setUpFilter('tomorrow', this)">Amanhã</button>
+      <button class="chip" onclick="setUpFilter('next48h', this)">Próx. 48h</button>
+      <button class="chip" onclick="setUpFilter('next7d', this)">7 Dias</button>
+      <button class="chip" onclick="setUpFilter('bestodds', this)">💎 Melhores Odds</button>
+      <button class="chip" onclick="setUpFilter('favleague', this)">★ Ligas Fav</button>
+      <button class="chip" onclick="setUpFilter('tier2', this)">2ªs Divisões</button>
+    </div>
+    <div id="upcoming-list"></div>
+  </section>
+
+  <!-- 3. DICAS (CHAMA VERMELHA) -->
+  <section id="view-sim" class="view"><div id="sim-body"></div></section>
+
+  <!-- 4. FAVORITOS -->
+  <section id="view-favs" class="view"><div id="favs-body"></div></section>
+
+  <!-- 5. BOLETIM ($) -->
+  <section id="view-slip" class="view"><div id="slip-body"></div></section>
+
+  <!-- 6. CASCATA -->
+  <section id="view-cascade" class="view"><div id="cascade-body"></div></section>
+
+  <!-- MODAL DEFINIÇÕES -->
+  <div id="settings-modal" class="modal-overlay" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-sheet">
+      <div class="sec-title"><span>⚙️ DEFINIÇÕES & BACKUP</span><button class="icon-btn" onclick="closeSettings()">✕</button></div>
+
+      <div class="section-card" style="border-color:var(--green);">
+        <div class="sec-title" style="color:var(--green);"><span>📲 Notificações Android</span><span id="notif-status-lbl" style="font-size:10px;color:var(--muted);">...</span></div>
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:6px;">
+          <button class="add-btn" style="border-color:var(--green);" onclick="requestNotifPermission()">🔔 Ativar Alertas</button>
+          <button class="add-btn" onclick="testNotification()">▶ Testar</button>
+        </div>
+      </div>
+
+      <div class="sim-inputs">
+        <div class="inp-group"><label>Banca Atual (€)</label><input id="set-bank" type="number" step="1" /></div>
+        <div class="inp-group"><label>Stake Padrão (%)</label><input id="set-stake" type="number" step="1" min="1" max="50" /></div>
+      </div>
+
+      <div class="section-card">
+        <div class="sec-title">🔊 Sons</div>
+        <div class="sound-row">
+          <div class="inp-group"><label>⚽ Golo</label>
+            <select id="set-snd-goal"><option value="siren">Sirene</option><option value="whistle">Apito</option><option value="coin">Moeda</option><option value="beep">Beep</option><option value="none">Sem Som</option></select>
+          </div>
+          <button class="icon-btn" onclick="playAlertSound(document.getElementById('set-snd-goal').value)">▶</button>
+        </div>
+        <div class="sound-row" style="margin-bottom:0;">
+          <div class="inp-group"><label>📉 Queda Odd / +EV</label>
+            <select id="set-snd-odd"><option value="beep">Beep</option><option value="coin">Moeda</option><option value="siren">Sirene</option><option value="whistle">Apito</option><option value="none">Sem Som</option></select>
+          </div>
+          <button class="icon-btn" onclick="playAlertSound(document.getElementById('set-snd-odd').value)">▶</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="sec-title">🔔 Preferências</div>
+        <label class="toggle-row"><span>⚽ Golos ao Vivo</span><input id="set-n-soccer" type="checkbox" /></label>
+        <label class="toggle-row"><span>📉 Queda de Odd / +EV</span><input id="set-n-odddrop" type="checkbox" /></label>
+        <label class="toggle-row"><span>⭐ Favoritos & Boletim</span><input id="set-n-favs" type="checkbox" /></label>
+        <label class="toggle-row"><span>📳 Vibração</span><input id="set-n-vibrate" type="checkbox" /></label>
+        <label class="toggle-row" style="border:none;"><span>🌙 Modo Silêncio (01h-09h)</span><input id="set-n-quiet" type="checkbox" /></label>
+      </div>
+
+      <div class="section-card">
+        <div class="sec-title">💾 Backup Rápido</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button class="add-btn" onclick="exportBackup()">📤 Exportar</button>
+          <button class="add-btn" onclick="importBackup()">📥 Importar</button>
+        </div>
+      </div>
+
+      <button class="btn-sec" style="background:var(--accent); color:#fff; border-color:var(--accent);" onclick="saveSettings()">💾 Guardar Definições</button>
+    </div>
+  </div>
+
+  <!-- MODAL EVENTO / LIGA / BANCA / SUGERIR CASCATA -->
+  <div id="event-modal" class="modal-overlay" onclick="if(event.target===this) closeEventModal()">
+    <div class="modal-sheet" id="event-modal-body"></div>
+  </div>
+
+  <!-- 6 ÍCONES MINIMALISTAS SEM TEXTO -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-radar" onclick="switchTab('radar')" aria-label="Radar">
+      <span class="nav-1904">1904</span>
+    </button>
+    <button class="nav-item" id="nav-upcoming" onclick="switchTab('upcoming')" aria-label="Calendário">
+      <span class="nav-cal" id="nav-day-num">--</span>
+    </button>
+    <button class="nav-item" id="nav-sim" onclick="switchTab('sim')" aria-label="Dicas">
+      <span class="nav-flame">🔥</span>
+    </button>
+    <button class="nav-item" id="nav-favs" onclick="switchTab('favs')" aria-label="Favoritos">
+      <span style="font-size:20px;">★</span>
+      <span class="nav-dot" id="nav-fav-dot" style="display:none;"></span>
+    </button>
+    <button class="nav-item" id="nav-slip" onclick="switchTab('slip')" aria-label="Boletim">
+      <span class="nav-dollar">$</span>
+      <span class="nav-badge" id="nav-slip-badge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" id="nav-cascade" onclick="switchTab('cascade')" aria-label="Cascata">
+      <span style="font-size:20px;">≈</span>
+    </button>
+  </nav>
+
+<script>
+const WORKER_URL = 'https://jl38-api-proxy.joelfglopes.workers.dev';
+const MINUTE_RANGES = [
+  { label: "TODOS (1' - 90+')", min: 0, max: 130 },
+  { label: "1ª PARTE (1' - 45+')", min: 1, max: 45 },
+  { label: "2ª PARTE (46' - 74')", min: 46, max: 74 },
+  { label: "RETA FINAL (75' - 90+')", min: 75, max: 130 }
+];
+
+let STATE = {
+  matches: [],
+  activeTab: 'radar',
+  radarMode: 'live',
+  radarFilter: 'all',
+  goldSubFilter: 'all',
+  minuteIdx: 0,
+  isOffline: false,
+  lastSync: '--:--',
+  hideBankroll: localStorage.getItem('jl38_hide_bank') === '1',
+  favorites: JSON.parse(localStorage.getItem('jl38_favs') || '[]'),
+  favLeagues: JSON.parse(localStorage.getItem('jl38_fav_leagues') || '[]'),
+  slip: JSON.parse(localStorage.getItem('jl38_slip') || '[]'),
+  slipMode: 'multi',
+  slipStake: parseFloat(localStorage.getItem('jl38_slip_stake') || '1.00'),
+  history: JSON.parse(localStorage.getItem('jl38_history') || '{"wins":0,"losses":0,"profit":0}'),
+  bankroll: parseFloat(localStorage.getItem('jl38_bank') || '30.00'),
+  stakePct: parseFloat(localStorage.getItem('jl38_stake_pct') || '5'),
+  notifPrefs: JSON.parse(localStorage.getItem('jl38_notif_prefs') || '{"soccer":true,"odddrop":true,"favs":true,"vibrate":true,"quiet":false}'),
+  sounds: JSON.parse(localStorage.getItem('jl38_sounds') || '{"goal":"siren","odd":"beep"}'),
+  cascade: JSON.parse(localStorage.getItem('jl38_cascade') || '{"start":5,"targetOdd":5,"profile":"equilibrada","vaultAtStep3":true,"steps":[{"odd":1.35,"status":"pending","note":"","matchId":"","locked":false},{"odd":1.35,"status":"pending","note":"","matchId":"","locked":false},{"odd":1.35,"status":"pending","note":"","matchId":"","locked":false},{"odd":1.35,"status":"pending","note":"","matchId":"","locked":false},{"odd":1.35,"status":"pending","note":"","matchId":"","locked":false}]}'),
+  sport: 'soccer',
+  upFilter: 'all',
+  dicasFilter: 'all',
+  pickerState: 'all',
+  pickerSports: ['soccer', 'basketball', 'tennis', 'softball'],
+  eventMktTab: 'principais'
+};
+
+let ODD_DROPS = {};
+let AUTO_COUNT = 45;
+let AUDIO_CTX = null;
+let TOAST_TIMER = null;
+const MATCH_CACHE = {};
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(TOAST_TIMER);
+  TOAST_TIMER = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function playAlertSound(type) {
+  if (!type || type === 'none') return;
+  try {
+    if (!AUDIO_CTX) AUDIO_CTX = new (window.AudioContext || window.webkitAudioContext)();
+    if (AUDIO_CTX.state === 'suspended') AUDIO_CTX.resume();
+    const now = AUDIO_CTX.currentTime;
+    const tone = (freq, start, dur, wave = 'sine', gainVal = 0.14) => {
+      const osc = AUDIO_CTX.createOscillator();
+      const g = AUDIO_CTX.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + start);
+      g.gain.setValueAtTime(gainVal, now + start);
+      g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      osc.connect(g);
+      g.connect(AUDIO_CTX.destination);
+      osc.start(now + start);
+      osc.stop(now + start + dur);
+    };
+    if (type === 'siren') { tone(660, 0, 0.18, 'sawtooth', 0.1); tone(880, 0.18, 0.25, 'sawtooth', 0.12); }
+    else if (type === 'whistle') { tone(2400, 0, 0.14, 'sine', 0.09); tone(2600, 0.16, 0.18, 'sine', 0.09); }
+    else if (type === 'beep') { tone(980, 0, 0.08, 'square', 0.06); tone(1220, 0.11, 0.09, 'square', 0.06); }
+    else if (type === 'coin') { tone(988, 0, 0.09, 'triangle', 0.14); tone(1319, 0.09, 0.22, 'triangle', 0.14); }
+  } catch {}
+}
+
+function hashNum(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 997;
+  return h;
+}
+
+function isFavMatch(m) {
+  return Boolean(STATE.favorites.includes(m.id) || STATE.favLeagues.includes(m.leagueCode) || m.isBenfica);
+}
+
+function sortGlobal(list) {
+  return [...list].sort((a, b) => {
+    const aFav = isFavMatch(a) ? 0 : 1;
+    const bFav = isFavMatch(b) ? 0 : 1;
+    if (a.state !== b.state) {
+      const ord = { in: 0, pre: 1, post: 2 };
+      return (ord[a.state] ?? 3) - (ord[b.state] ?? 3);
+    }
+    if (aFav !== bFav) return aFav - bFav;
+    if (a.state === 'in') return (b.minute || 0) - (a.minute || 0);
+    return new Date(a.date).getTime() - new Date(b.date).getTime();
+  });
+}
+
+function calcSufoco(m) {
+  if (m.state !== 'in') return 0;
+  return Math.min(98, Math.max(40, Math.round((m.probMain * 0.65) + ((m.home.shots + m.away.shots) * 1.4))));
+}
+
+function renderFormDots(arr) {
+  if (!arr || !arr.length) return '';
+  return `<span class="form-dots">${arr.slice(-5).map((r) => `<span class="fdot fdot-${r}" title="${r}"></span>`).join('')}</span>`;
+}
+
+function toggleHideBankroll() {
+  STATE.hideBankroll = !STATE.hideBankroll;
+  localStorage.setItem('jl38_hide_bank', STATE.hideBankroll ? '1' : '0');
+  renderHeaderBankroll();
+}
+
+function renderHeaderBankroll() {
+  const el = document.getElementById('header-bankroll');
+  const eye = document.getElementById('eye-bank-btn');
+  if (!el) return;
+  el.textContent = STATE.hideBankroll ? '•••• €' : `${STATE.bankroll.toFixed(2).replace('.', ',')} €`;
+  if (eye) eye.textContent = STATE.hideBankroll ? '🙈' : '👁';
+}
+
+function openBankrollModal() {
+  const stake = +(STATE.bankroll * (STATE.stakePct / 100)).toFixed(2);
+  const topTips = sortGlobal(STATE.matches.filter((m) => m.state !== 'post' && m.ev >= 2)).slice(0, 3);
+  document.getElementById('event-modal-body').innerHTML = `
+    <div class="sec-title"><span>💼 GESTÃO DE BANCA & PROJEÇÃO</span><button class="icon-btn" onclick="closeEventModal()">✕</button></div>
+    <div class="c-summary-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="c-sum-box"><small>Banca</small><strong>${STATE.bankroll.toFixed(2)} €</strong></div>
+      <div class="c-sum-box"><small>Stake (${STATE.stakePct}%)</small><strong style="color:var(--green);">${stake.toFixed(2)} €</strong></div>
+      <div class="c-sum-box"><small>Lucro Acum.</small><strong style="color:${STATE.history.profit >= 0 ? 'var(--green)' : 'var(--red)'};">${STATE.history.profit >= 0 ? '+' : ''}${STATE.history.profit.toFixed(2)} €</strong></div>
+    </div>
+    <div class="section-card">
+      <div class="sec-title">🎯 Sugestões de Alocação (Dicas +EV)</div>
+      ${topTips.map((m) => `
+        <div class="prob-row" onclick="openEventModal('${m.id}')" style="cursor:pointer;">
+          <span><strong>${m.home.name} vs ${m.away.name}</strong><br><small style="color:var(--muted);">${m.mainMarket} · @${m.suggestedOdd.toFixed(2)}</small></span>
+          <span class="badge-pill badge-green">${stake.toFixed(2)} €</span>
+        </div>
+      `).join('') || '<div style="font-size:12px;color:var(--muted);">Sem dicas +EV neste momento.</div>'}
+    </div>
+    <button class="btn-sec" onclick="closeEventModal(); openSettings();">⚙️ Editar Banca / Stake</button>
+  `;
+  document.getElementById('event-modal').style.display = 'flex';
+}
+
+function getValueBadge(label) {
+  if (label === 'VALOR') return '<span class="badge-pill badge-green" style="margin:0;">🟢 VALOR</span>';
+  if (label === 'BAIXA') return '<span class="badge-pill badge-red" style="margin:0;">🔴 BAIXA</span>';
+  return '<span class="badge-pill badge-muted" style="margin:0;">⚪ JUSTA</span>';
+}
+
+function dayGroupLabel(dateIso, state) {
+  if (state === 'in') return '🔴 AO VIVO';
+  const d = new Date(dateIso);
+  const now = new Date();
+  const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const diffDays = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - startToday) / 86400000);
+  if (diffDays <= 0) return '📅 HOJE';
+  if (diffDays === 1) return '📆 AMANHÃ';
+  return `🗓 ${d.toLocaleDateString('pt-PT', { weekday:'short', day:'2-digit', month:'2-digit' }).toUpperCase()}`;
+}
+
+function formatTimeShort(m) {
+  if (m.state === 'in') return `${m.minute}'`;
+  return new Date(m.date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+}
+
+function setRadarMode(mode) {
+  STATE.radarMode = mode;
+  document.getElementById('seg-live').classList.toggle('active', mode === 'live');
+  document.getElementById('seg-pre').classList.toggle('active', mode === 'pre');
+  document.getElementById('radar-interval-bar').style.display = mode === 'live' && STATE.radarFilter !== 'gold' ? 'flex' : 'none';
+  renderRadar();
+}
+
+function cycleMinuteRange(dir) {
+  STATE.minuteIdx = (STATE.minuteIdx + dir + MINUTE_RANGES.length) % MINUTE_RANGES.length;
+  document.getElementById('interval-label').textContent = MINUTE_RANGES[STATE.minuteIdx].label;
+  renderRadar();
+}
+
+function setRadarFilter(f, b) {
+  STATE.radarFilter = f;
+  b.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('gold-subbox').style.display = f === 'gold' ? 'block' : 'none';
+  document.getElementById('radar-interval-bar').style.display = (STATE.radarMode === 'live' && f !== 'gold') ? 'flex' : 'none';
+  renderRadar();
+}
+
+function setGoldSubFilter(sub, b) {
+  STATE.goldSubFilter = sub;
+  b.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  b.classList.add('active');
+  renderRadar();
+}
+
+// RADAR TÁTICO: ALCANCE ALARGADO (LIVE · 2H · 3H/4H+)
+function renderRadarBlips(allMatches) {
+  const container = document.getElementById('radar-blips');
+  const hint = document.getElementById('radar-hint');
+  if (!container) return;
+
+  const activeList = allMatches.filter((m) => m.state !== 'post');
+  const slbSoccer = activeList.find((m) => m.isBenfica && m.sport === 'soccer');
+  const slbOthers = activeList.filter((m) => m.isBenfica && m.sport !== 'soccer');
+
+  const groups = new Map();
+  for (const m of activeList) {
+    if (m.isBenfica) continue;
+    if (!groups.has(m.leagueCode)) groups.set(m.leagueCode, { code: m.leagueCode, flag: m.flag || '🌍', tier: m.tier || 1, name: m.leagueName, items: [] });
+    groups.get(m.leagueCode).items.push(m);
+  }
+
+  const blips = [];
+  if (slbSoccer) {
+    blips.push({ type: 'slb-main', item: slbSoccer, sortTime: slbSoccer.state === 'in' ? 0 : new Date(slbSoccer.date).getTime() });
+  }
+  for (const m of slbOthers.slice(0, 2)) {
+    blips.push({ type: 'slb-other', item: m, sortTime: m.state === 'in' ? 0 : new Date(m.date).getTime() });
+  }
+  const leagueArr = Array.from(groups.values())
+    .sort((a, b) => {
+      const aLive = a.items.some((x) => x.state === 'in') ? 0 : 1;
+      const bLive = b.items.some((x) => x.state === 'in') ? 0 : 1;
+      if (aLive !== bLive) return aLive - bLive;
+      return b.items.length - a.items.length;
+    })
+    .slice(0, 14);
+
+  for (const lg of leagueArr) {
+    const earliest = lg.items.reduce((acc, x) => {
+      const t = x.state === 'in' ? 0 : new Date(x.date).getTime();
+      return Math.min(acc, t);
+    }, Infinity);
+    blips.push({ type: 'league', league: lg, sortTime: earliest });
+  }
+
+  if (!blips.length) {
+    container.innerHTML = '';
+    if (hint) hint.textContent = 'Sem eventos ativos no radar neste momento.';
+    return;
+  }
+
+  const nowMs = Date.now();
+  const ringBuckets = { inner: [], mid: [], outer: [] };
+  for (const b of blips) {
+    const diffMin = b.sortTime === 0 ? 0 : (b.sortTime - nowMs) / 60000;
+    if (diffMin <= 20) ringBuckets.inner.push(b);
+    else if (diffMin <= 180) ringBuckets.mid.push(b);
+    else ringBuckets.outer.push(b);
+  }
+
+  const placeRing = (arr, radiusPct, offsetDeg) => arr.map((b, i) => {
+    const angle = (((i * (360 / Math.max(1, arr.length))) + offsetDeg) % 360) * (Math.PI / 180);
+    const x = 50 + Math.cos(angle) * radiusPct;
+    const y = 50 + Math.sin(angle) * radiusPct;
+
+    if (b.type === 'slb-main' || b.type === 'slb-other') {
+      const m = b.item;
+      const logo = (m.home.abbr === 'SLB' ? m.home.logo : m.away.logo) || './slb.png';
+      return `<div class="radar-blip ${b.type}" style="left:${x.toFixed(1)}%; top:${y.toFixed(1)}%;" onclick="openEventModal('${m.id}')" title="SL Benfica">
+        ${b.type === 'slb-main' ? '<span class="slb-stars">★★★</span>' : ''}
+        <img src="${logo}" alt="SLB" onerror="this.src='./slb.png';" />
+      </div>`;
+    }
+
+    const lg = b.league;
+    const hasLive = lg.items.some((x) => x.state === 'in');
+    return `<div class="radar-blip ${hasLive ? 'hot' : ''}" style="left:${x.toFixed(1)}%; top:${y.toFixed(1)}%;" onclick="openLeagueModal('${lg.code}')" title="${lg.name}">
+      ${lg.flag}
+      ${lg.tier === 2 ? '<span class="blip-tier">2ª</span>' : ''}
+      <span class="blip-badge">${lg.items.length}</span>
+    </div>`;
+  }).join('');
+
+  container.innerHTML =
+    placeRing(ringBuckets.inner, 18, 20) +
+    placeRing(ringBuckets.mid, 32, 55) +
+    placeRing(ringBuckets.outer, 44, 12);
+
+  if (hint) hint.textContent = `${blips.length} liga(s)/destaques · Anel exterior inclui jogos daqui a 3h/4h+`;
+}
+
+function openLeagueModal(code) {
+  const items = sortGlobal(STATE.matches.filter((m) => m.leagueCode === code && m.state !== 'post'));
+  if (!items.length) return;
+  const meta = items[0];
+  document.getElementById('event-modal-body').innerHTML = `
+    <div class="sec-title">
+      <span>${meta.flag || '🌍'} ${meta.leagueName} (${items.length})</span>
+      <button class="icon-btn" onclick="closeEventModal()">✕</button>
+    </div>
+    ${items.map((m) => `
+      <div class="match-card" style="margin-bottom:8px;" onclick="openEventModal('${m.id}')">
+        <div class="mc-top">
+          <span>${m.state === 'in' ? `<strong style="color:#fca5a5;">● ${m.minute}'</strong>` : `🕒 ${formatTimeShort(m)}`}</span>
+          <span class="badge-pill ${m.state === 'in' ? 'badge-red' : 'badge-muted'}" style="margin:0;">${m.state === 'in' ? 'AO VIVO' : 'PRÉ-JOGO'}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span class="crest-mini">${m.home.logo ? `<img src="${m.home.logo}" alt=""/>` : m.home.abbr.slice(0,3)}</span>
+            <strong style="font-size:13px;">${m.home.name}</strong>
+          </div>
+          <strong style="font-size:14px;">${m.state === 'in' ? `${m.home.score} - ${m.away.score}` : 'vs'}</strong>
+          <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <strong style="font-size:13px;">${m.away.name}</strong>
+            <span class="crest-mini">${m.away.logo ? `<img src="${m.away.logo}" alt=""/>` : m.away.abbr.slice(0,3)}</span>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+  document.getElementById('event-modal').style.display = 'flex';
+}
+
+function buildMatchCardHTML(m) {
+  const isLive = m.state === 'in';
+  const sufoco = calcSufoco(m);
+  const domTeam = m.dominantSide === 'away' ? m.away.name : m.home.name;
+  const timeTxt = isLive ? `${m.minute}'` : `${dayGroupLabel(m.date, m.state).replace(/^[^ ]+ /, '')} · ${formatTimeShort(m)}`;
+  const safeTip = m.safeTip || { label: m.mainMarket, odd: m.suggestedOdd, prob: m.probMain };
+  const riskTip = m.riskTip || { label: 'Over 2.5 Golos', odd: +(m.suggestedOdd * 1.45).toFixed(2), prob: Math.max(30, m.probMain - 20) };
+  const srcTag = m.oddsSource === 'est' ? ' (Est.)' : '';
+  const fav = STATE.favorites.includes(m.id);
+
+  return `
+    <div class="match-card ${m.bancaForte ? 'banca-forte' : ''} ${m.isBenfica ? 'slb-card' : ''}" onclick="openEventModal('${m.id}')">
+      <div class="mc-top">
+        <span>${m.flag || '🌍'} ${m.leagueName} · ${isLive ? `<strong style="color:#fca5a5;">● ${timeTxt}</strong>` : timeTxt}</span>
+        <button class="star-btn ${fav ? 'fav' : ''}" onclick="event.stopPropagation(); toggleFav('${m.id}')">★</button>
+      </div>
+      <div class="mc-body">
+        <div class="mc-teams">
+          <div class="team-row">
+            <span class="crest-mini">${m.home.logo ? `<img src="${m.home.logo}" alt=""/>` : m.home.abbr.slice(0,2)}</span>
+            <span>${m.home.name}</span>
+            ${renderFormDots(m.home.form)}
+          </div>
+          <div class="team-row">
+            <span class="crest-mini">${m.away.logo ? `<img src="${m.away.logo}" alt=""/>` : m.away.abbr.slice(0,2)}</span>
+            <span>${m.away.name}</span>
+            ${renderFormDots(m.away.form)}
+          </div>
+        </div>
+        <div class="score-box">
+          <div class="score-num">${isLive ? `${m.home.score} - ${m.away.score}` : 'VS'}</div>
+          ${isLive ? `<span class="badge-pill ${sufoco >= 78 ? 'badge-orange' : 'badge-green'}">🔥 ${sufoco}% ${domTeam.slice(0,6)}</span>` : `<span class="badge-pill badge-muted">${m.probMain}%</span>`}
+        </div>
+      </div>
+
+      ${isLive ? `
+        <div class="mini-stats-line">
+          <span>Rem: ${m.home.shots}(${m.home.onTarget})-${m.away.shots}(${m.away.onTarget})</span>
+          <span>Cantos: ${m.home.corners}-${m.away.corners}</span>
+          <span>Posse: ${m.home.poss}%</span>
+        </div>
+        <div class="sufoco-wrap">
+          <div class="sufoco-track"><div class="sufoco-fill" style="width:${sufoco}%;"></div></div>
+        </div>
+      ` : ''}
+
+      <div class="odds-row-3" onclick="event.stopPropagation();">
+        <div class="odd-pill ${m.dominantSide === 'home' ? 'best' : ''}" onclick="addToSlip('${m.id}','Vitória ${m.home.name}',${m.odds.home})">1 · ${m.odds.home.toFixed(2)}${srcTag}</div>
+        ${m.odds.draw ? `<div class="odd-pill" onclick="addToSlip('${m.id}','Empate',${m.odds.draw})">X · ${m.odds.draw.toFixed(2)}${srcTag}</div>` : `<div class="odd-pill" style="opacity:0.4;">—</div>`}
+        <div class="odd-pill ${m.dominantSide === 'away' ? 'best' : ''}" onclick="addToSlip('${m.id}','Vitória ${m.away.name}',${m.odds.away})">2 · ${m.odds.away.toFixed(2)}${srcTag}</div>
+      </div>
+
+      <div class="tips-duo" onclick="event.stopPropagation();">
+        <div class="tip-box safe" onclick="openEventModal('${m.id}')">
+          <small>🟢 DICA</small>
+          <span>${safeTip.label} @${safeTip.odd.toFixed(2)}</span>
+        </div>
+        <div class="tip-box risk" onclick="openEventModal('${m.id}')">
+          <small>🔥 RISCO</small>
+          <span>${riskTip.label} @${riskTip.odd.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function isGoldHot(m) {
+  if (m.state === 'in') return calcSufoco(m) >= 68 || m.bancaForte || m.valueLabel === 'VALOR';
+  return m.probMain >= 65 || m.valueLabel === 'VALOR' || (m.ev || 0) >= 2;
+}
+
+function renderRadar() {
+  renderRadarBlips(STATE.matches);
+  const q = (document.getElementById('radar-search')?.value || '').trim().toLowerCase();
+  const range = MINUTE_RANGES[STATE.minuteIdx];
+
+  let list = STATE.matches.filter((m) => m.state !== 'post');
+  if (q) {
+    list = list.filter((m) => (m.home.name + ' ' + m.away.name + ' ' + m.leagueName + ' ' + m.country).toLowerCase().includes(q));
+  } else if (STATE.radarFilter === 'gold') {
+    list = list.filter(isGoldHot);
+    if (STATE.goldSubFilter === 'live') list = list.filter((m) => m.state === 'in');
+    if (STATE.goldSubFilter === 'pre') list = list.filter((m) => m.state === 'pre');
+    if (STATE.goldSubFilter === 'odds') list = list.filter((m) => m.valueLabel === 'VALOR' || (m.ev || 0) >= 2);
+    if (STATE.goldSubFilter === 'banca') list = list.filter((m) => m.bancaForte || (m.probMain >= 75 && m.suggestedOdd >= 1.18));
+    const gc = document.getElementById('gold-count');
+    if (gc) gc.textContent = `${list.length} sugestão(ões)`;
+  } else {
+    list = list.filter((m) => (STATE.radarMode === 'live' ? m.state === 'in' : m.state === 'pre'));
+    if (STATE.radarMode === 'live') {
+      list = list.filter((m) => m.minute >= range.min && m.minute <= range.max);
+    }
+  }
+
+  if (STATE.radarFilter === 'fav') list = list.filter(isFavMatch);
+  if (STATE.radarFilter === 'odddrop') list = list.filter((m) => !!ODD_DROPS[m.id]);
+  if (['soccer', 'basketball', 'tennis'].includes(STATE.radarFilter)) list = list.filter((m) => m.sport === STATE.radarFilter);
+
+  list = sortGlobal(list);
+  const box = document.getElementById('radar-list');
+  if (!list.length) {
+    box.innerHTML = `<div class="section-card" style="text-align:center;color:var(--muted);">Sem jogos neste filtro. Muda para <strong>🕒 PRÓXIMOS</strong> ou pesquisa acima.</div>`;
+    return;
+  }
+
+  let html = '';
+  let lastGroup = '';
+  for (const m of list.slice(0, 40)) {
+    const grp = m.state === 'in' && isFavMatch(m) ? '★ FAVORITOS AO VIVO' : dayGroupLabel(m.date, m.state);
+    if (grp !== lastGroup) {
+      lastGroup = grp;
+      html += `<div class="group-sep ${m.state === 'in' ? 'live' : ''}">${grp}</div>`;
+    }
+    html += buildMatchCardHTML(m);
+  }
+  box.innerHTML = html;
+}
+
+function renderUpcoming() {
+  const nowMs = Date.now();
+  const q = (document.getElementById('up-search')?.value || '').trim().toLowerCase();
+  let list = STATE.matches.filter((m) => m.sport === STATE.sport && m.state === 'pre');
+  if (q) list = list.filter((m) => (m.home.name + ' ' + m.away.name + ' ' + m.leagueName + ' ' + m.country).toLowerCase().includes(q));
+
+  if (STATE.upFilter === 'today') {
+    const today = new Date().toDateString();
+    list = list.filter((m) => new Date(m.date).toDateString() === today);
+  } else if (STATE.upFilter === 'tomorrow') {
+    const tom = new Date(nowMs + 86400000).toDateString();
+    list = list.filter((m) => new Date(m.date).toDateString() === tom);
+  } else if (STATE.upFilter === 'next48h') {
+    list = list.filter((m) => (new Date(m.date).getTime() - nowMs) <= 48 * 3600000);
+  } else if (STATE.upFilter === 'next7d') {
+    list = list.filter((m) => (new Date(m.date).getTime() - nowMs) <= 7 * 86400000);
+  } else if (STATE.upFilter === 'tier2') {
+    list = list.filter((m) => m.tier === 2);
+  } else if (STATE.upFilter === 'favleague') {
+    list = list.filter((m) => STATE.favLeagues.includes(m.leagueCode));
+  }
+
+  list = STATE.upFilter === 'bestodds'
+    ? [...list].sort((a, b) => (b.ev || 0) - (a.ev || 0))
+    : sortGlobal(list);
+
+  const box = document.getElementById('upcoming-list');
+  if (!list.length) {
+    box.innerHTML = `<div class="section-card" style="text-align:center;color:var(--muted);">Sem jogos encontrados neste filtro.</div>`;
+    return;
+  }
+
+  let html = '';
+  let lastGroup = '';
+  for (const m of list.slice(0, 60)) {
+    const grp = dayGroupLabel(m.date, m.state);
+    if (grp !== lastGroup) {
+      lastGroup = grp;
+      html += `<div class="group-sep">${grp}</div>`;
+    }
+    html += buildMatchCardHTML(m);
+  }
+  box.innerHTML = html;
+}
+
+function renderSimulator() {
+  let pool = STATE.matches.filter((m) => m.state !== 'post');
+  if (STATE.dicasFilter === 'live') pool = pool.filter((m) => m.state === 'in');
+  if (STATE.dicasFilter === 'pre') pool = pool.filter((m) => m.state === 'pre');
+  if (STATE.dicasFilter === 'ev') pool = pool.filter((m) => (m.ev || 0) >= 2 || m.valueLabel === 'VALOR');
+
+  pool = sortGlobal(pool).slice(0, 25);
+  let lastGrp = '';
+  const cardsHTML = pool.map((m) => {
+    const grp = dayGroupLabel(m.date, m.state);
+    const sep = grp !== lastGrp ? `<div class="group-sep ${m.state === 'in' ? 'live' : ''}">${grp}</div>` : '';
+    lastGrp = grp;
+    const stars = (m.probMain >= 78 && (m.ev || 0) >= 3) ? '⭐⭐⭐⭐⭐' : (m.probMain >= 68 ? '⭐⭐⭐⭐' : '⭐⭐⭐');
+    return `${sep}
+      <div class="match-card" style="margin-bottom:8px;" onclick="openEventModal('${m.id}')">
+        <div class="mc-top">
+          <span>${m.flag || '🌍'} ${m.leagueName} · ${formatTimeShort(m)}</span>
+          <span style="font-size:10px;">${stars}</span>
+        </div>
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">${m.home.name} vs ${m.away.name}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="color:var(--green);font-weight:800;font-size:12px;">🎯 ${m.mainMarket} @${m.suggestedOdd.toFixed(2)}</span>
+          ${getValueBadge(m.valueLabel)}
+        </div>
+        ${m.streaks && m.streaks.length ? `<div style="font-size:10px;color:#fde047;margin-bottom:6px;">🔥 ${m.streaks[0]}</div>` : ''}
+        <div class="action-bar" onclick="event.stopPropagation();" style="grid-template-columns:1fr 1fr;">
+          <button class="add-btn" onclick="addToSlip('${m.id}','${m.mainMarket.replace(/'/g,'')}',${m.suggestedOdd})">+ Boletim</button>
+          <button class="add-btn" style="border-color:var(--green);" onclick="sendEventToCascade('${m.id}')">≈ Cascata</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('sim-body').innerHTML = `
+    <div class="section-card">
+      <div class="sec-title" style="color:var(--accent); font-size:13px;"><span>🔥 DICAS</span><span>${pool.length}</span></div>
+      <div class="chip-row">
+        <button class="chip ${STATE.dicasFilter === 'all' ? 'active' : ''}" onclick="STATE.dicasFilter='all';renderSimulator();">Todas</button>
+        <button class="chip ${STATE.dicasFilter === 'ev' ? 'active' : ''}" onclick="STATE.dicasFilter='ev';renderSimulator();">🟢 +EV Valor</button>
+        <button class="chip ${STATE.dicasFilter === 'live' ? 'active' : ''}" onclick="STATE.dicasFilter='live';renderSimulator();">🔴 Ao Vivo</button>
+        <button class="chip ${STATE.dicasFilter === 'pre' ? 'active' : ''}" onclick="STATE.dicasFilter='pre';renderSimulator();">📅 Pré-Jogo</button>
+      </div>
+      ${cardsHTML || '<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px;">Sem dicas neste filtro.</div>'}
+    </div>
+  `;
+}
+
+function renderFavs() {
+  const favMatches = sortGlobal(STATE.matches.filter((m) => m.state !== 'post' && isFavMatch(m)));
+  const dot = document.getElementById('nav-fav-dot');
+  if (dot) dot.style.display = favMatches.some((m) => m.state === 'in') ? 'block' : 'none';
+
+  document.getElementById('favs-body').innerHTML = `
+    <div class="section-card">
+      <div class="sec-title"><span>★ FAVORITOS (${favMatches.length})</span></div>
+      ${favMatches.length ? favMatches.map(buildMatchCardHTML).join('') : '<div style="color:var(--muted);font-size:12px;text-align:center;padding:16px;">Ainda não tens jogos favoritos marcados. Toca na ★ em qualquer jogo.</div>'}
+    </div>
+  `;
+}
+
+function openEventModal(id) {
+  const m = STATE.matches.find((x) => x.id === id);
+  if (!m) return;
+  const isLive = m.state === 'in';
+  const sufoco = calcSufoco(m);
+
+  const renderLiveTop = () => {
+    const bars = Array.from({ length: 24 }, (_, i) => {
+      const s = hashNum(`${m.id}_${i}`);
+      const h = 14 + (s % 34);
+      const isHome = (s + i) % 3 !== 0;
+      return `<div class="mom-bar-col">${isHome ? `<div class="mom-up" style="height:${h}%;"></div>` : `<div class="mom-down" style="height:${h}%;"></div>`}</div>`;
+    }).join('');
+    return `
+      <div class="section-card" style="padding:8px;">
+        <div class="sec-title" style="margin-bottom:4px;"><span>⚡ ATTACK MOMENTUM</span><span>${sufoco}%</span></div>
+        <div class="momentum-chart">${bars}</div>
+        <div class="heatmap-pitch">
+          <div class="heat-blob" style="width:46px;height:36px;left:64%;top:12%;background:rgba(220,38,38,0.65);"></div>
+          <div class="heat-blob" style="width:52px;height:34px;left:58%;top:54%;background:rgba(245,158,11,0.55);"></div>
+          <div class="heat-blob" style="width:36px;height:28px;left:18%;top:36%;background:rgba(16,185,129,0.45);"></div>
+        </div>
+        <div class="ev-grid-stats">
+          <div class="ev-stat-box"><small>Remates</small><strong>${m.home.shots}-${m.away.shots}</strong></div>
+          <div class="ev-stat-box"><small>Cantos</small><strong>${m.home.corners}-${m.away.corners}</strong></div>
+          <div class="ev-stat-box"><small>Posse</small><strong>${m.home.poss}%</strong></div>
+          <div class="ev-stat-box"><small>Projeção C.</small><strong>${m.cornersInfo?.projected || '—'}</strong></div>
+        </div>
+      </div>
+    `;
+  };
+
+  const renderMkts = () => {
+    const grp = m.markets || { principais: m.topMarkets || [], golos: [], cantos: [] };
+    const list = STATE.eventMktTab === 'golos' ? grp.golos : (STATE.eventMktTab === 'cantos' ? grp.cantos : grp.principais);
+    return `
+      <div class="mkt-grid">
+        ${(list || []).map((o) => `
+          <div class="mkt-card">
+            <span class="m-name">${o.label}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="m-odd">@${o.odd.toFixed(2)}</span>
+              ${getValueBadge(o.valueLabel)}
+            </div>
+            <div class="m-acts">
+              <button class="mkt-mini-btn" onclick="addToSlip('${m.id}','${o.label.replace(/'/g,'')}',${o.odd})">+ Boletim</button>
+              <button class="mkt-mini-btn" style="border-color:var(--green);" onclick="sendSpecificToCascade('${m.id}','${o.label.replace(/'/g,'')}',${o.odd})">≈ Cascata</button>
+            </div>
+          </div>
+        `).join('') || '<div style="font-size:11px;color:var(--muted);">Sem mercados nesta aba.</div>'}
+      </div>
+    `;
+  };
+
+  document.getElementById('event-modal-body').innerHTML = `
+    <div class="sec-title">
+      <span>${m.flag || '🌍'} ${m.leagueName} · ${isLive ? `${m.minute}'` : formatTimeShort(m)}</span>
+      <button class="icon-btn" onclick="closeEventModal()">✕</button>
+    </div>
+    <div style="text-align:center;margin-bottom:10px;">
+      <div style="font-size:16px;font-weight:900;">${m.home.name} ${isLive ? `${m.home.score} - ${m.away.score}` : 'vs'} ${m.away.name}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${new Date(m.date).toLocaleString('pt-PT', { weekday:'short', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' })} ${m.oddsSource === 'est' ? '· Odds Estimadas' : '· Odds Reais'}</div>
+    </div>
+
+    ${isLive ? renderLiveTop() : ''}
+
+    <div class="section-card">
+      <div class="sec-title"><span>📊 Mercados Disponíveis</span></div>
+      <div class="mkt-tabs">
+        <button class="mkt-tab ${STATE.eventMktTab === 'principais' ? 'active' : ''}" onclick="STATE.eventMktTab='principais';openEventModal('${m.id}');">🔥 Principais</button>
+        <button class="mkt-tab ${STATE.eventMktTab === 'golos' ? 'active' : ''}" onclick="STATE.eventMktTab='golos';openEventModal('${m.id}');">⚽ Golos</button>
+        <button class="mkt-tab ${STATE.eventMktTab === 'cantos' ? 'active' : ''}" onclick="STATE.eventMktTab='cantos';openEventModal('${m.id}');">🚩 Cantos</button>
+      </div>
+      ${renderMkts()}
+    </div>
+
+    <div class="section-card" id="match-extra-stats">
+      <div class="sec-title"><span>📈 Forma & Confrontos Diretos (H2H)</span></div>
+      <div class="prob-row"><strong>${m.home.name}</strong>${renderFormDots(m.home.form)}</div>
+      <div class="prob-row"><strong>${m.away.name}</strong>${renderFormDots(m.away.form)}</div>
+      <div id="h2h-async" style="font-size:11px;color:var(--muted);padding-top:6px;">A carregar H2H e dados da época...</div>
+    </div>
+
+    <div class="action-bar" style="grid-template-columns:1fr 1fr;">
+      <a class="btn-bookie btn-betano" href="https://www.betano.pt" target="_blank" rel="noopener">Betano ↗</a>
+      <a class="btn-bookie btn-betclic" href="https://www.betclic.pt" target="_blank" rel="noopener">Betclic ↗</a>
+    </div>
+  `;
+  document.getElementById('event-modal').style.display = 'flex';
+  loadMatchDetails(m);
+}
+
+async function loadMatchDetails(m) {
+  const box = document.getElementById('h2h-async');
+  if (!box) return;
+  try {
+    if (!MATCH_CACHE[m.id]) {
+      const res = await fetch(`${WORKER_URL}/match?sport=${m.sport}&league=${m.leagueCode}&id=${m.id}&homeId=${m.home.id}&awayId=${m.away.id}`);
+      MATCH_CACHE[m.id] = await res.json();
+    }
+    const d = MATCH_CACHE[m.id];
+    const h2hHTML = (d.h2h && d.h2h.length)
+      ? d.h2h.map((g) => `<div class="h2h-row"><span><strong>${g.date || '—'}</strong> · ${g.homeName} vs ${g.awayName}</span><strong style="color:var(--green);">${g.score}</strong></div>`).join('')
+      : '<div style="font-size:11px;color:var(--muted);">Sem confrontos diretos recentes na base da API.</div>';
+    const ss = d.seasonStats;
+    const seasonHTML = ss && (ss.home?.games || ss.away?.games)
+      ? `<div style="font-size:11px;margin-bottom:6px;color:#cbd5e1;">
+          Época: <strong>${m.home.abbr}</strong> ${ss.home.goalsFor} GM · ${ss.home.goalsAgainst} GS (${ss.home.games}J) |
+          <strong>${m.away.abbr}</strong> ${ss.away.goalsFor} GM · ${ss.away.goalsAgainst} GS (${ss.away.games}J)
+        </div>` : '';
+    box.innerHTML = seasonHTML + h2hHTML;
+  } catch {
+    box.textContent = 'Dados adicionais indisponíveis de momento.';
+  }
+}
+
+function closeEventModal() { document.getElementById('event-modal').style.display = 'none'; }
+
+function sendSpecificToCascade(id, label, odd) {
+  const m = STATE.matches.find((x) => x.id === id);
+  ensureCascadeModel();
+  const idx = STATE.cascade.steps.findIndex((s) => s.status === 'pending' && !s.locked);
+  if (idx === -1) return alert('Todos os degraus livres da Cascata já estão preenchidos!');
+  STATE.cascade.steps[idx].note = `${m ? m.home.abbr + ' vs ' + m.away.abbr : 'Jogo'} · ${label} @${odd.toFixed(2)}`;
+  STATE.cascade.steps[idx].odd = +odd.toFixed(2);
+  STATE.cascade.steps[idx].matchId = id;
+  saveCascade(); closeEventModal(); switchTab('cascade'); renderCascade();
+}
+
+function sendEventToCascade(id) {
+  const m = STATE.matches.find((x) => x.id === id);
+  if (!m) return;
+  sendSpecificToCascade(id, m.mainMarket, m.suggestedOdd);
+}
+
+function renderSlipView() {
+  const totalOdd = STATE.slip.length ? STATE.slip.reduce((a, s) => a * s.odd, 1) : 0;
+  const ret = STATE.slipMode === 'multi'
+    ? +(STATE.slipStake * totalOdd).toFixed(2)
+    : +STATE.slip.reduce((a, s) => a + STATE.slipStake * s.odd, 0).toFixed(2);
+  const cost = STATE.slipMode === 'multi' ? STATE.slipStake : +(STATE.slipStake * STATE.slip.length).toFixed(2);
+  const profit = +(ret - cost).toFixed(2);
+
+  document.getElementById('slip-body').innerHTML = `
+    <div class="section-card">
+      <div class="sec-title"><span>$ BOLETIM (${STATE.slip.length})</span><span>Odd: @${totalOdd.toFixed(2)}</span></div>
+      <div class="seg-toggle">
+        <button class="seg-btn ${STATE.slipMode === 'multi' ? 'active' : ''}" onclick="STATE.slipMode='multi';renderSlipView();">MÚLTIPLA</button>
+        <button class="seg-btn ${STATE.slipMode === 'single' ? 'active' : ''}" onclick="STATE.slipMode='single';renderSlipView();">SIMPLES</button>
+      </div>
+      ${STATE.slip.map((s, i) => `
+        <div class="prob-row">
+          <span style="flex:1;min-width:0;"><strong>${s.matchName}</strong><br><small style="color:var(--muted);">${s.market} @${s.odd.toFixed(2)}</small></span>
+          <div style="display:flex;gap:4px;">
+            <button class="icon-btn" style="border-color:var(--green);" onclick="sendSingleSlipItemToCascade(${i})">≈</button>
+            <button class="icon-btn" onclick="STATE.slip.splice(${i},1);saveSlip();renderAll();">✕</button>
+          </div>
+        </div>
+      `).join('') || '<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px;">Boletim vazio.</div>'}
+
+      ${STATE.slip.length ? `
+        <div class="sim-inputs" style="margin-top:10px;">
+          <div class="inp-group"><label>${STATE.slipMode === 'multi' ? 'Valor Total (€)' : 'Por Aposta (€)'}</label><input type="number" step="0.5" min="0.1" value="${STATE.slipStake}" onchange="STATE.slipStake=Math.max(0.1,parseFloat(this.value)||1);localStorage.setItem('jl38_slip_stake',STATE.slipStake);renderSlipView();" /></div>
+          <div class="inp-group"><label>Retorno / Lucro</label><strong style="font-size:13px;color:var(--green);">${ret.toFixed(2)} € <small style="color:var(--muted);">(+${profit.toFixed(2)})</small></strong></div>
+        </div>
+        <div class="action-bar" style="grid-template-columns:1fr 1fr;">
+          <button class="add-btn" style="border-color:var(--green);" onclick="registerSlipResult(true)">✅ Green</button>
+          <button class="add-btn" style="border-color:var(--red);" onclick="registerSlipResult(false)">❌ Red</button>
+        </div>
+        <button class="btn-sec" style="border-color:var(--green);color:var(--green);" onclick="sendSlipToCascade()">≈ Enviar Bilhete p/ Cascata</button>
+      ` : ''}
+      <button class="btn-sec" onclick="STATE.slip=[];saveSlip();renderAll();">🗑️ Limpar Boletim</button>
+    </div>
+  `;
+}
+
+function sendSingleSlipItemToCascade(i) {
+  const s = STATE.slip[i];
+  if (!s) return;
+  sendSpecificToCascade(s.id, s.market, s.odd);
+}
+
+function sendSlipToCascade() {
+  if (!STATE.slip.length) return;
+  ensureCascadeModel();
+  const idx = STATE.cascade.steps.findIndex((s) => s.status === 'pending' && !s.locked);
+  if (idx === -1) return alert('Sem degraus livres na Cascata.');
+  const totalOdd = +(STATE.slip.reduce((a, s) => a * s.odd, 1)).toFixed(2);
+  STATE.cascade.steps[idx].note = `Bilhete (${STATE.slip.length}): ${STATE.slip.map((s) => s.matchName).join(' + ')}`;
+  STATE.cascade.steps[idx].odd = totalOdd;
+  STATE.cascade.steps[idx].matchId = STATE.slip[0].id || '';
+  saveCascade(); switchTab('cascade'); renderCascade();
+}
+
+function saveHistory(win, delta) {
+  if (win) STATE.history.wins++; else STATE.history.losses++;
+  STATE.history.profit = +(STATE.history.profit + delta).toFixed(2);
+  localStorage.setItem('jl38_history', JSON.stringify(STATE.history));
+}
+
+function registerSlipResult(win) {
+  if (!STATE.slip.length) return;
+  const totalOdd = STATE.slip.reduce((a, s) => a * s.odd, 1);
+  const delta = win ? +(STATE.slipStake * (totalOdd - 1)).toFixed(2) : -STATE.slipStake;
+  saveHistory(win, delta);
+  STATE.slip = []; saveSlip(); renderAll();
+}
+
+function ensureCascadeModel() {
+  if (!STATE.cascade || !Array.isArray(STATE.cascade.steps)) {
+    STATE.cascade = { start: 5, targetOdd: 5, profile: 'equilibrada', vaultAtStep3: true, steps: [{ odd: 1.35, status: 'pending', note: '', matchId: '', locked: false }, { odd: 1.35, status: 'pending', note: '', matchId: '', locked: false }, { odd: 1.35, status: 'pending', note: '', matchId: '', locked: false }, { odd: 1.35, status: 'pending', note: '', matchId: '', locked: false }, { odd: 1.35, status: 'pending', note: '', matchId: '', locked: false }] };
+  }
+}
+
+function togglePickerSport(sp, idx) {
+  if (STATE.pickerSports.includes(sp)) {
+    if (STATE.pickerSports.length > 1) STATE.pickerSports = STATE.pickerSports.filter((x) => x !== sp);
+  } else {
+    STATE.pickerSports.push(sp);
+  }
+  openCascadePicker(idx);
+}
+
+function openCascadePicker(idx) {
+  ensureCascadeModel();
+  const targetOdd = parseFloat(STATE.cascade.steps[idx].odd) || 1.35;
+  let pool = STATE.matches.filter((m) => m.state !== 'post' && STATE.pickerSports.includes(m.sport));
+  if (STATE.pickerState === 'live') pool = pool.filter((m) => m.state === 'in');
+  else if (STATE.pickerState === 'today') {
+    const today = new Date().toDateString();
+    pool = pool.filter((m) => new Date(m.date).toDateString() === today);
+  }
+  pool = sortGlobal(pool).slice(0, 30);
+
+  document.getElementById('event-modal-body').innerHTML = `
+    <div class="sec-title"><span>🎯 SUGERIR DEGRAU ${idx + 1} (@${targetOdd.toFixed(2)})</span><button class="icon-btn" onclick="closeEventModal()">✕</button></div>
+    <div class="chip-row">
+      <button class="chip ${STATE.pickerState === 'all' ? 'active' : ''}" onclick="STATE.pickerState='all';openCascadePicker(${idx});">Todos</button>
+      <button class="chip ${STATE.pickerState === 'live' ? 'active' : ''}" onclick="STATE.pickerState='live';openCascadePicker(${idx});">🔴 Ao Vivo</button>
+      <button class="chip ${STATE.pickerState === 'today' ? 'active' : ''}" onclick="STATE.pickerState='today';openCascadePicker(${idx});">📅 Hoje</button>
+    </div>
+    <div class="chip-row">
+      <button class="chip ${STATE.pickerSports.includes('soccer') ? 'active' : ''}" onclick="togglePickerSport('soccer',${idx})">⚽ Futebol</button>
+      <button class="chip ${STATE.pickerSports.includes('basketball') ? 'active' : ''}" onclick="togglePickerSport('basketball',${idx})">🏀 Basquete</button>
+      <button class="chip ${STATE.pickerSports.includes('tennis') ? 'active' : ''}" onclick="togglePickerSport('tennis',${idx})">🎾 Ténis</button>
+      <button class="chip ${STATE.pickerSports.includes('softball') ? 'active' : ''}" onclick="togglePickerSport('softball',${idx})">🥎 Softbol</button>
+    </div>
+    ${pool.map((m) => `
+      <div class="match-card" style="margin-bottom:7px;" onclick="sendSpecificToCascade('${m.id}','${m.mainMarket.replace(/'/g,'')}',${m.suggestedOdd})">
+        <div class="mc-top"><span>${m.flag || '🌍'} ${m.leagueName} · ${formatTimeShort(m)}</span><span class="badge-pill badge-green" style="margin:0;">@${m.suggestedOdd.toFixed(2)}</span></div>
+        <div style="font-weight:800;font-size:12px;">${m.home.name} vs ${m.away.name}</div>
+      </div>
+    `).join('') || '<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px;">Sem jogos neste filtro.</div>'}
+  `;
+  document.getElementById('event-modal').style.display = 'flex';
+}
+
+function renderCascade() {
+  ensureCascadeModel();
+  const box = document.getElementById('cascade-body');
+  if (!box) return;
+  const startVal = parseFloat(STATE.cascade.start) || 5;
+  let running = startVal, totalOdd = 1, greens = 0;
+
+  const stepsHTML = STATE.cascade.steps.map((st, idx) => {
+    const oddVal = parseFloat(st.odd) || 1.35;
+    totalOdd *= oddVal;
+    const stakeIn = running;
+    const payout = +(stakeIn * oddVal).toFixed(2);
+    running = payout;
+    if (st.status === 'green') greens++;
+    return `
+      <div class="step-card ${st.locked ? 'locked' : ''} ${st.status === 'green' ? 'done' : st.status === 'red' ? 'red' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;font-weight:900;">DEGRAU ${idx + 1} · Entra ${stakeIn.toFixed(2)} €</div>
+            <div style="font-size:11px;color:var(--green);font-weight:700;">Alvo: ${payout.toFixed(2)} €</div>
+          </div>
+          <input class="step-odd-inp" type="number" step="0.05" value="${oddVal}" onchange="STATE.cascade.steps[${idx}].odd=Math.max(1.05,parseFloat(this.value)||1.35);saveCascade();renderCascade();" />
+        </div>
+        <input class="step-note-inp" type="text" placeholder="Jogo / Mercado" value="${(st.note || '').replace(/"/g,'&quot;')}" onchange="STATE.cascade.steps[${idx}].note=this.value;saveCascade();" />
+        <div class="step-actions">
+          <button class="add-btn" style="flex:1;font-size:11px;" onclick="openCascadePicker(${idx})">🎯 Sugerir</button>
+          <button class="add-btn" style="font-size:11px;" onclick="STATE.cascade.steps[${idx}].locked=!STATE.cascade.steps[${idx}].locked;saveCascade();renderCascade();">${st.locked ? '🔒' : '🔓'}</button>
+          <button class="add-btn" style="border-color:var(--green);font-size:11px;" onclick="STATE.cascade.steps[${idx}].status=STATE.cascade.steps[${idx}].status==='green'?'pending':'green';saveCascade();renderCascade();">${st.status === 'green' ? '✅' : 'Bateu'}</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="section-card">
+      <div class="sec-title"><span>≈ PROJETO CASCATA</span><span>@${totalOdd.toFixed(2)}</span></div>
+      <div class="c-summary-grid">
+        <div class="c-sum-box"><small>Inicial</small><strong>${startVal.toFixed(2)} €</strong></div>
+        <div class="c-sum-box"><small>Odd Atual</small><strong>@${totalOdd.toFixed(2)}</strong></div>
+        <div class="c-sum-box"><small>Retorno</small><strong style="color:var(--green);">${running.toFixed(2)} €</strong></div>
+        <div class="c-sum-box"><small>Greens</small><strong>${greens}/${STATE.cascade.steps.length}</strong></div>
+      </div>
+      ${stepsHTML}
+      <button class="btn-sec" onclick="STATE.cascade.steps.forEach(s=>{if(!s.locked){s.status='pending';s.note='';s.matchId='';}});saveCascade();renderCascade();">🔄 Limpar Degraus Livres</button>
+    </div>
+  `;
+}
+
+async function fetchMatches(force = false) {
+  const btn = document.getElementById('refresh-btn');
+  const pill = document.getElementById('live-status');
+  const txt = document.getElementById('live-status-txt');
+  const syncEl = document.getElementById('last-sync');
+  if (btn) btn.classList.add('spin');
+  try {
+    const res = await fetch(`${WORKER_URL}?t=${Date.now()}${force ? '&nocache=1' : ''}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (Array.isArray(data.matches)) {
+      STATE.matches = data.matches;
+      STATE.isOffline = false;
+      STATE.lastSync = new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+      localStorage.setItem('jl38_cache_matches', JSON.stringify(data.matches));
+    }
+  } catch {
+    STATE.isOffline = true;
+    const c = localStorage.getItem('jl38_cache_matches');
+    if (c) STATE.matches = JSON.parse(c);
+  } finally {
+    if (btn) btn.classList.remove('spin');
+    if (syncEl) syncEl.textContent = STATE.lastSync;
+    if (pill && txt) {
+      pill.classList.toggle('offline', STATE.isOffline);
+      txt.textContent = STATE.isOffline ? 'OFF' : 'LIVE';
+    }
+    AUTO_COUNT = 45;
+    renderAll();
+  }
+}
+
+function openSettings() {
+  document.getElementById('set-bank').value = STATE.bankroll;
+  document.getElementById('set-stake').value = STATE.stakePct;
+  document.getElementById('set-snd-goal').value = STATE.sounds.goal || 'siren';
+  document.getElementById('set-snd-odd').value = STATE.sounds.odd || 'beep';
+  document.getElementById('set-n-soccer').checked = !!STATE.notifPrefs.soccer;
+  document.getElementById('set-n-odddrop').checked = !!STATE.notifPrefs.odddrop;
+  document.getElementById('set-n-favs').checked = !!STATE.notifPrefs.favs;
+  document.getElementById('set-n-vibrate').checked = !!STATE.notifPrefs.vibrate;
+  document.getElementById('set-n-quiet').checked = !!STATE.notifPrefs.quiet;
+  document.getElementById('settings-modal').style.display = 'flex';
+}
+function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; }
+function saveSettings() {
+  const b = parseFloat(document.getElementById('set-bank').value);
+  if (!isNaN(b) && b >= 0) { STATE.bankroll = b; localStorage.setItem('jl38_bank', b); }
+  const sp = parseFloat(document.getElementById('set-stake').value);
+  if (!isNaN(sp) && sp > 0) { STATE.stakePct = sp; localStorage.setItem('jl38_stake_pct', sp); }
+  STATE.sounds = { goal: document.getElementById('set-snd-goal').value, odd: document.getElementById('set-snd-odd').value };
+  localStorage.setItem('jl38_sounds', JSON.stringify(STATE.sounds));
+  STATE.notifPrefs = {
+    soccer: document.getElementById('set-n-soccer').checked,
+    odddrop: document.getElementById('set-n-odddrop').checked,
+    favs: document.getElementById('set-n-favs').checked,
+    vibrate: document.getElementById('set-n-vibrate').checked,
+    quiet: document.getElementById('set-n-quiet').checked
+  };
+  localStorage.setItem('jl38_notif_prefs', JSON.stringify(STATE.notifPrefs));
+  closeSettings(); showToast('✓ Guardado'); renderAll();
+}
+function requestNotifPermission() {
+  if ('Notification' in window) Notification.requestPermission().then((r) => showToast('Notificações: ' + r));
+}
+function testNotification() { playAlertSound(STATE.sounds.goal); showToast('🔔 Teste enviado'); }
+function exportBackup() {
+  const raw = JSON.stringify({ bankroll: STATE.bankroll, stakePct: STATE.stakePct, favs: STATE.favorites, favLeagues: STATE.favLeagues, history: STATE.history, cascade: STATE.cascade });
+  navigator.clipboard?.writeText(raw);
+  showToast('📤 Backup copiado!');
+}
+function importBackup() {
+  const raw = prompt('Cola aqui o texto do backup:');
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    if (d.bankroll != null) { STATE.bankroll = d.bankroll; localStorage.setItem('jl38_bank', d.bankroll); }
+    if (Array.isArray(d.favs)) { STATE.favorites = d.favs; localStorage.setItem('jl38_favs', JSON.stringify(d.favs)); }
+    if (d.history) { STATE.history = d.history; localStorage.setItem('jl38_history', JSON.stringify(d.history)); }
+    if (d.cascade) { STATE.cascade = d.cascade; saveCascade(); }
+    showToast('📥 Backup restaurado!'); renderAll();
+  } catch { alert('Texto de backup inválido.'); }
+}
+
+function saveSlip() { localStorage.setItem('jl38_slip', JSON.stringify(STATE.slip)); }
+function saveCascade() { localStorage.setItem('jl38_cascade', JSON.stringify(STATE.cascade)); }
+function toggleFav(id) {
+  STATE.favorites = STATE.favorites.includes(id) ? STATE.favorites.filter((x) => x !== id) : [...STATE.favorites, id];
+  localStorage.setItem('jl38_favs', JSON.stringify(STATE.favorites));
+  renderAll();
+}
+function addToSlip(id, market, odd) {
+  const m = STATE.matches.find((x) => x.id === id);
+  STATE.slip.push({ id, matchName: m ? `${m.home.abbr} vs ${m.away.abbr}` : 'Jogo', market, odd });
+  saveSlip(); renderAll(); showToast(`✓ No Boletim (${STATE.slip.length})`);
+}
+function switchTab(t) {
+  STATE.activeTab = t;
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+  document.getElementById('view-' + t).classList.add('active');
+  document.getElementById('nav-' + t).classList.add('active');
+}
+function setSport(s, b) {
+  STATE.sport = s;
+  b.parentElement.querySelectorAll('.sport-btn').forEach((c) => c.classList.remove('active'));
+  b.classList.add('active');
+  renderUpcoming();
+}
+function setUpFilter(f, b) {
+  STATE.upFilter = f;
+  b.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+  b.classList.add('active');
+  renderUpcoming();
+}
+
+function renderAll() {
+  renderHeaderBankroll();
+  document.getElementById('nav-day-num').textContent = new Date().getDate();
+  renderRadar(); renderUpcoming(); renderSimulator(); renderFavs(); renderSlipView(); renderCascade();
+  const b = document.getElementById('nav-slip-badge');
+  b.style.display = STATE.slip.length ? 'inline-block' : 'none';
+  b.textContent = STATE.slip.length;
+}
+
+setInterval(() => {
+  if (document.hidden || STATE.activeTab !== 'radar') return;
+  AUTO_COUNT--;
+  if (AUTO_COUNT <= 0) fetchMatches(false);
+}, 1000);
+
+window.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('nav-day-num').textContent = new Date().getDate();
+  await Promise.race([fetchMatches(true), new Promise((r) => setTimeout(r, 2500))]);
+  document.getElementById('splash-bar').style.width = '100%';
+  setTimeout(() => document.getElementById('splash').classList.add('hide'), 300);
+});
+</script>
+</body>
+</html>
